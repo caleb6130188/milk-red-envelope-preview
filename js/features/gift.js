@@ -186,9 +186,17 @@
     el.querySelectorAll('[data-manager-tab]').forEach(b => b.classList.toggle('active', b.dataset.managerTab === tab));
     const area = el.querySelector('#gift-manager-content');
     if (tab === 'greetings') {
-      area.innerHTML = '<div class="gift-manager-form"><label>新增祝福字卡<textarea id="gift-greeting-new" rows="2" maxlength="300" placeholder="输入一条你亲自准备的祝福"></textarea></label><button type="button" class="gift-primary-btn" id="gift-greeting-add">添加字卡</button></div><div class="gift-manager-list">' +
+      area.innerHTML = '<div class="gift-manager-form"><label>批量添加祝福字卡<textarea id="gift-greeting-new" rows="5" placeholder="每行输入一条祝福字卡，空行会自动忽略"></textarea></label><button type="button" class="gift-primary-btn" id="gift-greeting-add">批量添加字卡</button></div><div class="gift-manager-list">' +
         (cards().length ? cards().map((c,i) => '<div class="gift-manager-row"><span>' + esc(c) + '</span><button data-edit-card="' + i + '">编辑</button><button data-delete-card="' + i + '">删除</button></div>').join('') : '<p class="gift-empty-text">还没有礼物祝福字卡</p>') + '</div>';
-      area.querySelector('#gift-greeting-add').onclick = () => { const v = area.querySelector('#gift-greeting-new').value.trim(); if (!v) return; cards().push(v); save(); renderManager('greetings'); };
+      area.querySelector('#gift-greeting-add').onclick = () => {
+        const input = area.querySelector('#gift-greeting-new').value;
+        const batch = input.split(/\\r?\\n/).map(v => v.trim()).filter(Boolean);
+        if (!batch.length) { if (typeof showNotification === 'function') showNotification('请至少输入一条祝福字卡', 'warning'); return; }
+        cards().push(...batch);
+        save();
+        if (typeof showNotification === 'function') showNotification('已添加 ' + batch.length + ' 条礼物祝福字卡', 'success');
+        renderManager('greetings');
+      };
       area.querySelectorAll('[data-edit-card]').forEach(b => b.onclick = () => { const i=Number(b.dataset.editCard), v=prompt('编辑礼物祝福字卡', cards()[i]); if(v && v.trim()){ cards()[i]=v.trim(); save(); renderManager('greetings'); } });
       area.querySelectorAll('[data-delete-card]').forEach(b => b.onclick = () => { const i=Number(b.dataset.deleteCard); if(confirm('确定删除这条祝福字卡吗？')){ cards().splice(i,1); save(); renderManager('greetings'); } });
       return;
