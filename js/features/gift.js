@@ -190,7 +190,7 @@
         (cards().length ? cards().map((c,i) => '<div class="gift-manager-row"><span>' + esc(c) + '</span><button data-edit-card="' + i + '">编辑</button><button data-delete-card="' + i + '">删除</button></div>').join('') : '<p class="gift-empty-text">还没有礼物祝福字卡</p>') + '</div>';
       area.querySelector('#gift-greeting-add').onclick = () => {
         const input = area.querySelector('#gift-greeting-new').value;
-        const batch = input.split(/\\r?\\n/).map(v => v.trim()).filter(Boolean);
+        const batch = input.split(/\r?\n/).map(v => v.trim()).filter(Boolean);
         if (!batch.length) { if (typeof showNotification === 'function') showNotification('请至少输入一条祝福字卡', 'warning'); return; }
         cards().push(...batch);
         save();
