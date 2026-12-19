@@ -1503,6 +1503,9 @@ const addMessage = (message) => {
                 if (type === 'normal' && !isBatchMode && typeof window.maybeSendRandomGift === 'function') {
                     window.maybeSendRandomGift();
                 }
+                if (type === 'normal' && !isBatchMode && typeof window.maybeSendRandomDrawing === 'function') {
+                    window.maybeSendRandomDrawing();
+                }
                 if (type !== 'system') playSound('send');
                 currentReplyTo = null;
                 updateReplyPreview();
