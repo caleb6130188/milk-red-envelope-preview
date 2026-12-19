@@ -11133,3 +11133,32 @@
   .message-red-envelope .red-envelope-result { width: 100% !important; max-width: 100%; }
   .message-red-envelope .red-envelope-card.red-envelope-card-open { min-height: 56px; padding: 8px 9px; }
 }
+
+
+/* 红包设置属于普通设置界面：颜色跟随当前主题，不使用红包卡片的橙蓝专属配色 */
+#red-envelope-settings .red-envelope-dialog {
+  background: var(--secondary-bg) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color);
+}
+#red-envelope-settings .red-envelope-dialog-head,
+#red-envelope-settings .red-envelope-dialog-head button,
+#red-envelope-settings .red-envelope-dialog label,
+#red-envelope-settings .red-envelope-help { color: var(--text-primary); }
+#red-envelope-settings .red-envelope-dialog-head { background: var(--secondary-bg) !important; }
+#red-envelope-settings .red-envelope-dialog input {
+  background: var(--primary-bg) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+#red-envelope-settings .red-envelope-dialog-actions { background: var(--secondary-bg) !important; }
+#red-envelope-settings .red-envelope-dialog-actions button {
+  background: var(--primary-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+#red-envelope-settings .red-envelope-dialog-actions #re-save {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #fff;
+}
