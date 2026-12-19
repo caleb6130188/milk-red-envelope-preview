@@ -494,7 +494,7 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
     showModal(DOMElements.chatModal.modal);
     setupAvatarFrameSettings();
 });
-            const _advancedEl = document.getElementById('chat-settings');
+            const _advancedEl = document.getElementById('advanced-settings');
             if (_advancedEl) _advancedEl.addEventListener('click', () => {
                 hideModal(DOMElements.settingsModal.modal);
                 showModal(DOMElements.advancedModal.modal);
