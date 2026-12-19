@@ -11098,3 +11098,42 @@
   #red-envelope-settings .red-envelope-dialog-head { top: -14px; }
   #red-envelope-settings .red-envelope-dialog-actions { bottom: -10px; margin-bottom: -10px; }
 }
+
+
+/* 红包卡片进一步缩小：减少聊天记录中的视觉占用 */
+.message-red-envelope { max-width: min(68vw, 248px) !important; }
+.message-red-envelope .red-envelope-chat-wrap { width: min(100%, 220px) !important; }
+.message-red-envelope .red-envelope-intro { padding: 6px 10px; font-size: 12px; }
+.message-red-envelope .red-envelope-card.red-envelope-card-open {
+  min-height: 58px;
+  padding: 9px 10px;
+  gap: 8px;
+  border-radius: 15px;
+}
+.message-red-envelope .red-envelope-card-open .red-envelope-icon {
+  width: 31px; height: 31px; flex-basis: 31px; border-radius: 9px; font-size: 19px;
+}
+.message-red-envelope .red-envelope-open-copy { gap: 3px; }
+.message-red-envelope .red-envelope-open-copy strong { font-size: 15px; }
+.message-red-envelope .red-envelope-open-copy small { font-size: 11px; }
+.message-red-envelope .red-envelope-chevron { font-size: 22px; }
+.message-red-envelope .red-envelope-result {
+  width: min(100%, 220px) !important;
+  padding: 10px 12px;
+  border-radius: 15px;
+}
+.message-red-envelope .red-envelope-result-title { gap: 7px; font-size: 12px; }
+.message-red-envelope .red-envelope-result-icon {
+  width: 26px; height: 26px; flex-basis: 26px; border-radius: 8px; font-size: 13px;
+}
+.message-red-envelope .red-envelope-result-amount {
+  margin: 7px 0 5px;
+  font-size: clamp(20px, 5.4vw, 24px);
+}
+.message-red-envelope .red-envelope-result-greeting { font-size: 12px; line-height: 1.45; }
+@media (max-width: 480px) {
+  .message-red-envelope { max-width: min(68vw, 230px) !important; }
+  .message-red-envelope .red-envelope-chat-wrap,
+  .message-red-envelope .red-envelope-result { width: 100% !important; max-width: 100%; }
+  .message-red-envelope .red-envelope-card.red-envelope-card-open { min-height: 56px; padding: 8px 9px; }
+}
