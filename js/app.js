@@ -51,6 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         updateLoader('正在读取记忆存档...', '40%');
         await safeAwait(loadData());
+        if (typeof window.scheduleWordCardAutonomy === 'function') window.scheduleWordCardAutonomy(true);
         await safeAwait(initializeEnvelopeSystem?.());
         await safeAwait(initializeGiftSystem?.());
         await safeAwait(initializeDrawingFeature?.());
