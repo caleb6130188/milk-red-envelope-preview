@@ -17,12 +17,15 @@
       .map(x => String(x).trim()).filter(x => x && !disabled.has(x));
   }
   function randomGreeting() {
-    const all = greetingPool();
-    if (!all.length) return '';
-    const selected = Array.isArray(settings.redEnvelopeGreetingCards)
-      ? settings.redEnvelopeGreetingCards.filter(x => all.includes(x)) : [];
-    const useExclusive = selected.length > 0 && Math.random() < 0.7;
-    const pool = useExclusive ? selected : all;
+    const exclusive = Array.isArray(settings.redEnvelopeGreetingCards)
+      ? settings.redEnvelopeGreetingCards.map(x => String(x || '').trim()).filter(Boolean) : [];
+    const exclusiveSet = new Set(exclusive);
+    const regular = greetingPool().filter(x => !exclusiveSet.has(x));
+    if (!exclusive.length && !regular.length) return '';
+    let pool;
+    if (!exclusive.length) pool = regular;
+    else if (!regular.length) pool = exclusive;
+    else pool = Math.random() < 0.7 ? exclusive : regular;
     return pool[Math.floor(Math.random() * pool.length)] || '';
   }
   function randomAmount() {
@@ -124,7 +127,7 @@
   function ensureSettingsModal() {
     if (document.getElementById('red-envelope-settings')) return;
     const el = document.createElement('div'); el.id = 'red-envelope-settings'; el.className = 'red-envelope-modal';
-    el.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>红包设置</strong><button type="button" data-close>×</button></div><p class="red-envelope-help">每次发送普通消息后独立判定。祝福语仅从主字卡库抽取；字卡库为空时不会触发。</p><label>最低金额（元）<input id="re-min" type="number" min="0.01" step="0.01"></label><label>最高金额（元）<input id="re-max" type="number" min="0.01" step="0.01"></label><label>对方发红包概率（%）<input id="re-chance" type="number" min="0" max="100"></label><label>对方退回红包概率下限（%）<input id="re-return-min" type="number" min="0" max="100"></label><label>对方退回红包概率上限（%）<input id="re-return-max" type="number" min="0" max="100"></label><label>对方处理红包最短等待时间（秒）<input id="re-delay-min" type="number" min="5" max="43200"></label><label>对方处理红包最长等待时间（秒）<input id="re-delay-max" type="number" min="5" max="43200"></label><p class="red-envelope-help">每次处理都会在这个时间范围内随机等待；设为相同数值则固定等待该时长。</p><div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="re-save">保存设置</button></div></div>';
+    el.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>红包设置</strong><button type="button" data-close>×</button></div><p class="red-envelope-help">每次发送普通消息后独立判定。祝福语按 70% 红包专属字卡、30% 主字卡库其他字卡混合随机；两边均无可用内容时不会触发。</p><label>最低金额（元）<input id="re-min" type="number" min="0.01" step="0.01"></label><label>最高金额（元）<input id="re-max" type="number" min="0.01" step="0.01"></label><label>对方发红包概率（%）<input id="re-chance" type="number" min="0" max="100"></label><label>对方退回红包概率下限（%）<input id="re-return-min" type="number" min="0" max="100"></label><label>对方退回红包概率上限（%）<input id="re-return-max" type="number" min="0" max="100"></label><label>对方处理红包最短等待时间（秒）<input id="re-delay-min" type="number" min="5" max="43200"></label><label>对方处理红包最长等待时间（秒）<input id="re-delay-max" type="number" min="5" max="43200"></label><p class="red-envelope-help">每次处理都会在这个时间范围内随机等待；设为相同数值则固定等待该时长。</p><div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="re-save">保存设置</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.classList.remove('open'); });
     el.querySelector('#re-save').addEventListener('click', () => {
