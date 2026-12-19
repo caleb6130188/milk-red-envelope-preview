@@ -1114,11 +1114,13 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         const isMine = msg.sender === 'user';
         const status = msg.status === 'accepted' ? (isMine ? '对方已收下' : '已收下') : msg.status === 'returned' ? (isMine ? '对方已退回' : '已退回') : (isMine ? '等待对方处理' : '点击查看礼物');
-        const art = gift.image && (/^data:image\\//i.test(gift.image) || /^https?:\\/\\//i.test(gift.image))
+        const art = gift.image && (gift.image.indexOf('data:image/') === 0 || gift.image.indexOf('https://') === 0 || gift.image.indexOf('http://') === 0)
             ? '<img src="' + safe(gift.image) + '" alt="" class="gift-chat-art">'
             : '<span class="gift-chat-art gift-chat-emoji">' + safe(gift.emoji || gift.image || '🎁') + '</span>';
         const id = safe(msg.id);
+        const senderLabel = isMine ? '你送出的礼物' : safe(settings.partnerName || '梦角') + '送给你的礼物';
         content = '<div class="gift-chat-card" data-gift-message-id="' + id + '">' +
+            '<div class="gift-chat-sender">' + senderLabel + '</div>' +
             '<div class="gift-chat-card-head">' + art +
             '<span class="gift-chat-card-copy"><strong>' + safe(gift.name || '礼物') + '</strong><small>' + safe(status) + '</small></span>' +
             '<span class="gift-chat-card-mark">🎁</span></div>' +
