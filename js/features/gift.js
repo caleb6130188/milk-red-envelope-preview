@@ -123,6 +123,18 @@
     el.querySelector('#gift-decision-name').textContent = gift.name || '礼物';
     el.querySelector('#gift-decision-desc').textContent = gift.description || '';
     el.querySelector('#gift-decision-greeting').textContent = msg.greeting || '';
+    // Bind actions directly whenever the decision dialog is opened. This also
+    // works for gift messages that were already stored before the fix.
+    const acceptButton = el.querySelector('[data-accept]');
+    const returnButton = el.querySelector('[data-return]');
+    if (acceptButton) acceptButton.onclick = function (event) {
+      event.preventDefault();
+      settleIncoming('accepted');
+    };
+    if (returnButton) returnButton.onclick = function (event) {
+      event.preventDefault();
+      settleIncoming('returned');
+    };
     openModal('gift-decision-modal');
   }
   function renderCenter(tab) {
