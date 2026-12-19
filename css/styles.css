@@ -11239,3 +11239,6 @@
  .gift-tabs button { font-size:10px; }
  .message-gift .gift-chat-card { width:min(100%,205px); }
 }
+
+.red-envelope-mini-menu.open { display:flex; flex-direction:column; gap:4px; }
+.red-envelope-mini-menu button { display:block; width:100%; white-space:nowrap; text-align:left; }
