@@ -3341,3 +3341,16 @@ window.setTypingIndicatorStyle = function(style) {
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
 })();
+
+/* 梦角自主拼字卡：独立随机间隔与触发概率 */
+(function(){
+ function bind(){
+  const ids=['word-card-autonomous','word-card-auto-min','word-card-auto-max','word-card-auto-chance'];
+  const e=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)])),save=document.getElementById('save-word-card-settings');
+  if(!save||!ids.every(id=>e[id])||save.dataset.autonomyBound==='true')return;save.dataset.autonomyBound='true';
+  function fill(){e['word-card-autonomous'].checked=settings.wordCardAutonomousEnabled!==false;e['word-card-auto-min'].value=Number(settings.wordCardAutonomousIntervalMin)||6;e['word-card-auto-max'].value=Number(settings.wordCardAutonomousIntervalMax)||18;e['word-card-auto-chance'].value=Number.isFinite(Number(settings.wordCardAutonomousChance))?Number(settings.wordCardAutonomousChance):35;document.getElementById('word-card-auto-chance-value').textContent=e['word-card-auto-chance'].value+'%';}
+  e['word-card-auto-chance'].addEventListener('input',()=>document.getElementById('word-card-auto-chance-value').textContent=e['word-card-auto-chance'].value+'%');fill();
+  save.addEventListener('click',()=>{const min=Number(e['word-card-auto-min'].value),max=Number(e['word-card-auto-max'].value),chance=Number(e['word-card-auto-chance'].value);if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>168||min>max){showNotification('主动间隔应为1～168小时，且最短间隔不能大于最长间隔','error');return;}settings.wordCardAutonomousEnabled=e['word-card-autonomous'].checked;settings.wordCardAutonomousIntervalMin=min;settings.wordCardAutonomousIntervalMax=max;settings.wordCardAutonomousChance=chance;if(typeof window.scheduleWordCardAutonomy==='function')window.scheduleWordCardAutonomy(true);throttledSaveData();});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
+})();

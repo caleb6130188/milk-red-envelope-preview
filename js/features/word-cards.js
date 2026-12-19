@@ -32,3 +32,33 @@
   return '<div class="word-card-message-inner"><div class="word-card-caption"><i class="fas fa-layer-group"></i><span>拼接字卡</span><span class="word-card-mode">'+(msg.wordCardMode==='random'?'随机拼接':'自由拼接')+'</span></div><div class="word-card-lines">'+rows+'</div></div>';
  };
 })();
+
+/* 自主发起：页面打开期间按随机间隔判断，关闭页面后自然暂停。 */
+(function(){
+ let timer=null;
+ window.scheduleWordCardAutonomy=function(reset){
+  if(timer){clearTimeout(timer);timer=null;}
+  if(typeof settings==='undefined'||settings.wordCardEnabled===false||settings.wordCardAutonomousEnabled===false)return;
+  const min=Math.max(1,Math.min(168,Number(settings.wordCardAutonomousIntervalMin)||6));
+  const max=Math.max(min,Math.min(168,Number(settings.wordCardAutonomousIntervalMax)||18));
+  const delay=(min+Math.random()*(max-min))*3600000;
+  timer=setTimeout(()=>{
+   const chance=Math.max(0,Math.min(100,Number(settings.wordCardAutonomousChance??35)))/100;
+   if(settings.wordCardEnabled!==false&&settings.wordCardAutonomousEnabled!==false&&Math.random()<chance&&typeof window.createPartnerWordCardData==='function'){
+    const data=window.createPartnerWordCardData();
+    if(data&&data.lines&&data.lines.length){
+     if(typeof showTypingIndicator==='function')showTypingIndicator();
+     setTimeout(()=>{
+      const text=data.lines.map(line=>line.join('')).join('\n');
+      addMessage({id:Date.now()+Math.random(),sender:settings.partnerName||'对方',text,timestamp:new Date(),status:'received',favorited:false,note:null,type:'word_cards',wordCardLines:data.lines,wordCardMode:data.mode});
+      if(typeof window._sendPartnerNotification==='function')window._sendPartnerNotification(settings.partnerName||'对方',text);
+      if(typeof playSound==='function')playSound('message');
+      const indicator=document.getElementById('typing-indicator-wrapper');if(indicator)indicator.style.display='none';
+     },Math.max(1200,Math.min(8000,Number(settings.replyDelayMin)||3000)));
+    }
+   }
+   window.scheduleWordCardAutonomy(false);
+  },delay);
+ };
+ document.addEventListener('DOMContentLoaded',()=>window.scheduleWordCardAutonomy(false));
+})();

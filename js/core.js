@@ -213,7 +213,11 @@ autoSendInterval: 5,
         wordCardMultiLineEnabled: true,
         wordCardMin: 2,
         wordCardMax: 6,
-        wordCardChance: 20
+        wordCardChance: 20,
+        wordCardAutonomousEnabled: true,
+        wordCardAutonomousIntervalMin: 6,
+        wordCardAutonomousIntervalMax: 18,
+        wordCardAutonomousChance: 35
             };
         }
 

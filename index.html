@@ -1244,6 +1244,14 @@
                             </div>
                             <label style="display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--text-primary);margin-top:12px;"><span style="display:flex;justify-content:space-between;"><span>普通回复拼字卡触发概率</span><strong id="word-card-chance-value">20%</strong></span><input id="word-card-chance" type="range" min="0" max="100" step="5" style="width:100%;accent-color:var(--accent-color);"></label>
                             <div style="font-size:11px;line-height:1.6;color:var(--text-secondary);margin-top:8px;">梦角主动发送消息时也可以拼字卡。字卡来自现有回复库；同一张卡允许重复使用。每条拼字卡只计为一条消息。</div>
+                            <div style="border-top:1px solid var(--border-color);margin-top:12px;padding-top:12px;">
+                                <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:10px;"><input type="checkbox" id="word-card-autonomous" style="accent-color:var(--accent-color);">允许梦角不等待我发消息，主动拼字卡</label>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                                    <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;">最短主动间隔（小时）<input id="word-card-auto-min" type="number" min="1" max="168" step="1" style="width:100%;padding:9px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;"></label>
+                                    <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;">最长主动间隔（小时）<input id="word-card-auto-max" type="number" min="1" max="168" step="1" style="width:100%;padding:9px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;"></label>
+                                </div>
+                                <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;margin-top:10px;"><span style="display:flex;justify-content:space-between;"><span>主动拼字卡触发概率</span><strong id="word-card-auto-chance-value">35%</strong></span><input id="word-card-auto-chance" type="range" min="0" max="100" step="5" style="width:100%;accent-color:var(--accent-color);"></label>
+                            </div>
                             <button type="button" id="save-word-card-settings" class="modal-btn modal-btn-primary" style="width:100%;margin-top:12px;">保存拼字卡设置</button>
                         </div>
                     </div>
@@ -2319,7 +2327,7 @@
     <script src="js/utils.js?v=20261219-20"></script>
     <script src="js/backup-engine.js?v=20261219-20"></script>
     <script src="js/state.js?v=20261219-20"></script>
-    <script src="js/core.js?v=20261220-03"></script>
+    <script src="js/core.js?v=20261220-04"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js?v=20261219-20"></script>
@@ -2328,7 +2336,7 @@
     <script src="js/features/gift.js?v=20261219-06"></script>
     <script src="js/features/drawing.js?v=20261219-01"></script>
     <script src="js/features/reply-library.js?v=20261219-20"></script>
-    <script src="js/features/word-cards.js?v=20261220-01"></script>
+    <script src="js/features/word-cards.js?v=20261220-02"></script>
     <script src="js/features/theme-editor.js?v=20261219-20"></script>
     <script src="js/features/group-chat.js?v=20261219-20"></script>
     <script src="js/features/call.js?v=20261219-20"></script>
@@ -2338,7 +2346,7 @@
     <script src="js/features.js?v=20261219-20"></script> 
     <script src="js/data.js?v=20261219-20"></script>
     <script src="js/onboarding.js?v=20261219-20"></script> 
-    <script src="js/listeners.js?v=20261220-03"></script>
+    <script src="js/listeners.js?v=20261220-04"></script>
     <script src="js/app.js?v=20261219-22"></script>
 </body>
 </html>
