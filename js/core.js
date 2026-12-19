@@ -206,7 +206,14 @@ autoSendInterval: 5,
         partnerPokeCustomSoundUrl: '',
         soundVolume: 0.15,
         bottomCollapseMode: false,
-        emojiMixEnabled: true
+        emojiMixEnabled: true,
+        wordCardEnabled: true,
+        wordCardFreeEnabled: true,
+        wordCardRandomEnabled: true,
+        wordCardMultiLineEnabled: true,
+        wordCardMin: 2,
+        wordCardMax: 6,
+        wordCardChance: 20
             };
         }
 
@@ -1094,7 +1101,9 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
 
     const isImageOnly = !msg.text && !!msg.image;
     let content = '';
-    if ((msg.type === 'choice_prompt' || msg.type === 'choice_result') && msg.choiceData) {
+    if (msg.type === 'word_cards' && Array.isArray(msg.wordCardLines)) {
+        content = typeof window.renderWordCardMessageHTML === 'function' ? window.renderWordCardMessageHTML(msg) : '';
+    } else if ((msg.type === 'choice_prompt' || msg.type === 'choice_result') && msg.choiceData) {
         const data = msg.choiceData;
         const selectedSet = new Set(data.selected || []);
         const isMultiple = data.mode === 'multiple';
@@ -1165,7 +1174,9 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     messageHTML += content;
 
     const messageDiv = document.createElement('div');
-    if (msg.type === 'red_envelope') {
+    if (msg.type === 'word_cards') {
+        messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-word-cards';
+    } else if (msg.type === 'red_envelope') {
         messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-red-envelope';
     } else if (msg.type === 'gift' || msg.type === 'gift_notice') {
         messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + (msg.type === 'gift_notice' ? ' message-gift-notice' : ' message-gift');
@@ -1844,6 +1855,18 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                         return;
                     }
                     const replyPool = replyPoolOnce;
+                    const wordCardChance = Math.max(0, Math.min(100, Number(settings.wordCardChance ?? 20))) / 100;
+                    if (settings.wordCardEnabled !== false && typeof window.createPartnerWordCardData === 'function' && Math.random() < wordCardChance) {
+                        const wordCardData = window.createPartnerWordCardData();
+                        if (wordCardData && Array.isArray(wordCardData.lines) && wordCardData.lines.length) {
+                            const wordCardText = wordCardData.lines.map(line => line.join('')).join('\\n');
+                            addMessage({ id: Date.now() + i + 5000, sender: settings.partnerName || '对方', text: wordCardText, timestamp: new Date(), status: 'received', favorited: false, note: null, type: 'word_cards', wordCardLines: wordCardData.lines, wordCardMode: wordCardData.mode });
+                            if (typeof window._sendPartnerNotification === 'function') window._sendPartnerNotification(settings.partnerName || '对方', wordCardText);
+                            playSound('message');
+                            if (i === replyCount - 1) { const typing = document.getElementById('typing-indicator-wrapper'); if (typing) typing.style.display = 'none'; }
+                            return;
+                        }
+                    }
                     // 被屏蔽或无效项直接换下一个，尽量保证每次都产出可用回复
                     let replyText = '';
                     for (let t = 0; t < 6; t++) {

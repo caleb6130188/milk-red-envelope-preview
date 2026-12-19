@@ -3328,3 +3328,16 @@ window.setTypingIndicatorStyle = function(style) {
     throttledSaveData();
     showNotification('字卡指示器样式已切换', 'success');
 };
+
+/* 梦角拼字卡设置 */
+(function(){
+ function bind(){
+  const ids=['word-card-enabled','word-card-free','word-card-random','word-card-multiline','word-card-min','word-card-max','word-card-chance'];
+  const e=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)])),save=document.getElementById('save-word-card-settings'),entry=document.getElementById('chat-settings');
+  if(!save||!ids.every(id=>e[id])||save.dataset.bound==='true')return;save.dataset.bound='true';
+  function fill(){e['word-card-enabled'].checked=settings.wordCardEnabled!==false;e['word-card-free'].checked=settings.wordCardFreeEnabled!==false;e['word-card-random'].checked=settings.wordCardRandomEnabled!==false;e['word-card-multiline'].checked=settings.wordCardMultiLineEnabled!==false;e['word-card-min'].value=Number(settings.wordCardMin)||2;e['word-card-max'].value=Number(settings.wordCardMax)||6;e['word-card-chance'].value=Number.isFinite(Number(settings.wordCardChance))?Number(settings.wordCardChance):20;document.getElementById('word-card-chance-value').textContent=e['word-card-chance'].value+'%';}
+  if(entry)entry.addEventListener('click',fill);e['word-card-chance'].addEventListener('input',()=>document.getElementById('word-card-chance-value').textContent=e['word-card-chance'].value+'%');fill();
+  save.addEventListener('click',()=>{const min=Number(e['word-card-min'].value),max=Number(e['word-card-max'].value),chance=Number(e['word-card-chance'].value);if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>12||min>max){showNotification('字卡数量应为1～12，且最少张数不能大于最多张数','error');return;}if(!e['word-card-free'].checked&&!e['word-card-random'].checked){showNotification('请至少开启一种拼接模式','error');return;}settings.wordCardEnabled=e['word-card-enabled'].checked;settings.wordCardFreeEnabled=e['word-card-free'].checked;settings.wordCardRandomEnabled=e['word-card-random'].checked;settings.wordCardMultiLineEnabled=e['word-card-multiline'].checked;settings.wordCardMin=min;settings.wordCardMax=max;settings.wordCardChance=chance;throttledSaveData();showNotification('拼字卡设置已保存','success');});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
+})();

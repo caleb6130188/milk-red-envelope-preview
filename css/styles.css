@@ -11705,3 +11705,16 @@
 @keyframes typingHeart { 0%,100%{transform:translateY(4px) scale(.78);opacity:.45} 55%{transform:translateY(-4px) scale(1.08);opacity:1} }
 @keyframes typingHeartSpark { 0%,100%{transform:scale(.5) rotate(-15deg);opacity:.25} 55%{transform:scale(1) rotate(15deg);opacity:.9} }
 @media (prefers-reduced-motion: reduce) { .typing-style-demo *, .typing-style-demo::before, .typing-style-demo::after { animation:none !important; } }
+
+/* 梦角拼字卡消息 */
+.message-word-cards{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;min-width:0!important;max-width:min(100%,340px)}
+.message-word-cards:before,.message-word-cards:after{display:none!important}
+.word-card-message-inner{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--border-color);border-radius:14px;background:var(--secondary-bg);box-shadow:0 3px 12px rgba(0,0,0,.045);max-width:100%}
+.word-card-caption{display:flex;align-items:center;gap:6px;color:var(--text-secondary);font-size:10px;letter-spacing:.3px}
+.word-card-mode{margin-left:auto;opacity:.72;font-size:9px}
+.word-card-lines{display:flex;flex-direction:column;gap:7px}
+.word-card-line{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.word-card-tile{display:inline-flex;align-items:center;justify-content:center;min-height:29px;padding:5px 9px;border:1px solid rgba(var(--accent-color-rgb),.22);border-radius:8px;background:rgba(var(--accent-color-rgb),.075);color:var(--text-primary);font-family:var(--message-font-family);font-size:13px;line-height:1.45;overflow-wrap:anywhere;max-width:100%}
+.message-wrapper.received .word-card-message-inner{border-top-left-radius:5px}
+.message-wrapper.sent .word-card-message-inner{border-top-right-radius:5px}
+@media(max-width:480px){.word-card-message-inner{padding:9px 10px;gap:7px}.word-card-tile{min-height:27px;padding:4px 7px;font-size:12px}}

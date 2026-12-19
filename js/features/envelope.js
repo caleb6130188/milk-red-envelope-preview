@@ -135,6 +135,10 @@ function getEnvelopeCardRange() {
 }
 
 function generateEnvelopeReplyText() {
+    if (settings.wordCardEnabled !== false && typeof window.createPartnerWordCardData === 'function' && Math.random() < Math.max(0,Math.min(100,Number(settings.wordCardChance ?? 20)))/100) {
+        const cards = window.createPartnerWordCardData();
+        if (cards && Array.isArray(cards.lines)) return cards.lines.map(line => line.join('')).join('\\n');
+    }
     const sourcePool = (Array.isArray(customReplies) ? customReplies : [])
         .filter(item => typeof item === 'string' && item.trim());
     if (!sourcePool.length) return '';
