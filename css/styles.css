@@ -10917,3 +10917,59 @@
 .red-envelope-mini-menu.open { display:block; }
 .red-envelope-mini-menu button { border:0; border-radius:8px; padding:9px 18px; background:#E9821F; color:#fff; cursor:pointer; }
 .red-envelope-settings-entry { border-color:#F2D7B5 !important; }
+
+
+/* 用户确认的界面精简：移除开屏、声明、新手引导与批量发送入口 */
+#splash-declaration,
+#welcome-animation,
+#tour-overlay,
+#disclaimer-modal {
+    display: none !important;
+}
+#batch-btn,
+#batch-btn-extra,
+#batch-preview,
+.batch-preview,
+.batch-send-btn {
+    display: none !important;
+}
+
+/* 红包配色最终覆盖：阳光橙主色、奶油白底色、晴空蓝少量点缀 */
+.red-envelope-card,
+.red-envelope-card.red-envelope-card-own,
+.red-envelope-card.red-envelope-card-incoming {
+    background: #FFAB45 !important;
+    color: #633B1C !important;
+    border: 1px solid rgba(255,255,255,.62) !important;
+    box-shadow: 0 3px 10px rgba(225,139,48,.2) !important;
+}
+.red-envelope-card .red-envelope-icon,
+.red-envelope-card .red-envelope-card-info strong,
+.red-envelope-card .red-envelope-card-info span,
+.red-envelope-card .red-envelope-greeting,
+.red-envelope-card .red-envelope-hint {
+    color: #633B1C !important;
+    opacity: 1 !important;
+}
+.red-envelope-card .red-envelope-card-footer {
+    border-top-color: rgba(99,59,28,.2) !important;
+}
+.red-envelope-card .red-envelope-icon {
+    color: #68B9ED !important;
+}
+.red-envelope-dialog,
+.red-envelope-decision-greeting {
+    background: #FFF3DF !important;
+    color: #633B1C !important;
+}
+.red-envelope-dialog-actions #red-envelope-send,
+.red-envelope-dialog-actions #re-save,
+.red-envelope-dialog-actions #re-accept,
+.red-envelope-mini-menu button {
+    background: #E9821F !important;
+    border-color: #E9821F !important;
+    color: #fff !important;
+}
+.red-envelope-settings-entry {
+    border-color: #F2D7B5 !important;
+}
