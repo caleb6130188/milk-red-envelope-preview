@@ -11,11 +11,19 @@
   function partnerName() { return String(settings.partnerName || '梦角'); }
   function greetingPool() {
     const source = typeof customReplies !== 'undefined' && Array.isArray(customReplies) ? customReplies : [];
-    return source.map(x => typeof x === 'string' ? x : x && (x.text || x.content || x.reply || x.value) || '').map(x => String(x).trim()).filter(Boolean);
+    let disabled = new Set();
+    try { disabled = new Set(JSON.parse(localStorage.getItem('disabledReplyItems') || '[]')); } catch (e) {}
+    return source.map(x => typeof x === 'string' ? x : x && (x.text || x.content || x.reply || x.value) || '')
+      .map(x => String(x).trim()).filter(x => x && !disabled.has(x));
   }
   function randomGreeting() {
-    const pool = greetingPool();
-    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : '';
+    const all = greetingPool();
+    if (!all.length) return '';
+    const selected = Array.isArray(settings.redEnvelopeGreetingCards)
+      ? settings.redEnvelopeGreetingCards.filter(x => all.includes(x)) : [];
+    const useExclusive = selected.length > 0 && Math.random() < 0.7;
+    const pool = useExclusive ? selected : all;
+    return pool[Math.floor(Math.random() * pool.length)] || '';
   }
   function randomAmount() {
     const min = Math.max(0.01, money(setting('redEnvelopeMin')));
