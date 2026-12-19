@@ -1127,7 +1127,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
             (msg.greeting ? '<div class="gift-chat-card-greeting">' + safe(msg.greeting) + '</div>' : '') +
             '</div>';
     } else {
-        content = msg.text ? '<div>' + msg.text.replace(/\\n/g, '<br>') + '</div>' : '';
+        content = msg.text ? '<div>' + msg.text.replace(/\n/g, '<br>') + '</div>' : '';
     }
     if (msg.image) content += `<img src="${msg.image}" class="message-image${isImageOnly ? ' message-image-only' : ''}" alt="图片" style="max-width:${isImageOnly ? '100px' : '100px'}; border-radius: 12px;${!isImageOnly ? ' margin-top: 6px;' : ''} cursor: pointer;" onclick="viewImage('${msg.image}')">`;
     messageHTML += content;
@@ -1715,7 +1715,7 @@ if (!isBatchMode && type === 'normal') {
                 const selected = pendingDecision.mode === 'multiple'
                     ? chosen.slice(0, 1 + Math.floor(Math.random() * chosen.length))
                     : chosen.slice(0, 1);
-                const answerText = pendingDecision.question + '\\n' + (pendingDecision.mode === 'multiple' ? '我选了：' : '我的选择是：') + selected.join('、');
+                const answerText = pendingDecision.question + '\n' + (pendingDecision.mode === 'multiple' ? '我选了：' : '我的选择是：') + selected.join('、');
                 setTimeout(() => {
                     const typing = document.getElementById('typing-indicator-wrapper');
                     if (typing) typing.style.display = 'none';
