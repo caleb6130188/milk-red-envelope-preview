@@ -148,7 +148,9 @@ function loadMoreHistory() {
                 readReceiptsEnabled: true,
                 replyEnabled: true,
                 lastStatusChange: Date.now(),
-                nextStatusChange: 0.25 + Math.random() * 0.75,
+                partnerStatusIntervalMin: 15,
+                partnerStatusIntervalMax: 60,
+                nextStatusChange: (15 + Math.random() * 45) / 60,
                 fontSize: 16,
                 bubbleStyle: 'standard',
                 messageFontFamily: "'Noto Serif SC', serif",
@@ -334,9 +336,13 @@ const loadData = async () => {
         if (savedPartnerPersonas) partnerPersonas = savedPartnerPersonas;
 
         if (savedSettings) Object.assign(settings, savedSettings);
-        // 旧版本的状态间隔为 1～8 小时；升级后重置为 15～60 分钟。
+        // 状态更换间隔支持自定义分钟范围，旧版本数据自动采用默认 15～60 分钟。
+        if (!Number.isFinite(Number(settings.partnerStatusIntervalMin)) || Number(settings.partnerStatusIntervalMin) < 1) settings.partnerStatusIntervalMin = 15;
+        if (!Number.isFinite(Number(settings.partnerStatusIntervalMax)) || Number(settings.partnerStatusIntervalMax) < Number(settings.partnerStatusIntervalMin)) settings.partnerStatusIntervalMax = 60;
         if (Number(settings.nextStatusChange) > 1) {
-            settings.nextStatusChange = 0.25 + Math.random() * 0.75;
+            const statusMin = Number(settings.partnerStatusIntervalMin);
+            const statusMax = Math.max(statusMin, Number(settings.partnerStatusIntervalMax));
+            settings.nextStatusChange = (statusMin + Math.random() * (statusMax - statusMin)) / 60;
             settings.lastStatusChange = Date.now();
         }
 
@@ -2266,7 +2272,9 @@ function showModal(modalElement, focusElement = null) {
 
             settings.partnerStatus = newStatus;
             settings.lastStatusChange = Date.now();
-            settings.nextStatusChange = 0.25 + Math.random() * 0.75;
+            const intervalMin = Math.max(1, Number(settings.partnerStatusIntervalMin) || 15);
+            const intervalMax = Math.max(intervalMin, Number(settings.partnerStatusIntervalMax) || 60);
+            settings.nextStatusChange = (intervalMin + Math.random() * (intervalMax - intervalMin)) / 60;
             DOMElements.partner.status.textContent = newStatus;
             throttledSaveData();
         };
