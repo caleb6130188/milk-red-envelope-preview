@@ -33,22 +33,18 @@
     return msg;
   }
   function maybeReturn(id) {
+    // 对方的处理完全由系统随机决定：每次红包独立抽取退回概率，再随机判定收下或退回。
     const low = Math.max(0, Math.min(100, setting('redEnvelopeReturnChanceMin')));
     const high = Math.max(low, Math.min(100, setting('redEnvelopeReturnChanceMax')));
-    const chance = low + Math.random() * (high - low);
+    const returnChance = low + Math.random() * (high - low);
+    const shouldReturn = Math.random() * 100 < returnChance;
     window.setTimeout(() => {
       const msg = messages.find(x => String(x.id) === String(id));
-      if (!msg || msg.status !== 'unclaimed') return;
-      if (Math.random() * 100 < chance) {
-        msg.status = 'returned';
-        msg.returnedAt = new Date();
-        refresh();
-        if (typeof showNotification === 'function') showNotification(partnerName() + '退回了你的红包', 'info', 2600);
-      } else {
-        msg.status = 'claimed';
-        msg.claimedAt = new Date();
-        refresh();
-      }
+      if (!msg || msg.sender !== 'user' || msg.status !== 'unclaimed') return;
+      msg.status = shouldReturn ? 'returned' : 'claimed';
+      msg[shouldReturn ? 'returnedAt' : 'claimedAt'] = new Date();
+      refresh();
+      if (shouldReturn && typeof showNotification === 'function') showNotification(partnerName() + '退回了你的红包', 'info', 2600);
     }, 1800);
   }
   window.maybeSendRandomRedEnvelope = function () {
@@ -93,11 +89,7 @@
   }
   function openDecision(card) {
     const msg = messages.find(x => String(x.id) === String(card.dataset.envelopeId));
-    if (!msg) return;
-    if (msg.sender === 'user') {
-      if (msg.status === 'returned' && typeof showNotification === 'function') showNotification(partnerName() + '已退回你的红包', 'info');
-      return;
-    }
+    if (!msg || msg.sender === 'user') return; // 自己发出的红包不可点击，也不能代替对方处理。
     if (msg.status !== 'unclaimed') {
       if (typeof showNotification === 'function') showNotification(msg.status === 'returned' ? '你已退回这个红包' : '这个红包已处理', 'info');
       return;
