@@ -144,10 +144,14 @@
     document.getElementById('red-envelope-settings').classList.add('open');
   }
   function installEntryPoints() {
-    const grid = document.querySelector('#settings-modal .settings-grid');
-    if (grid && !document.getElementById('red-envelope-settings-entry')) {
-      const card = document.createElement('div'); card.id='red-envelope-settings-entry'; card.className='settings-card red-envelope-settings-entry';
-      card.innerHTML='<i class="fas fa-gift"></i><span>红包设置</span>'; card.addEventListener('click',openSettings); grid.appendChild(card);
+    const entry = document.getElementById('red-envelope-settings-entry');
+    if (entry && entry.dataset.bound !== 'true') {
+      entry.dataset.bound = 'true';
+      entry.addEventListener('click', () => {
+        const advanced = document.getElementById('advanced-modal');
+        if (advanced && typeof hideModal === 'function') hideModal(advanced);
+        openSettings();
+      });
     }
     const old = document.getElementById('continue-btn');
     if (old && !document.getElementById('red-envelope-menu-btn')) {
