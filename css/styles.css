@@ -10916,7 +10916,6 @@
 .red-envelope-mini-menu { display:none; z-index:10060; padding:6px; border:1px solid #F2D7B5; border-radius:12px; background:#FFF3DF; box-shadow:0 8px 24px rgba(70,45,20,.16); }
 .red-envelope-mini-menu.open { display:block; }
 .red-envelope-mini-menu button { border:0; border-radius:8px; padding:9px 18px; background:#E9821F; color:#fff; cursor:pointer; }
-.red-envelope-settings-entry { border-color:#F2D7B5 !important; }
 
 
 /* 用户确认的界面精简：移除开屏、声明、新手引导与批量发送入口 */
@@ -10969,9 +10968,6 @@
     background: #E9821F !important;
     border-color: #E9821F !important;
     color: #fff !important;
-}
-.red-envelope-settings-entry {
-    border-color: #F2D7B5 !important;
 }
 
 #replay-tutorial-btn { display:none !important; }
