@@ -172,8 +172,10 @@ function scheduleActiveEnvelopeCheck() {
 async function runActiveEnvelopeCheck() {
     await loadEnvelopeData();
     if (settings.activeEnvelopeEnabled !== false) {
-        const minChance = Math.max(0, Math.min(100, Number(settings.activeEnvelopeChanceMin) || 5));
-        const maxChance = Math.max(minChance, Math.min(100, Number(settings.activeEnvelopeChanceMax) || 15));
+        const rawMinChance = Number(settings.activeEnvelopeChanceMin);
+        const rawMaxChance = Number(settings.activeEnvelopeChanceMax);
+        const minChance = Math.max(0, Math.min(100, Number.isFinite(rawMinChance) ? rawMinChance : 5));
+        const maxChance = Math.max(minChance, Math.min(100, Number.isFinite(rawMaxChance) ? rawMaxChance : 15));
         const chance = minChance + Math.random() * (maxChance - minChance);
         const sourcePool = (Array.isArray(customReplies) ? customReplies : [])
             .filter(item => typeof item === 'string' && item.trim());
@@ -286,7 +288,7 @@ function renderInboxList() {
     if (envelopeData.inbox.length === 0) {
         list.innerHTML = `<div class="env-empty">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/><polyline points="22 13 12 13"/><path d="M19 16l-5-3-5 3"/></svg>
-            <div style="font-size:14px;font-weight:500;margin-top:4px;">还没有收到回信</div>
+            <div style="font-size:14px;font-weight:500;margin-top:4px;">还没有收到信件</div>
             <div style="font-size:12px;margin-top:6px;opacity:0.6;">对方正在认真回复中，请稍候~</div>
         </div>`;
         return;
@@ -331,7 +333,7 @@ window.viewEnvLetter = function(section, id) {
     editingEnvId = id;
     editingEnvSection = section;
 
-    document.getElementById('env-view-title').textContent = section === 'outbox' ? '寄出的信' : '收到的回信';
+    document.getElementById('env-view-title').textContent = section === 'outbox' ? '寄出的信' : (letter.isActiveLetter ? '收到的新来信' : '收到的回信');
 
     const dateObj = letter.timestamp ? new Date(letter.timestamp) : new Date();
     const y = dateObj.getFullYear();
