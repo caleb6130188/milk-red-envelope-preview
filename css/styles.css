@@ -11162,3 +11162,11 @@
   border-color: var(--accent-color);
   color: #fff;
 }
+
+
+/* 红包设置保存按钮沿用当前主题的普通次要按钮样式；不影响红包发送/领取按钮 */
+#red-envelope-settings .red-envelope-dialog-actions #re-save {
+  background: var(--primary-bg) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
