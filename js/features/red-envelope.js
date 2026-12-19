@@ -1,159 +1,156 @@
 (function () {
-    'use strict';
-    const DEFAULTS = { redEnvelopeMin: 0.01, redEnvelopeMax: 200, redEnvelopeChance: 20 };
-    const money = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
-    const getSetting = key => {
-        if (typeof settings !== 'object' || !settings) return DEFAULTS[key];
-        if (settings[key] === undefined || settings[key] === null || settings[key] === '') settings[key] = DEFAULTS[key];
-        return Number(settings[key]);
-    };
-    window.escapeRedEnvelopeText = function (value) {
-        return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    };
-    function persist() {
-        if (typeof throttledSaveData === 'function') throttledSaveData();
-    }
-    function getGreetingPool() {
-        const source = Array.isArray(window.customReplies) ? window.customReplies : (typeof customReplies !== 'undefined' ? customReplies : []);
-        return source.map(item => typeof item === 'string' ? item : (item && (item.text || item.content || item.reply || item.value)) || '')
-            .map(item => String(item).trim()).filter(Boolean);
-    }
-    function randomGreeting() {
-        const pool = getGreetingPool();
-        return pool.length ? pool[Math.floor(Math.random() * pool.length)] : '';
-    }
-    function randomAmount() {
-        const min = Math.max(0.01, money(getSetting('redEnvelopeMin')));
-        const max = Math.max(min, money(getSetting('redEnvelopeMax')));
-        const low = Math.round(min * 100), high = Math.round(max * 100);
-        return (low + Math.floor(Math.random() * (high - low + 1))) / 100;
-    }
-    function createEnvelope(sender, amount, greeting) {
-        const msg = {
-            id: 'redenv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
-            sender: sender, type: 'red_envelope', amount: money(amount),
-            greeting: String(greeting || ''), status: 'unclaimed',
-            timestamp: new Date(), favorited: false, replyTo: null
-        };
-        if (typeof addMessage === 'function') addMessage(msg);
-        if (typeof throttledSaveData === 'function') throttledSaveData();
-        if (typeof playSound === 'function') playSound('message');
-        return msg;
-    }
-    window.maybeSendRandomRedEnvelope = function () {
-        const greeting = randomGreeting();
-        if (!greeting) return;
-        const chance = Math.max(0, Math.min(100, getSetting('redEnvelopeChance')));
-        if (Math.random() * 100 >= chance) return;
-        const amount = randomAmount();
-        window.setTimeout(() => createEnvelope(null, amount, greeting), 450);
-    };
-    function ensureModal() {
-        if (document.getElementById('red-envelope-modal')) return;
-        const modal = document.createElement('div');
-        modal.id = 'red-envelope-modal';
-        modal.className = 'red-envelope-modal';
-        modal.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>红包</strong><button type="button" data-close>×</button></div>' +
-            '<label>金额（元）<input id="red-envelope-amount" type="number" min="0.01" step="0.01" value="8.88"></label>' +
-            '<label>祝福语<input id="red-envelope-greeting" type="text" maxlength="120" placeholder="写一句祝福语"></label>' +
-            '<div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="red-envelope-send">发送红包</button></div></div>';
-        document.body.appendChild(modal);
-        modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) modal.classList.remove('open'); });
-        modal.querySelector('#red-envelope-send').addEventListener('click', () => {
-            const amount = money(document.getElementById('red-envelope-amount').value);
-            const greeting = document.getElementById('red-envelope-greeting').value.trim();
-            if (!Number.isFinite(amount) || amount < 0.01) { showNotification('请输入有效金额', 'warning'); return; }
-            if (!greeting) { showNotification('请填写祝福语', 'warning'); return; }
-            createEnvelope('user', amount, greeting);
-            modal.classList.remove('open');
-            showNotification('红包已发送', 'success');
-        });
-    }
-    function openSendModal() {
-        ensureModal();
-        const modal = document.getElementById('red-envelope-modal');
-        modal.classList.add('open');
-    }
-    function ensureSettingsModal() {
-        if (document.getElementById('red-envelope-settings')) return;
-        const modal = document.createElement('div');
-        modal.id = 'red-envelope-settings';
-        modal.className = 'red-envelope-modal';
-        modal.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>红包设置</strong><button type="button" data-close>×</button></div>' +
-            '<p class="red-envelope-help">对方每次在你发送消息后进行一次独立概率判定。祝福语仅从你的主字卡库随机抽取。</p>' +
-            '<label>最低金额（元）<input id="re-min" type="number" min="0.01" step="0.01"></label>' +
-            '<label>最高金额（元）<input id="re-max" type="number" min="0.01" step="0.01"></label>' +
-            '<label>对方发送概率（%）<input id="re-chance" type="number" min="0" max="100" step="1"></label>' +
-            '<div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="re-save">保存设置</button></div></div>';
-        document.body.appendChild(modal);
-        modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) modal.classList.remove('open'); });
-        modal.querySelector('#re-save').addEventListener('click', () => {
-            const min = money(document.getElementById('re-min').value);
-            const max = money(document.getElementById('re-max').value);
-            const chance = Number(document.getElementById('re-chance').value);
-            if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0.01 || max < min || !Number.isFinite(chance) || chance < 0 || chance > 100) {
-                showNotification('请检查金额范围和概率设置', 'warning'); return;
-            }
-            settings.redEnvelopeMin = min;
-            settings.redEnvelopeMax = max;
-            settings.redEnvelopeChance = chance;
-            persist();
-            modal.classList.remove('open');
-            showNotification('红包设置已保存', 'success');
-        });
-    }
-    function openSettings() {
-        ensureSettingsModal();
-        document.getElementById('re-min').value = getSetting('redEnvelopeMin');
-        document.getElementById('re-max').value = getSetting('redEnvelopeMax');
-        document.getElementById('re-chance').value = getSetting('redEnvelopeChance');
-        document.getElementById('red-envelope-settings').classList.add('open');
-    }
-    function addToolbarButtons() {
-        const send = document.getElementById('send-btn') || (typeof DOMElements !== 'undefined' && DOMElements.sendBtn);
-        if (!send || send.dataset.redEnvelopeReady) return;
-        send.dataset.redEnvelopeReady = '1';
-        const sendButton = document.createElement('button');
-        sendButton.type = 'button'; sendButton.className = 'red-envelope-toolbar-btn'; sendButton.textContent = '红包';
-        sendButton.addEventListener('click', openSendModal);
-        const settingsButton = document.createElement('button');
-        settingsButton.type = 'button'; settingsButton.className = 'red-envelope-settings-btn'; settingsButton.textContent = '红包设置';
-        settingsButton.addEventListener('click', openSettings);
-        send.parentNode.insertBefore(sendButton, send);
-        send.parentNode.insertBefore(settingsButton, sendButton);
-    }
-    function claimEnvelope(card) {
-        const id = card.dataset.envelopeId;
-        const msg = (typeof messages !== 'undefined' ? messages : []).find(item => String(item.id) === String(id));
-        if (!msg) return;
-        if (msg.status !== 'claimed') {
-            msg.status = 'claimed';
-            msg.claimedAt = new Date();
-            persist();
-            const hint = card.querySelector('.red-envelope-hint');
-            if (hint) hint.textContent = '已领取';
-            const greeting = card.querySelector('.red-envelope-greeting');
-            if (greeting) greeting.textContent = window.escapeRedEnvelopeText(msg.greeting || '');
-            if (typeof showNotification === 'function') showNotification(msg.greeting || '红包已领取', 'success', 2600);
-        } else if (typeof showNotification === 'function') {
-            showNotification(msg.greeting || '这个红包已经领取过了', 'info', 2200);
-        }
-    }
-    document.addEventListener('click', e => {
-        const card = e.target.closest('.red-envelope-card');
-        if (!card) return;
-        e.preventDefault();
-        e.stopPropagation();
-        claimEnvelope(card);
+  'use strict';
+  const DEFAULTS = { redEnvelopeMin: 0.01, redEnvelopeMax: 200, redEnvelopeChance: 20, redEnvelopeReturnChanceMin: 5, redEnvelopeReturnChanceMax: 30 };
+  const money = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  const setting = (k) => {
+    if (!settings || settings[k] == null || settings[k] === '') settings[k] = DEFAULTS[k];
+    return Number(settings[k]);
+  };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function save() { if (typeof throttledSaveData === 'function') throttledSaveData(); }
+  function partnerName() { return String(settings.partnerName || '梦角'); }
+  function greetingPool() {
+    const source = typeof customReplies !== 'undefined' && Array.isArray(customReplies) ? customReplies : [];
+    return source.map(x => typeof x === 'string' ? x : x && (x.text || x.content || x.reply || x.value) || '').map(x => String(x).trim()).filter(Boolean);
+  }
+  function randomGreeting() {
+    const pool = greetingPool();
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : '';
+  }
+  function randomAmount() {
+    const min = Math.max(0.01, money(setting('redEnvelopeMin')));
+    const max = Math.max(min, money(setting('redEnvelopeMax')));
+    const a = Math.round(min * 100), b = Math.round(max * 100);
+    return (a + Math.floor(Math.random() * (b - a + 1))) / 100;
+  }
+  function refresh() { if (typeof renderMessages === 'function') renderMessages(true); save(); }
+  function addEnvelope(sender, amount, greeting) {
+    const msg = { id: 'redenv_' + Date.now() + '_' + Math.random().toString(36).slice(2,8), sender, type: 'red_envelope', amount: money(amount), greeting: String(greeting), status: 'unclaimed', timestamp: new Date(), favorited: false, replyTo: null };
+    if (typeof addMessage === 'function') addMessage(msg);
+    save();
+    if (typeof playSound === 'function') playSound('message');
+    if (sender === 'user') maybeReturn(msg.id);
+    return msg;
+  }
+  function maybeReturn(id) {
+    const low = Math.max(0, Math.min(100, setting('redEnvelopeReturnChanceMin')));
+    const high = Math.max(low, Math.min(100, setting('redEnvelopeReturnChanceMax')));
+    const chance = low + Math.random() * (high - low);
+    window.setTimeout(() => {
+      const msg = messages.find(x => String(x.id) === String(id));
+      if (!msg || msg.status !== 'unclaimed') return;
+      if (Math.random() * 100 < chance) {
+        msg.status = 'returned';
+        msg.returnedAt = new Date();
+        refresh();
+        if (typeof showNotification === 'function') showNotification(partnerName() + '退回了你的红包', 'info', 2600);
+      } else {
+        msg.status = 'claimed';
+        msg.claimedAt = new Date();
+        refresh();
+      }
+    }, 1800);
+  }
+  window.maybeSendRandomRedEnvelope = function () {
+    const greeting = randomGreeting();
+    if (!greeting) return;
+    if (Math.random() * 100 >= Math.max(0, Math.min(100, setting('redEnvelopeChance')))) return;
+    window.setTimeout(() => addEnvelope(null, randomAmount(), greeting), 450);
+  };
+  function ensureModal() {
+    if (document.getElementById('red-envelope-modal')) return;
+    const modal = document.createElement('div');
+    modal.id = 'red-envelope-modal'; modal.className = 'red-envelope-modal';
+    modal.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>发红包</strong><button type="button" data-close>×</button></div><label>金额（元）<input id="red-envelope-amount" type="number" min="0.01" step="0.01" value="8.88"></label><label>祝福语<input id="red-envelope-greeting" type="text" maxlength="120" placeholder="写一句祝福语"></label><div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="red-envelope-send">发送红包</button></div></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) modal.classList.remove('open'); });
+    modal.querySelector('#red-envelope-send').addEventListener('click', () => {
+      const amount = money(document.getElementById('red-envelope-amount').value);
+      const greeting = document.getElementById('red-envelope-greeting').value.trim();
+      if (!Number.isFinite(amount) || amount < 0.01 || !greeting) { if (typeof showNotification === 'function') showNotification('请填写有效金额和祝福语', 'warning'); return; }
+      addEnvelope('user', amount, greeting); modal.classList.remove('open');
+      if (typeof showNotification === 'function') showNotification('红包已发送', 'success');
     });
-    document.addEventListener('keydown', e => {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
-        const card = e.target.closest && e.target.closest('.red-envelope-card');
-        if (!card) return;
-        e.preventDefault();
-        e.stopPropagation();
-        claimEnvelope(card);
+  }
+  function openSend() { ensureModal(); document.getElementById('red-envelope-modal').classList.add('open'); }
+  function ensureDecisionModal() {
+    if (document.getElementById('red-envelope-decision')) return;
+    const el = document.createElement('div'); el.id = 'red-envelope-decision'; el.className = 'red-envelope-modal';
+    el.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong id="re-decision-title">红包</strong><button type="button" data-close>×</button></div><p id="re-decision-greeting" class="red-envelope-decision-greeting"></p><div class="red-envelope-dialog-actions"><button type="button" data-return>退回红包</button><button type="button" id="re-accept">收下红包</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.classList.remove('open'); });
+    el.querySelector('#re-accept').addEventListener('click', () => settle('claimed'));
+    el.querySelector('[data-return]').addEventListener('click', () => settle('returned'));
+  }
+  let activeId = null;
+  function settle(status) {
+    const msg = messages.find(x => String(x.id) === String(activeId));
+    if (!msg || msg.status !== 'unclaimed') return;
+    msg.status = status; msg[status === 'claimed' ? 'claimedAt' : 'returnedAt'] = new Date();
+    document.getElementById('red-envelope-decision').classList.remove('open');
+    refresh();
+    if (typeof showNotification === 'function') showNotification(status === 'claimed' ? '已收下红包' : '已退回' + partnerName() + '的红包', 'success', 2400);
+  }
+  function openDecision(card) {
+    const msg = messages.find(x => String(x.id) === String(card.dataset.envelopeId));
+    if (!msg) return;
+    if (msg.sender === 'user') {
+      if (msg.status === 'returned' && typeof showNotification === 'function') showNotification(partnerName() + '已退回你的红包', 'info');
+      return;
+    }
+    if (msg.status !== 'unclaimed') {
+      if (typeof showNotification === 'function') showNotification(msg.status === 'returned' ? '你已退回这个红包' : '这个红包已处理', 'info');
+      return;
+    }
+    ensureDecisionModal(); activeId = msg.id;
+    document.getElementById('re-decision-title').textContent = partnerName() + '给你发了一个红包';
+    document.getElementById('re-decision-greeting').textContent = msg.greeting || '';
+    document.getElementById('red-envelope-decision').classList.add('open');
+  }
+  document.addEventListener('click', e => {
+    const card = e.target.closest && e.target.closest('.red-envelope-card');
+    if (!card) return;
+    e.preventDefault(); e.stopPropagation(); openDecision(card);
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest && e.target.closest('.red-envelope-card');
+    if (!card) return;
+    e.preventDefault(); e.stopPropagation(); openDecision(card);
+  }, true);
+  function ensureSettingsModal() {
+    if (document.getElementById('red-envelope-settings')) return;
+    const el = document.createElement('div'); el.id = 'red-envelope-settings'; el.className = 'red-envelope-modal';
+    el.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>红包设置</strong><button type="button" data-close>×</button></div><p class="red-envelope-help">每次发送普通消息后独立判定。祝福语仅从主字卡库抽取；字卡库为空时不会触发。</p><label>最低金额（元）<input id="re-min" type="number" min="0.01" step="0.01"></label><label>最高金额（元）<input id="re-max" type="number" min="0.01" step="0.01"></label><label>对方发红包概率（%）<input id="re-chance" type="number" min="0" max="100"></label><label>对方退回红包概率下限（%）<input id="re-return-min" type="number" min="0" max="100"></label><label>对方退回红包概率上限（%）<input id="re-return-max" type="number" min="0" max="100"></label><div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="re-save">保存设置</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.classList.remove('open'); });
+    el.querySelector('#re-save').addEventListener('click', () => {
+      const min = money(document.getElementById('re-min').value), max = money(document.getElementById('re-max').value);
+      const chance = Number(document.getElementById('re-chance').value), rmin = Number(document.getElementById('re-return-min').value), rmax = Number(document.getElementById('re-return-max').value);
+      if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0.01 || max < min || [chance,rmin,rmax].some(x => !Number.isFinite(x) || x < 0 || x > 100) || rmax < rmin) { if (typeof showNotification === 'function') showNotification('请检查金额范围和概率设置', 'warning'); return; }
+      Object.assign(settings, {redEnvelopeMin:min,redEnvelopeMax:max,redEnvelopeChance:chance,redEnvelopeReturnChanceMin:rmin,redEnvelopeReturnChanceMax:rmax}); save();
+      el.classList.remove('open'); if (typeof showNotification === 'function') showNotification('红包设置已保存', 'success');
     });
-    document.addEventListener('DOMContentLoaded', addToolbarButtons);
-    if (document.readyState !== 'loading') addToolbarButtons();
+  }
+  function openSettings() {
+    ensureSettingsModal();
+    [['re-min','redEnvelopeMin'],['re-max','redEnvelopeMax'],['re-chance','redEnvelopeChance'],['re-return-min','redEnvelopeReturnChanceMin'],['re-return-max','redEnvelopeReturnChanceMax']].forEach(([id,key]) => document.getElementById(id).value = setting(key));
+    document.getElementById('red-envelope-settings').classList.add('open');
+  }
+  function installEntryPoints() {
+    const grid = document.querySelector('#settings-modal .settings-grid');
+    if (grid && !document.getElementById('red-envelope-settings-entry')) {
+      const card = document.createElement('div'); card.id='red-envelope-settings-entry'; card.className='settings-card red-envelope-settings-entry';
+      card.innerHTML='<i class="fas fa-gift"></i><span>红包设置</span>'; card.addEventListener('click',openSettings); grid.appendChild(card);
+    }
+    const old = document.getElementById('continue-btn');
+    if (old && !document.getElementById('red-envelope-menu-btn')) {
+      const btn = old.cloneNode(false); btn.id='red-envelope-menu-btn'; btn.title='更多'; btn.innerHTML='<i class="fas fa-ellipsis-h"></i>';
+      btn.className=old.className; btn.addEventListener('click', e => { e.stopPropagation(); let menu=document.getElementById('red-envelope-mini-menu'); if(!menu){menu=document.createElement('div');menu.id='red-envelope-mini-menu';menu.className='red-envelope-mini-menu';menu.innerHTML='<button type="button" id="red-envelope-menu-open">红包</button>';document.body.appendChild(menu);menu.querySelector('button').addEventListener('click',()=>{menu.classList.remove('open');openSend();});} const r=btn.getBoundingClientRect();menu.style.position='fixed';menu.style.left=Math.max(8,Math.min(window.innerWidth-120,r.left-70))+'px';menu.style.top=(r.top-48)+'px';menu.classList.toggle('open'); });
+      old.replaceWith(btn);
+    }
+    const batch = document.getElementById('batch-btn'); if (batch) batch.style.display='none';
+  }
+  document.addEventListener('DOMContentLoaded',installEntryPoints);
+  if (document.readyState !== 'loading') installEntryPoints();
 })();
