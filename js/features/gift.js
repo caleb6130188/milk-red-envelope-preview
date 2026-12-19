@@ -53,6 +53,7 @@
       if (!current || current.status !== 'pending' || current.sender !== 'user') return;
       current.status = current.giftOutcome || 'accepted';
       current.settledAt = new Date();
+      if (current.status === 'accepted') appendAcceptanceNotice(current, null);
       refresh();
       if (typeof showNotification === 'function') showNotification(partnerName() + (current.status === 'accepted' ? '收下了你的礼物' : '退回了你的礼物'), 'info', 2600);
     }, wait);
@@ -90,16 +91,35 @@
           if (!current || current.status !== 'pending') return;
           current.status = current.giftOutcome || 'accepted';
           current.settledAt = new Date();
+          if (current.status === 'accepted') appendAcceptanceNotice(current, null);
           refresh();
         }, wait);
       }
     });
+  }
+  function appendAcceptanceNotice(original, accepter) {
+    if (!original || original.acceptanceNoticeId) return;
+    const gift = original.giftSnapshot || {};
+    const notice = {
+      id: 'gift_notice_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      sender: accepter,
+      type: 'gift_notice',
+      text: '',
+      giftSnapshot: { id: gift.id || original.giftId || '', name: gift.name || '礼物', emoji: gift.emoji || '🎁', image: gift.image || '' },
+      noticeText: accepter === 'user' ? '你收下了礼物' : (partnerName() + '收下了礼物'),
+      timestamp: new Date(),
+      favorited: false,
+      replyTo: null
+    };
+    original.acceptanceNoticeId = notice.id;
+    messages.push(notice);
   }
   function settleIncoming(status) {
     const msg = byId(activeGiftId);
     if (!msg || msg.sender === 'user' || msg.status !== 'pending') return;
     msg.status = status;
     msg.settledAt = new Date();
+    if (status === 'accepted') appendAcceptanceNotice(msg, 'user');
     closeModal('gift-decision-modal');
     refresh();
     if (typeof showNotification === 'function') showNotification(status === 'accepted' ? '已收下礼物，加入收藏' : '已退回礼物', 'success', 2200);
