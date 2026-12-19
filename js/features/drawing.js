@@ -40,25 +40,39 @@
       const color = pick(palette);
       if (!colors.includes(color)) colors.push(color);
     }
-    const count = Math.floor(rand(9, 27));
+    // 少量短线条：随机分散落点，避免长线横穿画布和密集交叠。
+    const count = Math.floor(rand(4, 13));
     const paths = [];
+    const zones = [];
+    const columns = 4, rows = 3;
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < columns; column++) zones.push({ row, column });
+    }
+    // 打乱区域顺序；每条线优先落在不同区域，但位置仍有随机偏移。
+    for (let i = zones.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [zones[i], zones[j]] = [zones[j], zones[i]];
+    }
     for (let i = 0; i < count; i++) {
       const type = pick(['line', 'curve', 'wave', 'circle', 'scribble']);
-      const x = rand(25, canvas.width - 25), y = rand(25, canvas.height - 25);
+      const zone = zones[i];
+      const cellW = canvas.width / columns, cellH = canvas.height / rows;
+      const x = clamp((zone.column + 0.5) * cellW + rand(-cellW * 0.28, cellW * 0.28), 35, canvas.width - 35);
+      const y = clamp((zone.row + 0.5) * cellH + rand(-cellH * 0.28, cellH * 0.28), 35, canvas.height - 35);
       const points = [];
-      const pointCount = Math.floor(rand(2, 7));
+      const pointCount = Math.floor(rand(2, 5));
       let px = x, py = y;
       points.push({x: px, y: py});
       for (let j = 1; j < pointCount; j++) {
-        px = clamp(px + rand(-145, 145), 18, canvas.width - 18);
-        py = clamp(py + rand(-115, 115), 18, canvas.height - 18);
+        px = clamp(px + rand(-48, 48), 18, canvas.width - 18);
+        py = clamp(py + rand(-38, 38), 18, canvas.height - 18);
         points.push({x: px, y: py});
       }
       paths.push({
-        type, points, x, y, radius: rand(12, 85),
-        length: rand(35, 190), amplitude: rand(8, 55),
-        frequency: rand(1.2, 4.5), phase: rand(0, Math.PI * 2),
-        color: pick(colors), width: rand(3, 15), alpha: rand(0.48, 0.95)
+        type, points, x, y, radius: rand(9, 34),
+        length: rand(28, 92), amplitude: rand(4, 19),
+        frequency: rand(0.8, 2.8), phase: rand(0, Math.PI * 2),
+        color: pick(colors), width: rand(2, 8), alpha: rand(0.5, 0.9)
       });
     }
     return paths;
@@ -67,7 +81,9 @@
     const pts = path.points;
     ctx.beginPath();
     if (path.type === 'circle') {
-      ctx.arc(path.x, path.y, path.radius, rand(0, Math.PI * 2), rand(Math.PI * 2, Math.PI * 4));
+      const startAngle = rand(0, Math.PI * 2);
+      const endAngle = startAngle + rand(Math.PI * 0.7, Math.PI * 2);
+      ctx.arc(path.x, path.y, path.radius, startAngle, endAngle);
     } else if (path.type === 'wave') {
       const direction = rand(-Math.PI, Math.PI);
       const dx = Math.cos(direction), dy = Math.sin(direction);
