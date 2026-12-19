@@ -10975,3 +10975,43 @@
 }
 
 #replay-tutorial-btn { display:none !important; }
+
+
+/* 红包视觉重制：以确认的参考图为准，仅作用于红包组件 */
+.message-red-envelope { max-width: min(86%, 390px); }
+.red-envelope-chat-wrap { width: min(100%, 360px); display:flex; flex-direction:column; gap:9px; }
+.red-envelope-intro { align-self:flex-start; max-width:92%; padding:10px 17px; border:1px solid rgba(242,215,181,.72); border-radius:22px; background:rgba(255,250,243,.96); color:#633B1C; font-size:14px; box-shadow:0 3px 12px rgba(130,91,48,.06); }
+.red-envelope-card.red-envelope-card-open { width:100%; min-height:92px; display:flex; align-items:center; gap:15px; padding:18px 20px; border:1px solid rgba(255,255,255,.72)!important; border-radius:24px; background:linear-gradient(135deg,#FFB45D 0%,#F58A43 100%)!important; color:#fff!important; box-shadow:0 8px 20px rgba(225,139,48,.17)!important; }
+.red-envelope-card-open .red-envelope-icon { width:46px; height:46px; display:grid; place-items:center; border-radius:13px; background:rgba(255,255,255,.22); color:#fff!important; font-size:28px; }
+.red-envelope-open-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:5px; color:#fff; }
+.red-envelope-open-copy strong { font-size:19px; line-height:1.2; color:#fff; }
+.red-envelope-open-copy small { font-size:13px; color:rgba(255,255,255,.92); }
+.red-envelope-chevron { font-size:32px; line-height:1; color:#fff; font-weight:300; }
+.red-envelope-card-own { cursor:default!important; }
+.red-envelope-result { width:min(100%,360px); box-sizing:border-box; padding:18px 20px 17px; border:1px solid #F5D8B8; border-radius:22px; background:linear-gradient(125deg,#FFF7ED 0%,#FCEBDD 72%,#F4F7FA 100%); color:#633B1C; box-shadow:0 5px 16px rgba(150,105,59,.08); position:relative; overflow:hidden; }
+.red-envelope-result:after { content:""; position:absolute; width:120px; height:120px; right:-54px; bottom:-65px; border-radius:50%; background:rgba(74,159,232,.12); pointer-events:none; }
+.red-envelope-result-title { display:flex; align-items:center; gap:9px; color:#633B1C; font-size:14px; line-height:1.5; }
+.red-envelope-result-icon { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:#F18B48; color:#fff; font-size:17px; }
+.red-envelope-result-amount { display:block; margin:12px 0 7px; color:#E9824A; font-size:34px; line-height:1.15; letter-spacing:.2px; }
+.red-envelope-result-greeting { color:#704B3A; font-size:15px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+.red-envelope-modal { background:rgba(48,39,31,.26)!important; backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
+.red-envelope-dialog.red-envelope-decision-dialog { width:min(100%,430px); min-height:330px; box-sizing:border-box; position:relative; padding:28px 24px 24px; border:1.5px solid #F0C99D; border-radius:30px; background:radial-gradient(ellipse at 0% 0%,rgba(74,159,232,.12),transparent 34%),radial-gradient(ellipse at 100% 100%,rgba(74,159,232,.13),transparent 28%),#FFFAF3!important; color:#633B1C!important; box-shadow:0 20px 55px rgba(105,75,43,.2); display:flex; align-items:center; flex-direction:column; gap:0; }
+.red-envelope-close { position:absolute; top:13px; right:17px; border:0; background:transparent; color:#8B8790; font-size:31px; line-height:1; cursor:pointer; }
+.red-envelope-decor { display:flex; align-items:center; justify-content:center; gap:20px; margin:0 0 13px; color:#F4B65F; font-size:27px; }
+.red-envelope-seal { width:68px; height:68px; display:grid; place-items:center; border:2px solid #F5D3AD; border-radius:50%; background:#FFF0DF; color:#E9821F; font-size:30px; box-shadow:0 3px 10px rgba(225,139,48,.08); }
+.red-envelope-decision-dialog h2 { max-width:100%; margin:0; color:#292421; text-align:center; font-size:21px; line-height:1.45; font-weight:600; }
+.red-envelope-divider { width:72%; height:1px; margin:16px 0 13px; background:linear-gradient(90deg,transparent,#F1D4B5,transparent); text-align:center; color:#F0B45E; }
+.red-envelope-divider span { position:relative; top:-13px; padding:0 8px; background:#FFFAF3; }
+.red-envelope-decision-greeting { width:100%; box-sizing:border-box; margin:0 0 22px; padding:12px 15px; border-radius:28px; background:#FCECDD!important; color:#765846!important; font-size:17px; line-height:1.55; text-align:center; white-space:pre-wrap; overflow-wrap:anywhere; }
+.red-envelope-dialog-actions.red-envelope-decision-actions { width:100%; display:flex; gap:12px; margin:0; }
+.red-envelope-decision-actions button { flex:1; min-height:52px; border:1.5px solid #F0C99D; border-radius:28px; background:#FFFAF3; color:#D8793F; font-size:17px; font-weight:600; }
+.red-envelope-decision-actions #re-accept { background:linear-gradient(110deg,#F59A4D,#E9821F)!important; border-color:#E9821F!important; color:#fff!important; }
+@media (max-width:480px) {
+ .message-red-envelope { max-width:90%; }
+ .red-envelope-card.red-envelope-card-open { min-height:82px; padding:15px 16px; border-radius:20px; }
+ .red-envelope-dialog.red-envelope-decision-dialog { padding:26px 18px 20px; border-radius:25px; }
+ .red-envelope-decision-dialog h2 { font-size:19px; }
+ .red-envelope-decision-greeting { font-size:15px; }
+ .red-envelope-decision-actions button { min-height:48px; font-size:15px; }
+ .red-envelope-result-amount { font-size:31px; }
+}
