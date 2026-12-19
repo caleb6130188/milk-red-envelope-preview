@@ -1065,11 +1065,12 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         const isMine = msg.sender === 'user';
         const hint = msg.status === 'claimed' ? (isMine ? '对方已收下' : '已收下') : msg.status === 'returned' ? (isMine ? '对方已退回' : '已退回') : (isMine ? '等待对方处理' : '点击拆开红包');
         const senderTitle = isMine ? '你发出的红包' : ((settings.partnerName || '梦角') + '给你发了一个红包');
+        const safeText = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         const interactiveAttrs = isMine ? '' : ' role="button" tabindex="0"';
         content = '<div class="red-envelope-card' + (isMine ? ' red-envelope-card-own' : ' red-envelope-card-incoming') + '"' + interactiveAttrs + ' data-envelope-id="' + String(msg.id).replace(/[^a-zA-Z0-9_-]/g, '') + '">' +
             '<div class="red-envelope-card-main"><span class="red-envelope-icon"><i class="fas fa-gift"></i></span>' +
-            '<div class="red-envelope-card-info"><strong>¥' + amount + '</strong><span>' + escapeRedEnvelopeText(msg.greeting || '') + '</span></div></div>' +
-            '<div class="red-envelope-card-footer"><span class="red-envelope-greeting">' + escapeRedEnvelopeText(senderTitle) + '</span><span class="red-envelope-hint">' + hint + '</span></div></div>';
+            '<div class="red-envelope-card-info"><strong>¥' + amount + '</strong><span>' + safeText(msg.greeting || '') + '</span></div></div>' +
+            '<div class="red-envelope-card-footer"><span class="red-envelope-greeting">' + safeText(senderTitle) + '</span><span class="red-envelope-hint">' + hint + '</span></div></div>';
     } else {
         content = msg.text ? '<div>' + msg.text.replace(/\n/g, '<br>') + '</div>' : '';
     }
