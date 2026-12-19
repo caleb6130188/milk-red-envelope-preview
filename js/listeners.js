@@ -3195,3 +3195,44 @@ window.exitCollapseMode = function() {
         setTimeout(tryApply, 400);
     }
 })();
+
+
+// 对方状态更换间隔：在高级功能中自定义随机分钟范围
+(function initPartnerStatusIntervalSettings() {
+    function bind() {
+        const minInput = document.getElementById('partner-status-interval-min');
+        const maxInput = document.getElementById('partner-status-interval-max');
+        const saveButton = document.getElementById('save-partner-status-interval');
+        const advancedEntry = document.getElementById('advanced-settings');
+        if (!minInput || !maxInput || !saveButton || saveButton.dataset.bound === 'true') return;
+        saveButton.dataset.bound = 'true';
+
+        if (advancedEntry) {
+            advancedEntry.addEventListener('click', () => {
+                minInput.value = Number(settings.partnerStatusIntervalMin) || 15;
+                maxInput.value = Number(settings.partnerStatusIntervalMax) || 60;
+            });
+        }
+
+        saveButton.addEventListener('click', () => {
+            const min = Number(minInput.value);
+            const max = Number(maxInput.value);
+            if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < 1 || min > 10080 || max > 10080) {
+                showNotification('请输入1～10080之间的整数分钟数', 'error');
+                return;
+            }
+            if (min > max) {
+                showNotification('最短间隔不能大于最长间隔', 'error');
+                return;
+            }
+            settings.partnerStatusIntervalMin = min;
+            settings.partnerStatusIntervalMax = max;
+            settings.lastStatusChange = Date.now();
+            settings.nextStatusChange = (min + Math.random() * (max - min)) / 60;
+            throttledSaveData();
+            showNotification('对方状态更换间隔已保存', 'success');
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+    else bind();
+})();
