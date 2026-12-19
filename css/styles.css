@@ -11242,3 +11242,11 @@
 
 .red-envelope-mini-menu.open { display:flex; flex-direction:column; gap:4px; }
 .red-envelope-mini-menu button { display:block; width:100%; white-space:nowrap; text-align:left; }
+
+
+/* 礼物系统统一跟随当前主题，不使用专属橙蓝强调色 */
+.gift-chat-emoji { background:var(--primary-bg); }
+.gift-tabs button.active { border-color:var(--accent-color); background:var(--primary-bg); color:var(--text-primary); }
+.gift-list-copy em { color:var(--text-secondary); }
+.gift-actions .gift-primary-btn,.gift-primary-btn { border-color:var(--border-color); background:var(--primary-bg); color:var(--text-primary); }
+.gift-list-item:focus-visible,.gift-actions button:focus-visible,.gift-primary-btn:focus-visible,.gift-tabs button:focus-visible { outline:2px solid var(--accent-color); outline-offset:2px; }
