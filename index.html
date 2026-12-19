@@ -20,7 +20,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261219-29">
+    <link rel="stylesheet" href="css/styles.css?v=20261220-01">
 
     <style id="css-live-preview-style"></style>
 </head>
@@ -1100,8 +1100,38 @@
                         </div>
                         <div class="setting-pill-row" id="typing-indicator-toggle">
                             <span class="setting-pill-icon"><i class="fas fa-keyboard"></i></span>
-                            <span class="setting-pill-label">正在输入</span>
+                            <span class="setting-pill-label">正在挑选字卡</span>
                             <div class="setting-pill-switch"><div class="setting-pill-knob"></div></div>
+                        </div>
+                        <div class="typing-style-picker">
+                            <div class="typing-style-picker-heading">指示器样式</div>
+                            <div class="typing-style-grid">
+                                <button type="button" class="typing-style-option" data-typing-style-option="stack" onclick="setTypingIndicatorStyle('stack')">
+                                    <span class="typing-style-thumb style-thumb-stack"><i></i><i></i><i></i></span>
+                                    <span class="typing-style-name">叠放卡片</span>
+                                </button>
+                                <button type="button" class="typing-style-option" data-typing-style-option="floating" onclick="setTypingIndicatorStyle('floating')">
+                                    <span class="typing-style-thumb style-thumb-floating"><i></i></span>
+                                    <span class="typing-style-name">字卡浮现</span>
+                                </button>
+                                <button type="button" class="typing-style-option" data-typing-style-option="carousel" onclick="setTypingIndicatorStyle('carousel')">
+                                    <span class="typing-style-thumb style-thumb-carousel"><i></i><i></i><i></i></span>
+                                    <span class="typing-style-name">卡片轮播</span>
+                                </button>
+                                <button type="button" class="typing-style-option" data-typing-style-option="sparkle" onclick="setTypingIndicatorStyle('sparkle')">
+                                    <span class="typing-style-thumb style-thumb-sparkle">✦</span>
+                                    <span class="typing-style-name">灵感闪烁</span>
+                                </button>
+                                <button type="button" class="typing-style-option" data-typing-style-option="letter" onclick="setTypingIndicatorStyle('letter')">
+                                    <span class="typing-style-thumb style-thumb-letter"><i></i></span>
+                                    <span class="typing-style-name">信笺准备</span>
+                                </button>
+                                <button type="button" class="typing-style-option" data-typing-style-option="booklet" onclick="setTypingIndicatorStyle('booklet')">
+                                    <span class="typing-style-thumb style-thumb-booklet"><i></i><i></i></span>
+                                    <span class="typing-style-name">翻阅小册</span>
+                                </button>
+                            </div>
+                            <div class="typing-style-hint">点击样式即可切换，效果会立即应用并自动保存。</div>
                         </div>
                     </div>
 
@@ -2238,7 +2268,7 @@
     <script src="js/utils.js?v=20261219-20"></script>
     <script src="js/backup-engine.js?v=20261219-20"></script>
     <script src="js/state.js?v=20261219-20"></script>
-    <script src="js/core.js?v=20261219-27"></script>
+    <script src="js/core.js?v=20261220-01"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js?v=20261219-20"></script>
@@ -2256,7 +2286,7 @@
     <script src="js/features.js?v=20261219-20"></script> 
     <script src="js/data.js?v=20261219-20"></script>
     <script src="js/onboarding.js?v=20261219-20"></script> 
-    <script src="js/listeners.js?v=20261219-22"></script>
+    <script src="js/listeners.js?v=20261220-01"></script>
     <script src="js/app.js?v=20261219-22"></script>
 </body>
 </html>
