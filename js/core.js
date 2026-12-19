@@ -1072,10 +1072,24 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         const senderTitle = isMine ? '你发出的红包' : ((settings.partnerName || '梦角') + '给你发了一个红包');
         const safeText = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         const interactiveAttrs = isMine ? '' : ' role="button" tabindex="0"';
-        content = '<div class="red-envelope-card' + (isMine ? ' red-envelope-card-own' : ' red-envelope-card-incoming') + '"' + interactiveAttrs + ' data-envelope-id="' + String(msg.id).replace(/[^a-zA-Z0-9_-]/g, '') + '">' +
-            '<div class="red-envelope-card-main"><span class="red-envelope-icon"><i class="fas fa-gift"></i></span>' +
-            '<div class="red-envelope-card-info"><strong>¥' + amount + '</strong><span>' + safeText(msg.greeting || '') + '</span></div></div>' +
-            '<div class="red-envelope-card-footer"><span class="red-envelope-greeting">' + safeText(senderTitle) + '</span><span class="red-envelope-hint">' + hint + '</span></div></div>';
+        const envelopeId = String(msg.id).replace(/[^a-zA-Z0-9_-]/g, '');
+        if (msg.status === 'unclaimed') {
+            const intro = isMine ? '你发出了一个红包' : (safeText(settings.partnerName || '梦角') + '给你发了一个红包～');
+            const sub = isMine ? '等待对方处理' : '点击查看红包';
+            content = '<div class="red-envelope-chat-wrap">' +
+                '<div class="red-envelope-intro">' + intro + '</div>' +
+                '<div class="red-envelope-card red-envelope-card-open' + (isMine ? ' red-envelope-card-own' : ' red-envelope-card-incoming') + '"' + interactiveAttrs + ' data-envelope-id="' + envelopeId + '">' +
+                '<span class="red-envelope-icon"><i class="fas fa-envelope"></i></span>' +
+                '<span class="red-envelope-open-copy"><strong>红包</strong><small>' + sub + '</small></span>' +
+                '<span class="red-envelope-chevron">›</span></div></div>';
+        } else {
+            const resultTitle = msg.status === 'returned' ? (isMine ? '对方退回了你的红包' : '你已退回' + safeText(settings.partnerName || '梦角') + '的红包') :
+                (isMine ? '对方已收下你的红包' : '你已收下' + safeText(settings.partnerName || '梦角') + '的红包');
+            content = '<div class="red-envelope-result' + (isMine ? ' red-envelope-result-own' : '') + '">' +
+                '<div class="red-envelope-result-title"><span class="red-envelope-result-icon"><i class="fas fa-envelope"></i></span>' + resultTitle + '</div>' +
+                '<strong class="red-envelope-result-amount">¥' + amount + '</strong>' +
+                '<div class="red-envelope-result-greeting">' + safeText(msg.greeting || '') + '</div></div>';
+        }
     } else {
         content = msg.text ? '<div>' + msg.text.replace(/\n/g, '<br>') + '</div>' : '';
     }
