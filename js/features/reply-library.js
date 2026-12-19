@@ -354,7 +354,10 @@ function _renderModernToolbar() {
         `;
     }
 
+    const envelopeGroupNotice = isMainCustom ? `<div style="padding:7px 15px;font-size:11px;color:var(--text-secondary);border-bottom:1px solid var(--border-color);">红包专属字卡：${(Array.isArray(settings.redEnvelopeGreetingCards) ? settings.redEnvelopeGreetingCards : []).filter(x => customReplies.includes(x)).length} 条。点击每张字卡右侧「红包」即可加入或移出；抽取时按 70% 专属组、30% 全部可用字卡混合随机。</div>` : '';
+
     toolbar.innerHTML = `
+        ${envelopeGroupNotice}
         <style>
             .gfp-btn {
                 display:inline-flex;align-items:center;white-space:nowrap;
@@ -724,18 +727,11 @@ function _createCard(item, index, disabledSet) {
 
     const groupBadge = (() => {
         const groups = _getGroupCtx().groups;
-        if (!groups) return '';
-        const g = groups.find(grp => grp.items && grp.items.includes(item));
-        if (!g) return '';
-        return `<span style="
-            display:inline-flex;align-items:center;gap:3px;
-            padding:1px 7px 1px 4px;border-radius:10px;font-size:10px;
-            background:${g.color}18;color:${g.color};border:1px solid ${g.color}30;
-            margin-top:5px;flex-shrink:0;
-        ">
-            <span style="width:5px;height:5px;border-radius:50%;background:${g.color};flex-shrink:0;"></span>
-            ${g.name}
-        </span>`;
+        const g = groups && groups.find(grp => grp.items && grp.items.includes(item));
+        const inEnvelopeGroup = Array.isArray(settings.redEnvelopeGreetingCards) && settings.redEnvelopeGreetingCards.includes(item);
+        const normalBadge = g ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px 1px 4px;border-radius:10px;font-size:10px;background:${g.color}18;color:${g.color};border:1px solid ${g.color}30;margin-top:5px;flex-shrink:0;"><span style="width:5px;height:5px;border-radius:50%;background:${g.color};flex-shrink:0;"></span>${g.name}</span>` : '';
+        const envelopeBadge = inEnvelopeGroup ? '<span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:10px;font-size:10px;background:#FFAB4522;color:#C87516;border:1px solid #FFAB4555;margin:5px 0 0 5px;">红包专属</span>' : '';
+        return normalBadge + envelopeBadge;
     })();
 
     const itemParts = item.split('|');
@@ -775,6 +771,7 @@ function _createCard(item, index, disabledSet) {
             <button class="rl-act-btn ${isDisabled ? 'active' : ''}" data-action="disable" title="${isDisabled ? '启用' : '屏蔽'}">
                 ${isDisabled ? ICONS.eye : ICONS.eyeOff}
             </button>
+            <button class="rl-act-btn ${Array.isArray(settings.redEnvelopeGreetingCards) && settings.redEnvelopeGreetingCards.includes(item) ? 'active' : ''}" data-action="red-envelope-group" title="加入/移出红包专属字卡组" style="font-size:11px;font-weight:700;">红包</button>
             <button class="rl-act-btn" data-action="tag" title="分组">
                 ${ICONS.tag}
             </button>
@@ -791,6 +788,16 @@ function _createCard(item, index, disabledSet) {
     div.querySelector('[data-action="edit"]').onclick = (e) => { e.stopPropagation(); editItem(index, item); };
     div.querySelector('[data-action="disable"]').onclick = (e) => { e.stopPropagation(); _toggleItemDisable(item); };
     div.querySelector('[data-action="tag"]').onclick = (e) => { e.stopPropagation(); _showSingleItemGroupPicker(item, _getGroupCtx()); };
+    div.querySelector('[data-action="red-envelope-group"]').onclick = (e) => {
+        e.stopPropagation();
+        if (!Array.isArray(settings.redEnvelopeGreetingCards)) settings.redEnvelopeGreetingCards = [];
+        const pool = settings.redEnvelopeGreetingCards;
+        const idx = pool.indexOf(item);
+        if (idx >= 0) { pool.splice(idx, 1); showNotification('已移出红包专属字卡组', 'info'); }
+        else { pool.push(item); showNotification('已加入红包专属字卡组', 'success'); }
+        throttledSaveData();
+        renderReplyLibrary();
+    };
 
     return div;
 }
