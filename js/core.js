@@ -1150,6 +1150,8 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-red-envelope';
     } else if (msg.type === 'gift') {
         messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-gift';
+    } else if ((msg.type === 'choice_prompt' || msg.type === 'choice_result') && msg.choiceData) {
+        messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-choice-card';
     } else if (isImageOnly) {
         messageDiv.className = `message message-${msg.sender === 'user' ? 'sent' : 'received'} message-image-bubble-none`;
     } else {
