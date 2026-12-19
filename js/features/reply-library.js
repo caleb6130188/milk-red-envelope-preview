@@ -354,10 +354,7 @@ function _renderModernToolbar() {
         `;
     }
 
-    const envelopeGroupNotice = isMainCustom ? `<div style="padding:7px 15px;font-size:11px;color:var(--text-secondary);border-bottom:1px solid var(--border-color);">红包专属字卡：${(Array.isArray(settings.redEnvelopeGreetingCards) ? settings.redEnvelopeGreetingCards : []).filter(x => customReplies.includes(x)).length} 条。点击每张字卡右侧「红包」即可加入或移出；抽取时按 70% 专属组、30% 全部可用字卡混合随机。</div>` : '';
-
     toolbar.innerHTML = `
-        ${envelopeGroupNotice}
         <style>
             .gfp-btn {
                 display:inline-flex;align-items:center;white-space:nowrap;
@@ -410,6 +407,7 @@ function _renderModernToolbar() {
             <button class="toolbar-icon-btn" id="tb-groups-btn" title="分组管理">
                 ${ICONS.folder}
             </button>` : ''}
+            ${isMainCustom ? '<button class="toolbar-icon-btn" id="tb-envelope-cards-btn" title="红包专属字卡管理" style="font-size:11px;font-weight:700;width:auto;padding:0 9px;">红包字卡</button>' : ''}
             <button class="toolbar-icon-btn" id="tb-dedup-btn" title="一键去重">
                 ${ICONS.dedup}
             </button>
@@ -474,6 +472,7 @@ function _renderModernToolbar() {
     }
 
     if (hasGroupSupport) toolbar.querySelector('#tb-groups-btn')?.addEventListener('click', _showGroupManager);
+    toolbar.querySelector('#tb-envelope-cards-btn')?.addEventListener('click', _showRedEnvelopeGreetingManager);
     const tbBatch = toolbar.querySelector('#tb-batch-btn');
     if (tbBatch) {
         tbBatch.onclick = () => {
@@ -728,10 +727,8 @@ function _createCard(item, index, disabledSet) {
     const groupBadge = (() => {
         const groups = _getGroupCtx().groups;
         const g = groups && groups.find(grp => grp.items && grp.items.includes(item));
-        const inEnvelopeGroup = Array.isArray(settings.redEnvelopeGreetingCards) && settings.redEnvelopeGreetingCards.includes(item);
-        const normalBadge = g ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px 1px 4px;border-radius:10px;font-size:10px;background:${g.color}18;color:${g.color};border:1px solid ${g.color}30;margin-top:5px;flex-shrink:0;"><span style="width:5px;height:5px;border-radius:50%;background:${g.color};flex-shrink:0;"></span>${g.name}</span>` : '';
-        const envelopeBadge = inEnvelopeGroup ? '<span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:10px;font-size:10px;background:#FFAB4522;color:#C87516;border:1px solid #FFAB4555;margin:5px 0 0 5px;">红包专属</span>' : '';
-        return normalBadge + envelopeBadge;
+        if (!g) return '';
+        return `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px 1px 4px;border-radius:10px;font-size:10px;background:${g.color}18;color:${g.color};border:1px solid ${g.color}30;margin-top:5px;flex-shrink:0;"><span style="width:5px;height:5px;border-radius:50%;background:${g.color};flex-shrink:0;"></span>${g.name}</span>`;
     })();
 
     const itemParts = item.split('|');
@@ -771,7 +768,6 @@ function _createCard(item, index, disabledSet) {
             <button class="rl-act-btn ${isDisabled ? 'active' : ''}" data-action="disable" title="${isDisabled ? '启用' : '屏蔽'}">
                 ${isDisabled ? ICONS.eye : ICONS.eyeOff}
             </button>
-            <button class="rl-act-btn ${Array.isArray(settings.redEnvelopeGreetingCards) && settings.redEnvelopeGreetingCards.includes(item) ? 'active' : ''}" data-action="red-envelope-group" title="加入/移出红包专属字卡组" style="font-size:11px;font-weight:700;">红包</button>
             <button class="rl-act-btn" data-action="tag" title="分组">
                 ${ICONS.tag}
             </button>
@@ -788,17 +784,6 @@ function _createCard(item, index, disabledSet) {
     div.querySelector('[data-action="edit"]').onclick = (e) => { e.stopPropagation(); editItem(index, item); };
     div.querySelector('[data-action="disable"]').onclick = (e) => { e.stopPropagation(); _toggleItemDisable(item); };
     div.querySelector('[data-action="tag"]').onclick = (e) => { e.stopPropagation(); _showSingleItemGroupPicker(item, _getGroupCtx()); };
-    div.querySelector('[data-action="red-envelope-group"]').onclick = (e) => {
-        e.stopPropagation();
-        if (!Array.isArray(settings.redEnvelopeGreetingCards)) settings.redEnvelopeGreetingCards = [];
-        const pool = settings.redEnvelopeGreetingCards;
-        const idx = pool.indexOf(item);
-        if (idx >= 0) { pool.splice(idx, 1); showNotification('已移出红包专属字卡组', 'info'); }
-        else { pool.push(item); showNotification('已加入红包专属字卡组', 'success'); }
-        throttledSaveData();
-        renderReplyLibrary();
-    };
-
     return div;
 }
 
@@ -983,6 +968,51 @@ function _runDedup() {
     } else {
         showNotification('✨ 没有重复内容', 'info');
     }
+}
+
+function _showRedEnvelopeGreetingManager() {
+    if (!Array.isArray(settings.redEnvelopeGreetingCards)) settings.redEnvelopeGreetingCards = [];
+    const pool = settings.redEnvelopeGreetingCards;
+    const overlay = _makeOverlay();
+    const panel = document.createElement('div');
+    panel.style.cssText = 'background:var(--secondary-bg);border-radius:20px;padding:20px;width:92%;max-width:420px;max-height:82vh;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 70px rgba(0,0,0,.35);';
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <strong style="font-size:16px;color:var(--text-primary);">红包专属字卡</strong>
+        <button type="button" id="re-card-close" class="toolbar-icon-btn" style="width:30px;height:30px;">×</button>
+      </div>
+      <div style="font-size:12px;line-height:1.6;color:var(--text-secondary);">这里是独立的红包祝福语库。抽取时 70% 从本库随机选择，30% 从主字卡库中排除本库内容后随机选择。</div>
+      <div id="re-card-list" style="overflow-y:auto;min-height:70px;max-height:48vh;display:flex;flex-direction:column;gap:7px;"></div>
+      <button type="button" id="re-card-add" style="width:100%;padding:11px;border:1.5px dashed var(--accent-color);border-radius:12px;background:transparent;color:var(--accent-color);font-size:13px;cursor:pointer;">＋ 添加红包专属字卡</button>
+    `;
+    overlay.appendChild(panel); document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    panel.querySelector('#re-card-close').onclick = close;
+    overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+    const render = () => {
+      const list = panel.querySelector('#re-card-list');
+      list.innerHTML = pool.length ? pool.map((item,i) => `
+        <div style="display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--border-color);border-radius:10px;background:var(--primary-bg);">
+          <span style="flex:1;min-width:0;font-size:13px;color:var(--text-primary);overflow-wrap:anywhere;">${String(item).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</span>
+          <button type="button" data-edit="${i}" style="border:0;background:transparent;color:var(--accent-color);padding:5px;">编辑</button>
+          <button type="button" data-del="${i}" style="border:0;background:transparent;color:#e05b55;padding:5px;">删除</button>
+        </div>`).join('') : '<div style="padding:24px 8px;text-align:center;color:var(--text-secondary);font-size:13px;">还没有红包专属字卡，点击下方按钮添加。</div>';
+      list.querySelectorAll('[data-edit]').forEach(btn => btn.onclick = () => {
+        const i=Number(btn.dataset.edit), value=prompt('编辑红包祝福语：',pool[i]);
+        if(value===null || !value.trim()) return;
+        pool[i]=value.trim(); throttledSaveData(); render();
+      });
+      list.querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => {
+        const i=Number(btn.dataset.del); if(!confirm('确定删除这条红包专属字卡吗？')) return;
+        pool.splice(i,1); throttledSaveData(); render();
+      });
+    };
+    panel.querySelector('#re-card-add').onclick = () => {
+      const value=prompt('输入红包专属祝福语：');
+      if(value===null || !value.trim()) return;
+      pool.push(value.trim()); throttledSaveData(); render();
+    };
+    render();
 }
 
 function _showGroupManager() {
