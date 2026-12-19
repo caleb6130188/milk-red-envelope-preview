@@ -1051,9 +1051,9 @@ function sendDecisionQuestion() {
     if (options.length < 2) { showNotification('请至少填写两个有效选项', 'warning'); return; }
     if (options.length !== decisionOptions.length) { showNotification('请填写所有选项，或删除空白选项', 'warning'); return; }
     window._pendingDecisionChoice = { question, options, mode, createdAt: Date.now() };
-    const message = question + '\\n' + options.map((v, i) => (i + 1) + '. ' + v).join('\\n');
+    const message = question + '\n' + options.map((v, i) => (i + 1) + '. ' + v).join('\n');
     hideModal(modal);
-    if (typeof sendMessage === 'function') sendMessage('请帮我做个选择：\\n' + message, 'normal');
+    if (typeof sendMessage === 'function') sendMessage('请帮我做个选择：\n' + message, 'normal');
 }
 function initComboMenu() {
     const comboBtn = document.getElementById('combo-btn');
