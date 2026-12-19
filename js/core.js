@@ -1125,7 +1125,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     } else if (msg.type === 'gift_notice') {
         const gift = msg.giftSnapshot || {};
         const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-        const art = gift.image && (/^data:image\\//i.test(gift.image) || /^https?:\\/\\//i.test(gift.image))
+        const art = gift.image && (gift.image.indexOf('data:image/') === 0 || gift.image.indexOf('https://') === 0 || gift.image.indexOf('http://') === 0)
             ? '<img src="' + safe(gift.image) + '" alt="" class="gift-chat-art">'
             : '<span class="gift-chat-art gift-chat-emoji">' + safe(gift.emoji || gift.image || '🎁') + '</span>';
         content = '<div class="gift-chat-card gift-chat-acceptance-card">' +
