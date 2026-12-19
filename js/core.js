@@ -1859,7 +1859,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                     if (settings.wordCardEnabled !== false && typeof window.createPartnerWordCardData === 'function' && Math.random() < wordCardChance) {
                         const wordCardData = window.createPartnerWordCardData();
                         if (wordCardData && Array.isArray(wordCardData.lines) && wordCardData.lines.length) {
-                            const wordCardText = wordCardData.lines.map(line => line.join('')).join('\\n');
+                            const wordCardText = wordCardData.lines.map(line => line.join('')).join('\n');
                             addMessage({ id: Date.now() + i + 5000, sender: settings.partnerName || '对方', text: wordCardText, timestamp: new Date(), status: 'received', favorited: false, note: null, type: 'word_cards', wordCardLines: wordCardData.lines, wordCardMode: wordCardData.mode });
                             if (typeof window._sendPartnerNotification === 'function') window._sendPartnerNotification(settings.partnerName || '对方', wordCardText);
                             playSound('message');
