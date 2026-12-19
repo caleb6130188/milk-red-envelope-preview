@@ -151,6 +151,13 @@ function loadMoreHistory() {
                 partnerStatusIntervalMin: 15,
                 partnerStatusIntervalMax: 60,
                 nextStatusChange: (15 + Math.random() * 45) / 60,
+                giftEnabled: true,
+                giftChance: 10,
+                giftAcceptChance: 80,
+                giftReplyDelayMin: 5,
+                giftReplyDelayMax: 3600,
+                giftLibrary: [],
+                giftGreetingCards: [],
                 activeEnvelopeEnabled: true,
                 activeEnvelopeIntervalMin: 3,
                 activeEnvelopeIntervalMax: 12,
@@ -1102,8 +1109,23 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
                 '<strong class="red-envelope-result-amount">¥' + amount + '</strong>' +
                 '<div class="red-envelope-result-greeting">' + safeText(msg.greeting || '') + '</div></div>';
         }
+    } else if (msg.type === 'gift') {
+        const gift = msg.giftSnapshot || {};
+        const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        const isMine = msg.sender === 'user';
+        const status = msg.status === 'accepted' ? (isMine ? '对方已收下' : '已收下') : msg.status === 'returned' ? (isMine ? '对方已退回' : '已退回') : (isMine ? '等待对方处理' : '点击查看礼物');
+        const art = gift.image && (/^data:image\\//i.test(gift.image) || /^https?:\\/\\//i.test(gift.image))
+            ? '<img src="' + safe(gift.image) + '" alt="" class="gift-chat-art">'
+            : '<span class="gift-chat-art gift-chat-emoji">' + safe(gift.emoji || gift.image || '🎁') + '</span>';
+        const id = safe(msg.id);
+        content = '<div class="gift-chat-card" data-gift-message-id="' + id + '">' +
+            '<div class="gift-chat-card-head">' + art +
+            '<span class="gift-chat-card-copy"><strong>' + safe(gift.name || '礼物') + '</strong><small>' + safe(status) + '</small></span>' +
+            '<span class="gift-chat-card-mark">🎁</span></div>' +
+            (msg.greeting ? '<div class="gift-chat-card-greeting">' + safe(msg.greeting) + '</div>' : '') +
+            '</div>';
     } else {
-        content = msg.text ? '<div>' + msg.text.replace(/\n/g, '<br>') + '</div>' : '';
+        content = msg.text ? '<div>' + msg.text.replace(/\\n/g, '<br>') + '</div>' : '';
     }
     if (msg.image) content += `<img src="${msg.image}" class="message-image${isImageOnly ? ' message-image-only' : ''}" alt="图片" style="max-width:${isImageOnly ? '100px' : '100px'}; border-radius: 12px;${!isImageOnly ? ' margin-top: 6px;' : ''} cursor: pointer;" onclick="viewImage('${msg.image}')">`;
     messageHTML += content;
@@ -1111,6 +1133,8 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     const messageDiv = document.createElement('div');
     if (msg.type === 'red_envelope') {
         messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-red-envelope';
+    } else if (msg.type === 'gift') {
+        messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-gift';
     } else if (isImageOnly) {
         messageDiv.className = `message message-${msg.sender === 'user' ? 'sent' : 'received'} message-image-bubble-none`;
     } else {
@@ -1473,6 +1497,9 @@ const addMessage = (message) => {
                 addMessage(messageData);
                 if (type === 'normal' && !isBatchMode && typeof window.maybeSendRandomRedEnvelope === 'function') {
                     window.maybeSendRandomRedEnvelope();
+                }
+                if (type === 'normal' && !isBatchMode && typeof window.maybeSendRandomGift === 'function') {
+                    window.maybeSendRandomGift();
                 }
                 if (type !== 'system') playSound('send');
                 currentReplyTo = null;
