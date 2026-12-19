@@ -174,6 +174,8 @@ function loadMoreHistory() {
                 musicPlayerEnabled: false,
                 replyDelayMin: 3000,
                 replyDelayMax: 7000,
+                partnerReplyCountMin: 1,
+                partnerReplyCountMax: 3,
                 inChatAvatarEnabled: true,
                 inChatAvatarSize: 36,
                 inChatAvatarPosition: 'center',
@@ -1084,7 +1086,14 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
 
     const isImageOnly = !msg.text && !!msg.image;
     let content = '';
-    if (msg.type === 'red_envelope') {
+    if (msg.type === 'choice_result' && msg.choiceData) {
+        const data = msg.choiceData;
+        const selectedSet = new Set(data.selected || []);
+        const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        content = '<div class="choice-result-card"><div class="choice-result-question">' + esc(data.question) + '</div><div class="choice-result-options">' +
+          data.options.map((option, index) => '<div class="choice-result-option' + (selectedSet.has(option) ? ' is-selected' : '') + '"><span class="choice-result-mark">' + (selectedSet.has(option) ? (data.mode === 'multiple' ? '✓' : '') : '') + '</span><span>' + esc(option) + '</span>' + (selectedSet.has(option) ? '<em>已选择</em>' : '') + '</div>').join('') +
+          '</div></div>';
+    } else if (msg.type === 'red_envelope') {
         const amount = (Number(msg.amount) || 0).toFixed(2);
         const isMine = msg.sender === 'user';
         const hint = msg.status === 'claimed' ? (isMine ? '对方已收下' : '已收下') : msg.status === 'returned' ? (isMine ? '对方已退回' : '已退回') : (isMine ? '等待对方处理' : '点击拆开红包');
@@ -1099,7 +1108,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
                 '<div class="red-envelope-intro">' + intro + '</div>' +
                 '<div class="red-envelope-card red-envelope-card-open' + (isMine ? ' red-envelope-card-own' : ' red-envelope-card-incoming') + '"' + interactiveAttrs + ' data-envelope-id="' + envelopeId + '">' +
                 '<span class="red-envelope-icon"><i class="fas fa-envelope"></i></span>' +
-                '<span class="red-envelope-open-copy"><strong>红包</strong><small>' + sub + '</small></span>' +
+                '<span class="red-envelope-open-copy"><strong>红包 · ¥' + amount + '</strong><small>' + sub + '</small></span>' +
                 '<span class="red-envelope-chevron">›</span></div></div>';
         } else {
             const resultTitle = msg.status === 'returned' ? (isMine ? '对方退回了你的红包' : '你已退回' + safeText(settings.partnerName || '梦角') + '的红包') :
@@ -1719,7 +1728,7 @@ if (!isBatchMode && type === 'normal') {
                 setTimeout(() => {
                     const typing = document.getElementById('typing-indicator-wrapper');
                     if (typing) typing.style.display = 'none';
-                    addMessage({ id: Date.now(), sender: settings.partnerName || '对方', text: answerText, timestamp: new Date(), status: 'received', favorited: false, note: null, replyTo: null, type: 'normal' });
+                    addMessage({ id: Date.now(), sender: settings.partnerName || '对方', text: answerText, timestamp: new Date(), status: 'received', favorited: false, note: null, replyTo: null, type: 'choice_result', choiceData: { question: pendingDecision.question, options: pendingDecision.options, selected, mode: pendingDecision.mode } });
                     if (typeof window._sendPartnerNotification === 'function') window._sendPartnerNotification(settings.partnerName || '对方', answerText);
                     if (typeof playSound === 'function') playSound('message');
                 }, answerDelay);
@@ -1750,7 +1759,12 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                 return;
             }
 
-            const replyCount = Math.random() < 0.75 ? 1: (Math.random() < 0.95 ? 2: 3);
+            const countMin = Math.max(1, Math.min(20, Number(settings.partnerReplyCountMin) || 1));
+            const countMax = Math.max(countMin, Math.min(20, Number(settings.partnerReplyCountMax) || 3));
+            const replyCount = countMin + Math.floor(Math.random() * (countMax - countMin + 1));
+            const pendingEnvelope = window._pendingPartnerRedEnvelope || null;
+            window._pendingPartnerRedEnvelope = null;
+            const envelopeSlot = pendingEnvelope ? Math.floor(Math.random() * replyCount) : -1;
             if (!customReplies || customReplies.length === 0) {
                 showNotification('回复库为空，请先到「自定义回复」中添加内容', 'info', 3500);
                 return;
@@ -1769,7 +1783,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                 .filter(r => !disabledItemsOnce.has(r) && !disabledGroupItemsOnce.has(r))
                 .map(r => String(r || '').trim())
                 .filter(Boolean);
-            if (!replyPoolOnce.length) {
+            if (!replyPoolOnce.length && !pendingEnvelope) {
                 showNotification('回复库可用内容为空（可能被分组禁用或屏蔽），请到「自定义回复」中调整', 'info', 4000);
                 return;
             }
@@ -1785,6 +1799,11 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                 delay += settings.replyDelayMin + Math.random() * delayRange;
                 setTimeout(() => {
                     try {
+                    if (i === envelopeSlot && pendingEnvelope) {
+                        if (typeof window.addPartnerRedEnvelope === 'function') window.addPartnerRedEnvelope(pendingEnvelope.amount, pendingEnvelope.greeting);
+                        if (i === replyCount - 1) { const ti=document.getElementById('typing-indicator-wrapper'); if(ti)ti.style.display='none'; }
+                        return;
+                    }
                     const replyPool = replyPoolOnce;
                     // 被屏蔽或无效项直接换下一个，尽量保证每次都产出可用回复
                     let replyText = '';
