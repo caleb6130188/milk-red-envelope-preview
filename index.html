@@ -238,15 +238,11 @@
             <p style="font-size:12px;margin-top:8px;opacity:0.65;letter-spacing:0.5px;color:var(--text-secondary);">说点什么，让对话开始吧</p>
     </div>
     <div id="typing-indicator-wrapper">
-        <div class="typing-indicator" id="typing-indicator">
-            <div class="typing-indicator-avatar" id="typing-indicator-avatar">
-                <i class="fas fa-user"></i>
-            </div>
-            <span class="typing-indicator-label" id="typing-indicator-label"></span>
-            <div class="typing-dots">
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
+        <div class="typing-indicator" id="typing-indicator" aria-label="正在挑选字卡">
+            <div class="card-browsing-stack" aria-hidden="true">
+                <span class="browse-card browse-card-back"></span>
+                <span class="browse-card browse-card-middle"></span>
+                <span class="browse-card browse-card-front"><i></i><i></i><i></i></span>
             </div>
         </div>
     </div>
