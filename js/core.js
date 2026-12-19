@@ -1122,6 +1122,17 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
                 '<strong class="red-envelope-result-amount">¥' + amount + '</strong>' +
                 '<div class="red-envelope-result-greeting">' + safeText(msg.greeting || '') + '</div></div>';
         }
+    } else if (msg.type === 'gift_notice') {
+        const gift = msg.giftSnapshot || {};
+        const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        const art = gift.image && (/^data:image\\//i.test(gift.image) || /^https?:\\/\\//i.test(gift.image))
+            ? '<img src="' + safe(gift.image) + '" alt="" class="gift-chat-art">'
+            : '<span class="gift-chat-art gift-chat-emoji">' + safe(gift.emoji || gift.image || '🎁') + '</span>';
+        content = '<div class="gift-chat-card gift-chat-acceptance-card">' +
+            '<div class="gift-chat-sender">' + safe(msg.noticeText || '收下了礼物') + '</div>' +
+            '<div class="gift-chat-card-head">' + art +
+            '<span class="gift-chat-card-copy"><strong>' + safe(gift.name || '礼物') + '</strong><small>已收下</small></span>' +
+            '<span class="gift-chat-card-mark">🎁</span></div></div>';
     } else if (msg.type === 'gift') {
         const gift = msg.giftSnapshot || {};
         const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -1148,8 +1159,8 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     const messageDiv = document.createElement('div');
     if (msg.type === 'red_envelope') {
         messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-red-envelope';
-    } else if (msg.type === 'gift') {
-        messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-gift';
+    } else if (msg.type === 'gift' || msg.type === 'gift_notice') {
+        messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + (msg.type === 'gift_notice' ? ' message-gift-notice' : ' message-gift');
     } else if ((msg.type === 'choice_prompt' || msg.type === 'choice_result') && msg.choiceData) {
         messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-choice-card';
     } else if (isImageOnly) {
