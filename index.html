@@ -20,7 +20,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261219-18">
+    <link rel="stylesheet" href="css/styles.css?v=20261219-19">
 
     <style id="css-live-preview-style"></style>
 </head>
@@ -1400,6 +1400,24 @@
                 </div>
             </div>
 
+            <div class="settings-section" id="partner-status-interval-settings">
+                <div class="settings-section-title">
+                    <i class="fas fa-clock"></i>对方状态更换间隔
+                </div>
+                <div style="padding:12px 14px;border:1px solid var(--border-color);border-radius:12px;background:var(--primary-bg);">
+                    <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">每次状态更换后，都会在以下范围内随机抽取下一次更换时间。默认范围为15～60分钟。</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-primary);">最短间隔（分钟）
+                            <input id="partner-status-interval-min" type="number" min="1" max="10080" step="1" inputmode="numeric" style="width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;">
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-primary);">最长间隔（分钟）
+                            <input id="partner-status-interval-max" type="number" min="1" max="10080" step="1" inputmode="numeric" style="width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;">
+                        </label>
+                    </div>
+                    <button type="button" id="save-partner-status-interval" class="modal-btn modal-btn-primary" style="width:100%;margin-top:12px;">保存间隔设置</button>
+                </div>
+            </div>
+
             <div class="modal-buttons" style="position:sticky;bottom:0;background:var(--secondary-bg);border-top:1px solid var(--border-color);padding:12px 0 0;z-index:10;margin-top:8px;margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px;padding-bottom:max(14px, env(safe-area-inset-bottom, 0px));">
                 <button class="modal-btn modal-btn-secondary" id="back-advanced" onclick="(function(){hideModal(document.getElementById('advanced-modal'));showModal(document.getElementById('settings-modal'))})()">
                     <i class="fas fa-arrow-left"></i> 返回
@@ -2216,27 +2234,27 @@
 
 <div id="dg-editor-modal" style="display:none;"></div>
     <!-- == 核心层 == -->
-    <script src="js/config.js?v=20261219-18"></script>
-    <script src="js/utils.js?v=20261219-18"></script>
-    <script src="js/backup-engine.js?v=20261219-18"></script>
-    <script src="js/state.js?v=20261219-18"></script>
-    <script src="js/core.js?v=20261219-18"></script>
+    <script src="js/config.js?v=20261219-19"></script>
+    <script src="js/utils.js?v=20261219-19"></script>
+    <script src="js/backup-engine.js?v=20261219-19"></script>
+    <script src="js/state.js?v=20261219-19"></script>
+    <script src="js/core.js?v=20261219-19"></script>
 
     <!-- == 功能模块 == -->
-    <script src="js/features/mood.js?v=20261219-18"></script>
-    <script src="js/features/envelope.js?v=20261219-18"></script>
-    <script src="js/features/red-envelope.js?v=20261219-18"></script>
-    <script src="js/features/reply-library.js?v=20261219-18"></script>
-    <script src="js/features/theme-editor.js?v=20261219-18"></script>
-    <script src="js/features/group-chat.js?v=20261219-18"></script>
-    <script src="js/features/call.js?v=20261219-18"></script>
+    <script src="js/features/mood.js?v=20261219-19"></script>
+    <script src="js/features/envelope.js?v=20261219-19"></script>
+    <script src="js/features/red-envelope.js?v=20261219-19"></script>
+    <script src="js/features/reply-library.js?v=20261219-19"></script>
+    <script src="js/features/theme-editor.js?v=20261219-19"></script>
+    <script src="js/features/group-chat.js?v=20261219-19"></script>
+    <script src="js/features/call.js?v=20261219-19"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=20261219-18"></script> 
-    <script src="js/features.js?v=20261219-18"></script> 
-    <script src="js/data.js?v=20261219-18"></script>
-    <script src="js/onboarding.js?v=20261219-18"></script> 
-    <script src="js/listeners.js?v=20261219-18"></script>
-    <script src="js/app.js?v=20261219-18"></script>
+    <script src="js/games.js?v=20261219-19"></script> 
+    <script src="js/features.js?v=20261219-19"></script> 
+    <script src="js/data.js?v=20261219-19"></script>
+    <script src="js/onboarding.js?v=20261219-19"></script> 
+    <script src="js/listeners.js?v=20261219-19"></script>
+    <script src="js/app.js?v=20261219-19"></script>
 </body>
 </html>
