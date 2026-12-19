@@ -144,14 +144,26 @@
     document.getElementById('red-envelope-settings').classList.add('open');
   }
   function installEntryPoints() {
+    const openRedEnvelopeSettings = () => {
+      const advanced = document.getElementById('advanced-modal');
+      if (advanced) {
+        advanced.classList.remove('active');
+        advanced.classList.remove('show');
+        advanced.style.display = 'none';
+      }
+      openSettings();
+    };
     const entry = document.getElementById('red-envelope-settings-entry');
     if (entry && entry.dataset.bound !== 'true') {
       entry.dataset.bound = 'true';
-      entry.addEventListener('click', () => {
-        const advanced = document.getElementById('advanced-modal');
-        if (advanced && typeof hideModal === 'function') hideModal(advanced);
-        openSettings();
+      entry.addEventListener('click', openRedEnvelopeSettings);
+      entry.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openRedEnvelopeSettings();
+        }
       });
+      entry.style.cursor = 'pointer';
     }
     const old = document.getElementById('continue-btn');
     if (old && !document.getElementById('red-envelope-menu-btn')) {
