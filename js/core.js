@@ -145,6 +145,7 @@ function loadMoreHistory() {
                 colorTheme: "gold",
                 soundEnabled: true,
                 typingIndicatorEnabled: true,
+                typingIndicatorStyle: 'stack',
                 readReceiptsEnabled: true,
                 replyEnabled: true,
                 lastStatusChange: Date.now(),
@@ -874,6 +875,11 @@ function manageAutoSendTimer() {
             if (settings.inChatAvatarPosition === 'custom' && settings.inChatAvatarCustomOffset !== undefined) {
                 document.documentElement.style.setProperty('--avatar-custom-offset', settings.inChatAvatarCustomOffset + 'px');
             }
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) typingIndicator.dataset.typingStyle = settings.typingIndicatorStyle || 'stack';
+            document.querySelectorAll('[data-typing-style-option]').forEach(option => {
+                option.classList.toggle('active', option.dataset.typingStyleOption === (settings.typingIndicatorStyle || 'stack'));
+            });
             document.body.classList.toggle('always-show-avatar', !!settings.alwaysShowAvatar);
             if (typeof _applyCollapseState === 'function') _applyCollapseState(!!settings.bottomCollapseMode);
             document.body.classList.toggle('show-partner-name', !!(settings.showPartnerNameInChat || showPartnerNameInChat));
