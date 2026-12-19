@@ -11175,6 +11175,7 @@
 /* 礼物系统：紧凑卡片与主题自适应弹窗 */
 .message-gift { max-width:min(76vw,260px); }
 .message-gift .gift-chat-card { width:min(100%,218px); box-sizing:border-box; padding:9px 11px; border:1px solid var(--border-color); border-radius:13px; background:var(--secondary-bg); color:var(--text-primary); box-shadow:0 2px 7px rgba(0,0,0,.06); cursor:pointer; }
+.gift-chat-sender { margin-bottom:5px; color:var(--text-secondary); font-size:10px; line-height:1.2; }
 .gift-chat-card-head { display:flex; align-items:center; gap:9px; min-width:0; }
 .gift-chat-art { width:36px; height:36px; flex:0 0 36px; object-fit:cover; border-radius:9px; }
 .gift-chat-emoji { display:grid; place-items:center; background:rgba(255,171,69,.16); font-size:23px; }
