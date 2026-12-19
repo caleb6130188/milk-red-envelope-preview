@@ -1512,7 +1512,7 @@ const addMessage = (message) => {
                 // Render the user's outgoing decision question as the same structured card.
                 const pendingChoice = window._pendingDecisionChoice;
                 if (type === 'normal' && pendingChoice &&
-                    messageData.text === [pendingChoice.question, ...pendingChoice.options].join('\\n')) {
+                    messageData.text === [pendingChoice.question, ...pendingChoice.options].join('\n')) {
                     messageData.type = 'choice_prompt';
                     messageData.choiceData = {
                         question: pendingChoice.question,
