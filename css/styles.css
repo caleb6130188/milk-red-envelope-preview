@@ -11287,6 +11287,7 @@
 /* Choice, gift and red-envelope cards are standalone chat items, not speech bubbles */
 .message.message-choice-card,
 .message.message-gift,
+.message.message-gift-notice,
 .message.message-red-envelope {
   width:fit-content;
   max-width:min(82vw,280px);
@@ -11301,6 +11302,8 @@
 .message.message-choice-card::after,
 .message.message-gift::before,
 .message.message-gift::after,
+.message.message-gift-notice::before,
+.message.message-gift-notice::after,
 .message.message-red-envelope::before,
 .message.message-red-envelope::after { display:none!important; content:none!important; }
 .choice-result-card {
@@ -11313,8 +11316,10 @@
 .choice-result-options { gap:4px; }
 .choice-result-option { min-height:26px; padding:4px 7px; font-size:11px; gap:7px; }
 .choice-result-mark { width:14px; height:14px; flex-basis:14px; }
-.message-gift { max-width:min(82vw,240px); }
-.message-gift .gift-chat-card { width:min(100%,205px); }
+.message-gift,
+.message-gift-notice { max-width:min(82vw,240px); }
+.message-gift .gift-chat-card,
+.message-gift-notice .gift-chat-card { width:min(100%,205px); }
 
 
 /* Experimental typing indicator: compact chat-style bubble */
