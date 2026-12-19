@@ -494,7 +494,7 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
     showModal(DOMElements.chatModal.modal);
     setupAvatarFrameSettings();
 });
-            const _advancedEl = document.getElementById('advanced-settings');
+            const _advancedEl = document.getElementById('chat-settings');
             if (_advancedEl) _advancedEl.addEventListener('click', () => {
                 hideModal(DOMElements.settingsModal.modal);
                 showModal(DOMElements.advancedModal.modal);
@@ -3197,18 +3197,18 @@ window.exitCollapseMode = function() {
 })();
 
 
-// 对方状态更换间隔：在高级功能中自定义随机分钟范围
+// 对方状态更换间隔：在聊天设置的「节奏」中自定义随机分钟范围
 (function initPartnerStatusIntervalSettings() {
     function bind() {
         const minInput = document.getElementById('partner-status-interval-min');
         const maxInput = document.getElementById('partner-status-interval-max');
         const saveButton = document.getElementById('save-partner-status-interval');
-        const advancedEntry = document.getElementById('advanced-settings');
+        const chatSettingsEntry = document.getElementById('chat-settings');
         if (!minInput || !maxInput || !saveButton || saveButton.dataset.bound === 'true') return;
         saveButton.dataset.bound = 'true';
 
-        if (advancedEntry) {
-            advancedEntry.addEventListener('click', () => {
+        if (chatSettingsEntry) {
+            chatSettingsEntry.addEventListener('click', () => {
                 minInput.value = Number(settings.partnerStatusIntervalMin) || 15;
                 maxInput.value = Number(settings.partnerStatusIntervalMax) || 60;
             });
@@ -3238,7 +3238,7 @@ window.exitCollapseMode = function() {
 })();
 
 
-// 主动来信设置：随机判定间隔、触发概率与每封信的字卡数量
+// 主动来信设置：位于聊天设置「节奏」中，包含随机判定间隔、触发概率与字卡数量
 (function initActiveEnvelopeSettings() {
     function bind() {
         const ids = [
@@ -3247,7 +3247,7 @@ window.exitCollapseMode = function() {
         ];
         const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
         const saveButton = document.getElementById('save-active-envelope-settings');
-        const advancedEntry = document.getElementById('advanced-settings');
+        const chatSettingsEntry = document.getElementById('chat-settings');
         if (!saveButton || !ids.every(id => els[id]) || saveButton.dataset.bound === 'true') return;
         saveButton.dataset.bound = 'true';
 
@@ -3260,7 +3260,7 @@ window.exitCollapseMode = function() {
             els['envelope-card-min'].value = Number(settings.envelopeCardMin) || 15;
             els['envelope-card-max'].value = Number(settings.envelopeCardMax) || 30;
         }
-        if (advancedEntry) advancedEntry.addEventListener('click', fill);
+        if (chatSettingsEntry) chatSettingsEntry.addEventListener('click', fill);
         fill();
 
         saveButton.addEventListener('click', () => {
