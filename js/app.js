@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await safeAwait(loadData());
         await safeAwait(initializeEnvelopeSystem?.());
         await safeAwait(initializeGiftSystem?.());
+        await safeAwait(initializeDrawingFeature?.());
 
         updateLoader('正在渲染我们的世界...', '70%');
         
