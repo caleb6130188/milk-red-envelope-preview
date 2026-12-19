@@ -10973,3 +10973,5 @@
 .red-envelope-settings-entry {
     border-color: #F2D7B5 !important;
 }
+
+#replay-tutorial-btn { display:none !important; }
