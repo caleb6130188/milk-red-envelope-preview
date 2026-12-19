@@ -1086,12 +1086,16 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
 
     const isImageOnly = !msg.text && !!msg.image;
     let content = '';
-    if (msg.type === 'choice_result' && msg.choiceData) {
+    if ((msg.type === 'choice_prompt' || msg.type === 'choice_result') && msg.choiceData) {
         const data = msg.choiceData;
         const selectedSet = new Set(data.selected || []);
+        const isMultiple = data.mode === 'multiple';
         const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         content = '<div class="choice-result-card"><div class="choice-result-question">' + esc(data.question) + '</div><div class="choice-result-options">' +
-          data.options.map((option, index) => '<div class="choice-result-option' + (selectedSet.has(option) ? ' is-selected' : '') + '"><span class="choice-result-mark">' + (selectedSet.has(option) ? (data.mode === 'multiple' ? '✓' : '') : '') + '</span><span>' + esc(option) + '</span>' + (selectedSet.has(option) ? '<em>已选择</em>' : '') + '</div>').join('') +
+          data.options.map(option => {
+            const selected = selectedSet.has(option);
+            return '<div class="choice-result-option' + (selected ? ' is-selected' : '') + '"><span class="choice-result-mark' + (isMultiple ? ' is-checkbox' : ' is-radio') + '">' + (selected && isMultiple ? '✓' : '') + '</span><span>' + esc(option) + '</span>' + (selected ? '<em>已选择</em>' : '') + '</div>';
+          }).join('') +
           '</div></div>';
     } else if (msg.type === 'red_envelope') {
         const amount = (Number(msg.amount) || 0).toFixed(2);
@@ -1504,6 +1508,19 @@ const addMessage = (message) => {
                     type: type
                 };
                 if (type === 'system') messageData.sender = null;
+
+                // Render the user's outgoing decision question as the same structured card.
+                const pendingChoice = window._pendingDecisionChoice;
+                if (type === 'normal' && pendingChoice &&
+                    messageData.text === [pendingChoice.question, ...pendingChoice.options].join('\\n')) {
+                    messageData.type = 'choice_prompt';
+                    messageData.choiceData = {
+                        question: pendingChoice.question,
+                        options: pendingChoice.options,
+                        selected: [],
+                        mode: pendingChoice.mode
+                    };
+                }
 
                 addMessage(messageData);
                 if (type === 'normal' && !isBatchMode && typeof window.maybeSendRandomRedEnvelope === 'function') {
