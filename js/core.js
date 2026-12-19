@@ -1524,7 +1524,9 @@ if (!isBatchMode && type === 'normal') {
     const randomDelay = settings.replyDelayMin + Math.random() * delayRange;
 
     const chance = Math.max(0, Math.min(1, Number(settings.readNoReplyChance) || 0));
-    const shouldIgnore = settings.allowReadNoReply && (Math.random() < chance);
+    // A decision question always receives its requested choice result; read-no-reply randomness applies to ordinary messages only.
+    const hasPendingDecision = !!window._pendingDecisionChoice;
+    const shouldIgnore = !hasPendingDecision && settings.allowReadNoReply && (Math.random() < chance);
 
     const readDelay = 1500 + Math.random() * 2500;
                 setTimeout(() => {
@@ -1541,7 +1543,6 @@ if (!isBatchMode && type === 'normal') {
     if (window._pendingReplyTimer) clearTimeout(window._pendingReplyTimer);
     window._pendingReplyTimer = null;
 
-            if (shouldIgnore && window._pendingDecisionChoice) window._pendingDecisionChoice = null;
     if (!shouldIgnore) {
         if (settings.typingIndicatorEnabled) {
             const tiWrapper = document.getElementById('typing-indicator-wrapper');
