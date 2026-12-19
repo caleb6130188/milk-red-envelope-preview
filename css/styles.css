@@ -10895,3 +10895,25 @@
 .red-envelope-help{font-size:11px;line-height:1.6;color:var(--text-secondary)}
 .red-envelope-toolbar-btn,.red-envelope-settings-btn{border:0;border-radius:8px;padding:7px 9px;margin-right:5px;background:#e53935;color:#fff;font-size:12px;cursor:pointer;white-space:nowrap}
 .red-envelope-settings-btn{background:var(--primary-bg);color:var(--text-secondary);border:1px solid var(--border-color)}
+
+
+/* 红包主题：明亮橙蓝配色 */
+.red-envelope-modal { display:none; position:fixed; inset:0; z-index:10050; background:rgba(35,29,22,.32); align-items:center; justify-content:center; padding:20px; box-sizing:border-box; }
+.red-envelope-modal.open { display:flex; }
+.red-envelope-dialog { width:min(100%,380px); box-sizing:border-box; padding:22px; border-radius:20px; background:#FFF3DF; color:#633B1C; box-shadow:0 14px 42px rgba(126,88,45,.18); }
+.red-envelope-dialog-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; color:#633B1C; }
+.red-envelope-dialog-head button { border:0; background:transparent; color:#8A633F; font-size:24px; cursor:pointer; }
+.red-envelope-dialog label { display:block; margin:12px 0; color:#704B2D; font-size:13px; }
+.red-envelope-dialog input { display:block; width:100%; box-sizing:border-box; margin-top:6px; padding:11px 12px; border:1px solid #F2D7B5; border-radius:10px; background:#FFFCF6; color:#633B1C; font:inherit; }
+.red-envelope-dialog-actions { display:flex; gap:10px; margin-top:20px; }
+.red-envelope-dialog-actions button { flex:1; min-height:42px; border:1px solid #EAD7C0; border-radius:11px; background:#FFFCF6; color:#704B2D; cursor:pointer; }
+.red-envelope-dialog-actions #red-envelope-send,.red-envelope-dialog-actions #re-save,.red-envelope-dialog-actions #re-accept { background:#E9821F; border-color:#E9821F; color:#fff; }
+.red-envelope-decision-greeting { margin:22px 0; padding:16px; border-radius:12px; background:#FFFCF6; color:#633B1C; line-height:1.7; text-align:center; white-space:pre-wrap; }
+.red-envelope-help { font-size:12px; line-height:1.7; color:#8A633F; }
+.red-envelope-card { background:#FFAB45 !important; color:#633B1C !important; border:1px solid rgba(255,255,255,.55); box-shadow:0 3px 10px rgba(225,139,48,.18); cursor:pointer; }
+.red-envelope-icon,.red-envelope-card-info strong,.red-envelope-card-info span,.red-envelope-greeting,.red-envelope-hint { color:#633B1C !important; }
+.red-envelope-card-footer { border-top-color:rgba(99,59,28,.2) !important; }
+.red-envelope-mini-menu { display:none; z-index:10060; padding:6px; border:1px solid #F2D7B5; border-radius:12px; background:#FFF3DF; box-shadow:0 8px 24px rgba(70,45,20,.16); }
+.red-envelope-mini-menu.open { display:block; }
+.red-envelope-mini-menu button { border:0; border-radius:8px; padding:9px 18px; background:#E9821F; color:#fff; cursor:pointer; }
+.red-envelope-settings-entry { border-color:#F2D7B5 !important; }
