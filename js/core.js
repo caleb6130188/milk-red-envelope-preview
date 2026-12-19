@@ -1532,7 +1532,8 @@ if (!isBatchMode && type === 'normal') {
     if (window._pendingReplyTimer) clearTimeout(window._pendingReplyTimer);
     window._pendingReplyTimer = null;
 
-            if (!shouldIgnore) {
+            if (shouldIgnore && window._pendingDecisionChoice) window._pendingDecisionChoice = null;
+    if (!shouldIgnore) {
         if (settings.typingIndicatorEnabled) {
             const tiWrapper = document.getElementById('typing-indicator-wrapper');
             const tiLabel = document.getElementById('typing-indicator-label');
@@ -1699,6 +1700,32 @@ if (!isBatchMode && type === 'normal') {
             if (changed) {
                 _updateReadReceiptsDOM(); throttledSaveData();
             }
+
+            const pendingDecision = window._pendingDecisionChoice;
+            if (pendingDecision && Date.now() - pendingDecision.createdAt < 120000) {
+                window._pendingDecisionChoice = null;
+                showTypingIndicator();
+                const delayRange = Math.max(0, Number(settings.replyDelayMax) - Number(settings.replyDelayMin));
+                const answerDelay = Math.max(0, Number(settings.replyDelayMin) || 0) + Math.random() * delayRange;
+                const chosen = pendingDecision.options.slice();
+                for (let i = chosen.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [chosen[i], chosen[j]] = [chosen[j], chosen[i]];
+                }
+                const selected = pendingDecision.mode === 'multiple'
+                    ? chosen.slice(0, 1 + Math.floor(Math.random() * chosen.length))
+                    : chosen.slice(0, 1);
+                const answerText = pendingDecision.question + '\\n' + (pendingDecision.mode === 'multiple' ? '我选了：' : '我的选择是：') + selected.join('、');
+                setTimeout(() => {
+                    const typing = document.getElementById('typing-indicator-wrapper');
+                    if (typing) typing.style.display = 'none';
+                    addMessage({ id: Date.now(), sender: settings.partnerName || '对方', text: answerText, timestamp: new Date(), status: 'received', favorited: false, note: null, replyTo: null, type: 'normal' });
+                    if (typeof window._sendPartnerNotification === 'function') window._sendPartnerNotification(settings.partnerName || '对方', answerText);
+                    if (typeof playSound === 'function') playSound('message');
+                }, answerDelay);
+                return;
+            }
+            if (pendingDecision) window._pendingDecisionChoice = null;
 
 if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                 const currentPool = [
