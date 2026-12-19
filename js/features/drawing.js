@@ -32,36 +32,65 @@
     return canvas;
   }
   function randomArtwork(ctx, canvas) {
-    const colors = ['#F28B82','#F6BD60','#84A9FF','#A78BFA','#73C6A6','#E78AC3','#6F625E','#E7A45B','#7D9D9C','#C2A5E8','#F3A6A6'];
+    const palette = ['#F28B82','#F6BD60','#84A9FF','#A78BFA','#73C6A6','#E78AC3','#6F625E','#E7A45B','#7D9D9C','#C2A5E8','#F3A6A6'];
+    // 每幅画只抽取少量颜色；具体用哪几种仍完全随机。
+    const colorCount = Math.floor(rand(2, 5));
+    const colors = [];
+    while (colors.length < colorCount) {
+      const color = pick(palette);
+      if (!colors.includes(color)) colors.push(color);
+    }
     const count = Math.floor(rand(9, 27));
     const paths = [];
     for (let i = 0; i < count; i++) {
+      const type = pick(['line', 'curve', 'wave', 'circle', 'scribble']);
+      const x = rand(25, canvas.width - 25), y = rand(25, canvas.height - 25);
       const points = [];
       const pointCount = Math.floor(rand(2, 7));
-      let x = rand(35, canvas.width - 35), y = rand(35, canvas.height - 35);
-      points.push({x,y});
+      let px = x, py = y;
+      points.push({x: px, y: py});
       for (let j = 1; j < pointCount; j++) {
-        x = clamp(x + rand(-145,145), 18, canvas.width - 18);
-        y = clamp(y + rand(-115,115), 18, canvas.height - 18);
-        points.push({x,y});
+        px = clamp(px + rand(-145, 145), 18, canvas.width - 18);
+        py = clamp(py + rand(-115, 115), 18, canvas.height - 18);
+        points.push({x: px, y: py});
       }
       paths.push({
-        points, color: pick(colors), width: rand(3, 15),
-        alpha: rand(0.48, 0.95), curve: Math.random() < 0.58
+        type, points, x, y, radius: rand(12, 85),
+        length: rand(35, 190), amplitude: rand(8, 55),
+        frequency: rand(1.2, 4.5), phase: rand(0, Math.PI * 2),
+        color: pick(colors), width: rand(3, 15), alpha: rand(0.48, 0.95)
       });
     }
     return paths;
   }
   function drawPath(ctx, path) {
     const pts = path.points;
-    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) {
-      const p = pts[i];
-      if (path.curve && i < pts.length - 1) {
-        const next = pts[i + 1];
-        const mx = (p.x + next.x) / 2, my = (p.y + next.y) / 2;
-        ctx.quadraticCurveTo(p.x, p.y, mx, my);
-      } else ctx.lineTo(p.x, p.y);
+    ctx.beginPath();
+    if (path.type === 'circle') {
+      ctx.arc(path.x, path.y, path.radius, rand(0, Math.PI * 2), rand(Math.PI * 2, Math.PI * 4));
+    } else if (path.type === 'wave') {
+      const direction = rand(-Math.PI, Math.PI);
+      const dx = Math.cos(direction), dy = Math.sin(direction);
+      const nx = -dy, ny = dx;
+      const segments = 24;
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+        const offset = Math.sin(t * Math.PI * 2 * path.frequency + path.phase) * path.amplitude;
+        const x = path.x + dx * (t - 0.5) * path.length + nx * offset;
+        const y = path.y + dy * (t - 0.5) * path.length + ny * offset;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+    } else {
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (path.type === 'curve' && pts.length > 2) {
+        for (let i = 1; i < pts.length - 1; i++) {
+          const p = pts[i], next = pts[i + 1];
+          ctx.quadraticCurveTo(p.x, p.y, (p.x + next.x) / 2, (p.y + next.y) / 2);
+        }
+        ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+      } else {
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      }
     }
     ctx.strokeStyle = path.color; ctx.lineWidth = path.width;
     ctx.globalAlpha = path.alpha; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
