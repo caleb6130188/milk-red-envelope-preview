@@ -1178,9 +1178,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     messageHTML += content;
 
     const messageDiv = document.createElement('div');
-    if (msg.type === 'word_cards') {
-        messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-word-cards';
-    } else if (msg.type === 'red_envelope') {
+    if (msg.type === 'red_envelope') {
         messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + ' message-red-envelope';
     } else if (msg.type === 'gift' || msg.type === 'gift_notice') {
         messageDiv.className = 'message message-' + (msg.sender === 'user' ? 'sent' : 'received') + (msg.type === 'gift_notice' ? ' message-gift-notice' : ' message-gift');
