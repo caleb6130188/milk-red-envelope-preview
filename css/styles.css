@@ -11170,3 +11170,71 @@
   border-color: var(--border-color) !important;
   color: var(--text-primary) !important;
 }
+
+
+/* 礼物系统：紧凑卡片与主题自适应弹窗 */
+.message-gift { max-width:min(76vw,260px); }
+.message-gift .gift-chat-card { width:min(100%,218px); box-sizing:border-box; padding:9px 11px; border:1px solid var(--border-color); border-radius:13px; background:var(--secondary-bg); color:var(--text-primary); box-shadow:0 2px 7px rgba(0,0,0,.06); cursor:pointer; }
+.gift-chat-card-head { display:flex; align-items:center; gap:9px; min-width:0; }
+.gift-chat-art { width:36px; height:36px; flex:0 0 36px; object-fit:cover; border-radius:9px; }
+.gift-chat-emoji { display:grid; place-items:center; background:rgba(255,171,69,.16); font-size:23px; }
+.gift-chat-card-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:3px; }
+.gift-chat-card-copy strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-primary); }
+.gift-chat-card-copy small { font-size:10px; color:var(--text-secondary); }
+.gift-chat-card-mark { font-size:15px; flex-shrink:0; }
+.gift-chat-card-greeting { margin-top:7px; padding-top:6px; border-top:1px solid var(--border-color); color:var(--text-secondary); font-size:11px; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.gift-modal { display:none; position:fixed; inset:0; z-index:100020; align-items:center; justify-content:center; padding:14px; box-sizing:border-box; background:rgba(0,0,0,.42); }
+.gift-modal.open { display:flex; }
+.gift-dialog { width:min(420px,100%); max-height:min(82dvh,720px); overflow:hidden; display:flex; flex-direction:column; gap:12px; padding:16px; box-sizing:border-box; border:1px solid var(--border-color); border-radius:18px; background:var(--secondary-bg); color:var(--text-primary); box-shadow:0 14px 42px rgba(0,0,0,.2); }
+.gift-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-shrink:0; }
+.gift-dialog-head strong { font-size:16px; color:var(--text-primary); }
+.gift-dialog-head small { display:block; margin-top:3px; font-size:11px; color:var(--text-secondary); }
+.gift-dialog-head button { border:0; background:transparent; color:var(--text-secondary); font-size:23px; padding:2px 6px; }
+.gift-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; flex-shrink:0; }
+.gift-tabs button { min-width:0; padding:8px 3px; border:1px solid var(--border-color); border-radius:9px; background:var(--primary-bg); color:var(--text-secondary); font-size:11px; }
+.gift-tabs button.active { border-color:#E9821F; background:rgba(255,171,69,.16); color:var(--text-primary); font-weight:700; }
+.gift-center-list,.gift-manager-list,.gift-settings-body,#gift-manager-content { min-height:0; overflow:auto; overscroll-behavior:contain; }
+.gift-center-list { display:flex; flex-direction:column; gap:7px; }
+.gift-list-item { width:100%; display:flex; align-items:center; gap:10px; padding:9px; border:1px solid var(--border-color); border-radius:12px; background:var(--primary-bg); color:var(--text-primary); text-align:left; }
+.gift-list-art,.gift-manager-art { width:39px; height:39px; flex:0 0 39px; object-fit:cover; border-radius:10px; }
+.gift-list-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:3px; }
+.gift-list-copy strong { font-size:13px; }
+.gift-list-copy small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-secondary); font-size:10px; }
+.gift-list-copy em { color:#E9821F; font-size:10px; font-style:normal; }
+.gift-list-arrow { color:var(--text-secondary); font-size:20px; }
+.gift-empty { padding:30px 12px; text-align:center; color:var(--text-secondary); }
+.gift-empty span { font-size:30px; }
+.gift-empty p,.gift-empty-text { margin:8px 0; color:var(--text-secondary); font-size:12px; text-align:center; }
+.gift-send-preview,.gift-decision-item { display:flex; align-items:center; justify-content:center; gap:12px; padding:10px; border-radius:12px; background:var(--primary-bg); }
+.gift-art { width:54px; height:54px; object-fit:cover; border-radius:12px; }
+.gift-emoji { display:grid; place-items:center; background:rgba(255,171,69,.16); font-size:35px; }
+.gift-decision-item { justify-content:flex-start; }
+.gift-decision-item div { display:flex; flex-direction:column; gap:4px; }
+.gift-decision-item small { color:var(--text-secondary); font-size:11px; }
+.gift-dialog label { display:flex; flex-direction:column; gap:6px; color:var(--text-secondary); font-size:12px; }
+.gift-dialog input:not([type=checkbox]):not([type=file]),.gift-dialog textarea { width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid var(--border-color); border-radius:9px; outline:none; background:var(--primary-bg); color:var(--text-primary); font:inherit; font-size:13px; }
+.gift-dialog textarea { resize:vertical; }
+.gift-decision-greeting { margin:0; padding:10px; border-radius:10px; background:var(--primary-bg); color:var(--text-primary); font-size:13px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+.gift-actions { display:flex; gap:8px; flex-shrink:0; }
+.gift-actions button,.gift-primary-btn { flex:1; min-height:38px; padding:8px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--primary-bg); color:var(--text-primary); font-size:12px; }
+.gift-actions .gift-primary-btn,.gift-primary-btn { border-color:#E9821F; background:#E9821F; color:#fff; }
+.gift-manager-dialog { max-height:86dvh; }
+.gift-manager-form { display:flex; flex-direction:column; gap:9px; padding:2px 0 10px; }
+.gift-manager-form .gift-actions { margin-top:3px; }
+.gift-upload-label input { font-size:11px; }
+.gift-checks { display:flex; flex-wrap:wrap; gap:14px; }
+.gift-checks label,.gift-toggle { display:flex!important; flex-direction:row!important; align-items:center; gap:7px!important; color:var(--text-primary)!important; }
+.gift-manager-list { display:flex; flex-direction:column; gap:7px; }
+.gift-manager-row { display:flex; align-items:center; gap:7px; padding:7px; border:1px solid var(--border-color); border-radius:10px; background:var(--primary-bg); }
+.gift-manager-row span { flex:1; min-width:0; overflow-wrap:anywhere; font-size:12px; color:var(--text-primary); }
+.gift-manager-row button { padding:6px 8px; border:1px solid var(--border-color); border-radius:8px; background:var(--secondary-bg); color:var(--text-secondary); font-size:10px; }
+.gift-settings-body { display:flex; flex-direction:column; gap:11px; padding:2px 1px; }
+.gift-allowed-list { display:flex; flex-direction:column; gap:8px; padding:10px; border:1px solid var(--border-color); border-radius:10px; }
+.gift-allowed-list strong { font-size:12px; }
+.gift-allowed-list label { display:flex; flex-direction:row; align-items:center; gap:7px; }
+.gift-settings-actions { padding-top:9px; border-top:1px solid var(--border-color); }
+@media(max-width:420px) {
+ .gift-dialog { padding:13px; border-radius:15px; }
+ .gift-tabs button { font-size:10px; }
+ .message-gift .gift-chat-card { width:min(100%,205px); }
+}
