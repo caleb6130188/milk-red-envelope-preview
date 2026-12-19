@@ -20,7 +20,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261219-19">
+    <link rel="stylesheet" href="css/styles.css?v=20261219-20">
 
     <style id="css-live-preview-style"></style>
 </head>
@@ -466,7 +466,7 @@
                 </div>
                 <div class="env-send-info">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span id="env-reply-time-info">对方将在 10-24 小时内回信（8-12 句话）</span>
+                    <span id="env-reply-time-info">对方将在 10-24 小时内回信（字卡数量可在高级功能中设置）</span>
                 </div>
                 <div style="display:flex;gap:8px;">
                     <button class="modal-btn modal-btn-secondary" id="cancel-compose" onclick="cancelEnvelopeCompose()" style="flex:1;">取消</button>
@@ -1418,6 +1418,40 @@
                 </div>
             </div>
 
+            <div class="settings-section" id="active-envelope-settings">
+                <div class="settings-section-title">
+                    <i class="fas fa-envelope-open-text"></i>主动来信设置
+                </div>
+                <div style="padding:12px 14px;border:1px solid var(--border-color);border-radius:12px;background:var(--primary-bg);">
+                    <label style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text-primary);margin-bottom:12px;">
+                        <input id="active-envelope-enabled" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent-color);">
+                        启用主动来信
+                    </label>
+                    <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">系统会按设定的随机间隔进行一次来信判定。触发后，信件会放入收件箱，并在聊天界面提醒「收到新来信」。</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-primary);">最短判定间隔（小时）
+                            <input id="active-envelope-interval-min" type="number" min="1" max="168" step="1" inputmode="numeric" style="width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;">
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-primary);">最长判定间隔（小时）
+                            <input id="active-envelope-interval-max" type="number" min="1" max="168" step="1" inputmode="numeric" style="width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;">
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-primary);">最低来信概率（%）
+                            <input id="active-envelope-chance-min" type="number" min="0" max="100" step="1" inputmode="numeric" style="width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;">
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-primary);">最高来信概率（%）
+                            <input id="active-envelope-chance-max" type="number" min="0" max="100" step="1" inputmode="numeric" style="width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;">
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-primary);">每封信最少字卡数
+                            <input id="envelope-card-min" type="number" min="1" max="50" step="1" inputmode="numeric" style="width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;">
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-primary);">每封信最多字卡数
+                            <input id="envelope-card-max" type="number" min="1" max="50" step="1" inputmode="numeric" style="width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;">
+                        </label>
+                    </div>
+                    <button type="button" id="save-active-envelope-settings" class="modal-btn modal-btn-primary" style="width:100%;margin-top:12px;">保存来信设置</button>
+                </div>
+            </div>
+
             <div class="modal-buttons" style="position:sticky;bottom:0;background:var(--secondary-bg);border-top:1px solid var(--border-color);padding:12px 0 0;z-index:10;margin-top:8px;margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px;padding-bottom:max(14px, env(safe-area-inset-bottom, 0px));">
                 <button class="modal-btn modal-btn-secondary" id="back-advanced" onclick="(function(){hideModal(document.getElementById('advanced-modal'));showModal(document.getElementById('settings-modal'))})()">
                     <i class="fas fa-arrow-left"></i> 返回
@@ -2234,27 +2268,27 @@
 
 <div id="dg-editor-modal" style="display:none;"></div>
     <!-- == 核心层 == -->
-    <script src="js/config.js?v=20261219-19"></script>
-    <script src="js/utils.js?v=20261219-19"></script>
-    <script src="js/backup-engine.js?v=20261219-19"></script>
-    <script src="js/state.js?v=20261219-19"></script>
-    <script src="js/core.js?v=20261219-19"></script>
+    <script src="js/config.js?v=20261219-20"></script>
+    <script src="js/utils.js?v=20261219-20"></script>
+    <script src="js/backup-engine.js?v=20261219-20"></script>
+    <script src="js/state.js?v=20261219-20"></script>
+    <script src="js/core.js?v=20261219-20"></script>
 
     <!-- == 功能模块 == -->
-    <script src="js/features/mood.js?v=20261219-19"></script>
-    <script src="js/features/envelope.js?v=20261219-19"></script>
-    <script src="js/features/red-envelope.js?v=20261219-19"></script>
-    <script src="js/features/reply-library.js?v=20261219-19"></script>
-    <script src="js/features/theme-editor.js?v=20261219-19"></script>
-    <script src="js/features/group-chat.js?v=20261219-19"></script>
-    <script src="js/features/call.js?v=20261219-19"></script>
+    <script src="js/features/mood.js?v=20261219-20"></script>
+    <script src="js/features/envelope.js?v=20261219-20"></script>
+    <script src="js/features/red-envelope.js?v=20261219-20"></script>
+    <script src="js/features/reply-library.js?v=20261219-20"></script>
+    <script src="js/features/theme-editor.js?v=20261219-20"></script>
+    <script src="js/features/group-chat.js?v=20261219-20"></script>
+    <script src="js/features/call.js?v=20261219-20"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=20261219-19"></script> 
-    <script src="js/features.js?v=20261219-19"></script> 
-    <script src="js/data.js?v=20261219-19"></script>
-    <script src="js/onboarding.js?v=20261219-19"></script> 
-    <script src="js/listeners.js?v=20261219-19"></script>
-    <script src="js/app.js?v=20261219-19"></script>
+    <script src="js/games.js?v=20261219-20"></script> 
+    <script src="js/features.js?v=20261219-20"></script> 
+    <script src="js/data.js?v=20261219-20"></script>
+    <script src="js/onboarding.js?v=20261219-20"></script> 
+    <script src="js/listeners.js?v=20261219-20"></script>
+    <script src="js/app.js?v=20261219-20"></script>
 </body>
 </html>
