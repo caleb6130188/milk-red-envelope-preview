@@ -29,8 +29,8 @@
  };
  window.renderWordCardMessageHTML=function(msg){
   const lines=Array.isArray(msg.wordCardLines)?msg.wordCardLines:[];
-  const text=lines.map(line=>(Array.isArray(line)?line:[]).map(x=>String(x==null?'':x)).join('')).join('\\n');
-  return '<div class="word-card-bubble-text">'+esc(text).replace(/\\n/g,'<br>')+'</div>';
+  const text=lines.map(line=>(Array.isArray(line)?line:[]).map(x=>String(x==null?'':x)).join('')).join('\n');
+  return '<div class="word-card-bubble-text">'+esc(text).replace(/\n/g,'<br>')+'</div>';
  };
 })();
 
