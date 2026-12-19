@@ -289,6 +289,17 @@
     if(managerTab) renderManager(managerTab.dataset.managerTab);
   });
   document.addEventListener('click', e => {
+    const accept = e.target.closest && e.target.closest('#gift-decision-modal [data-accept]');
+    const giveBack = e.target.closest && e.target.closest('#gift-decision-modal [data-return]');
+    if (accept) {
+      e.preventDefault();
+      settleIncoming('accepted');
+    } else if (giveBack) {
+      e.preventDefault();
+      settleIncoming('returned');
+    }
+  });
+  document.addEventListener('click', e => {
     const card=e.target.closest && e.target.closest('[data-gift-message-id]');
     if(card) openDecision(card.dataset.giftMessageId);
   });
