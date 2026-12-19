@@ -147,9 +147,11 @@
     const openRedEnvelopeSettings = () => {
       const advanced = document.getElementById('advanced-modal');
       if (advanced) {
-        advanced.classList.remove('active');
-        advanced.classList.remove('show');
-        advanced.style.display = 'none';
+        if (typeof hideModal === 'function') {
+          hideModal(advanced);
+        } else {
+          advanced.style.display = 'none';
+        }
       }
       openSettings();
     };
