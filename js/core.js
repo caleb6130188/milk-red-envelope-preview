@@ -148,7 +148,7 @@ function loadMoreHistory() {
                 readReceiptsEnabled: true,
                 replyEnabled: true,
                 lastStatusChange: Date.now(),
-                nextStatusChange: 1 + Math.random() * 7,
+                nextStatusChange: 0.25 + Math.random() * 0.75,
                 fontSize: 16,
                 bubbleStyle: 'standard',
                 messageFontFamily: "'Noto Serif SC', serif",
@@ -334,6 +334,11 @@ const loadData = async () => {
         if (savedPartnerPersonas) partnerPersonas = savedPartnerPersonas;
 
         if (savedSettings) Object.assign(settings, savedSettings);
+        // 旧版本的状态间隔为 1～8 小时；升级后重置为 15～60 分钟。
+        if (Number(settings.nextStatusChange) > 1) {
+            settings.nextStatusChange = 0.25 + Math.random() * 0.75;
+            settings.lastStatusChange = Date.now();
+        }
 
         if (settings.showPartnerNameInChat !== undefined) {
             showPartnerNameInChat = settings.showPartnerNameInChat;
@@ -2249,7 +2254,7 @@ function showModal(modalElement, focusElement = null) {
 
             settings.partnerStatus = newStatus;
             settings.lastStatusChange = Date.now();
-            settings.nextStatusChange = 1 + Math.random() * 7;
+            settings.nextStatusChange = 0.25 + Math.random() * 0.75;
             DOMElements.partner.status.textContent = newStatus;
             throttledSaveData();
         };
