@@ -72,7 +72,7 @@
   function ensureDecisionModal() {
     if (document.getElementById('red-envelope-decision')) return;
     const el = document.createElement('div'); el.id = 'red-envelope-decision'; el.className = 'red-envelope-modal';
-    el.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong id="re-decision-title">红包</strong><button type="button" data-close>×</button></div><p id="re-decision-greeting" class="red-envelope-decision-greeting"></p><div class="red-envelope-dialog-actions"><button type="button" data-return>退回红包</button><button type="button" id="re-accept">收下红包</button></div></div>';
+    el.innerHTML = '<div class="red-envelope-dialog red-envelope-decision-dialog"><button class="red-envelope-close" type="button" data-close aria-label="关闭">×</button><div class="red-envelope-decor"><span>✦</span><span class="red-envelope-seal"><i class="fas fa-envelope"></i></span><span>✦</span></div><h2 id="re-decision-title">梦角给你发了一个红包</h2><div class="red-envelope-divider"><span>✦</span></div><p id="re-decision-greeting" class="red-envelope-decision-greeting"></p><div class="red-envelope-dialog-actions red-envelope-decision-actions"><button type="button" data-return>退回红包</button><button type="button" id="re-accept">收下红包</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.classList.remove('open'); });
     el.querySelector('#re-accept').addEventListener('click', () => settle('claimed'));
