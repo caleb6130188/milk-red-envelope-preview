@@ -951,264 +951,110 @@ window._runMsgSearch = function() {
     }).join('') + (results.length > 100 ? `<div style="text-align:center;padding:10px;font-size:12px;color:var(--text-secondary);">仅显示前100条，共找到 ${results.length} 条</div>` : '');
 };
 
-let wheelOptions = ["是", "否", "再想一想", "听你的"];
-let wheelResultText = "";
+let decisionOptions = ['选项 1', '选项 2'];
+let decisionChoiceMode = 'single';
 
 function initDecisionModule() {
-    const entryBtn = document.getElementById('decision-function'); 
-    if(entryBtn) {
-        const newBtn = entryBtn.cloneNode(true);
-        entryBtn.parentNode.replaceChild(newBtn, entryBtn);
-        newBtn.addEventListener('click', () => {
+    const entryBtn = document.getElementById('decision-function');
+    if (entryBtn && !entryBtn.dataset.choiceInitialized) {
+        entryBtn.addEventListener('click', () => {
             hideModal(document.getElementById('advanced-modal'));
             showModal(document.getElementById('decision-menu-modal'));
         });
+        entryBtn.dataset.choiceInitialized = 'true';
     }
-
-    const openCoinBtn = document.getElementById('open-coin-toss');
-    const openWheelBtn = document.getElementById('open-wheel');
-    const closeMenuBtn = document.getElementById('close-decision-menu');
-    const closeWheelBtn = document.getElementById('close-wheel');
-    const addOptionBtn = document.getElementById('add-wheel-option');
-    const spinBtn = document.getElementById('spin-wheel-btn');
-    const sendResultBtn = document.getElementById('send-wheel-result');
-
-    if (openCoinBtn && !openCoinBtn.dataset.initialized) {
-        openCoinBtn.addEventListener('click', () => {
+    const closeMenu = document.getElementById('close-decision-menu');
+    const openBuilder = document.getElementById('open-choice-builder');
+    if (closeMenu && !closeMenu.dataset.initialized) {
+        closeMenu.addEventListener('click', () => hideModal(document.getElementById('decision-menu-modal')));
+        closeMenu.dataset.initialized = 'true';
+    }
+    if (openBuilder && !openBuilder.dataset.initialized) {
+        openBuilder.addEventListener('click', () => {
             hideModal(document.getElementById('decision-menu-modal'));
-            handleCoinToss();
+            openDecisionBuilder();
         });
-        openCoinBtn.dataset.initialized = 'true';
-    }
-
-    if (openWheelBtn && !openWheelBtn.dataset.initialized) {
-        openWheelBtn.addEventListener('click', () => {
-            hideModal(document.getElementById('decision-menu-modal'));
-            initPicker();
-            showModal(document.getElementById('wheel-modal'));
-        });
-        openWheelBtn.dataset.initialized = 'true';
-    }
-    
-    if (closeMenuBtn && !closeMenuBtn.dataset.initialized) {
-        closeMenuBtn.addEventListener('click', () => hideModal(document.getElementById('decision-menu-modal')));
-        closeMenuBtn.dataset.initialized = 'true';
-    }
-
-    if (closeWheelBtn && !closeWheelBtn.dataset.initialized) {
-        closeWheelBtn.addEventListener('click', () => hideModal(document.getElementById('wheel-modal')));
-        closeWheelBtn.dataset.initialized = 'true';
-    }
-
-    if (addOptionBtn && !addOptionBtn.dataset.initialized) {
-        addOptionBtn.addEventListener('click', () => {
-            wheelOptions.push(`选项 ${wheelOptions.length + 1}`);
-            renderPickerOptions();
-            renderPickerCards();
-        });
-        addOptionBtn.dataset.initialized = 'true';
-    }
-
-    if (spinBtn && !spinBtn.dataset.initialized) {
-        spinBtn.addEventListener('click', doPick);
-        spinBtn.dataset.initialized = 'true';
-    }
-    
-    if (sendResultBtn && !sendResultBtn.dataset.initialized) {
-        sendResultBtn.addEventListener('click', () => {
-            if(wheelResultText) {
-                sendMessage(`✨ 随机抽签结果：${wheelResultText}`, 'normal');
-                hideModal(document.getElementById('wheel-modal'));
-                wheelResultText = "";
-                sendResultBtn.style.display = 'none';
-                const resultEl = document.getElementById('wheel-result');
-                if (resultEl) { resultEl.textContent = ""; resultEl.classList.remove('show'); }
-                spinBtn.disabled = false;
-            }
-        });
-        sendResultBtn.dataset.initialized = 'true';
+        openBuilder.dataset.initialized = 'true';
     }
 }
 
-function initPicker() {
-    renderPickerOptions();
-    renderPickerCards();
-    const result = document.getElementById('wheel-result');
-    const sendBtn = document.getElementById('send-wheel-result');
-    const spinBtn = document.getElementById('spin-wheel-btn');
-    if (result) { result.textContent = ""; result.classList.remove('show'); }
-    if (sendBtn) sendBtn.style.display = 'none';
-    if (spinBtn) spinBtn.disabled = false;
-    wheelResultText = "";
+function openDecisionBuilder() {
+    let modal = document.getElementById('decision-builder-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'decision-builder-modal';
+        modal.className = 'modal';
+        modal.innerHTML = `
+          <div class="modal-content" style="max-height:85vh;overflow-y:auto;">
+            <div class="modal-title"><i class="fas fa-list-check"></i><span>自定义选择题</span></div>
+            <label style="display:block;color:var(--text-secondary);font-size:13px;margin:12px 0 6px;">问题</label>
+            <textarea id="decision-question" rows="3" placeholder="输入你想问对方的问题..." style="width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--border-color);border-radius:10px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;resize:vertical;"></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;">
+              <span style="font-size:13px;color:var(--text-secondary);">选项（至少 2 个）</span>
+              <button type="button" id="decision-add-option" class="modal-btn modal-btn-secondary" style="padding:7px 10px;"><i class="fas fa-plus"></i> 添加选项</button>
+            </div>
+            <div id="decision-options-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <label style="display:block;color:var(--text-secondary);font-size:13px;margin:16px 0 8px;">回答方式</label>
+            <div style="display:flex;gap:10px;">
+              <label style="flex:1;padding:10px;border:1px solid var(--border-color);border-radius:10px;"><input type="radio" name="decision-mode" value="single" checked> 单选</label>
+              <label style="flex:1;padding:10px;border:1px solid var(--border-color);border-radius:10px;"><input type="radio" name="decision-mode" value="multiple"> 多选</label>
+            </div>
+            <p style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin:10px 0 0;">单选时对方随机选 1 项；多选时对方随机决定选择数量和具体选项。</p>
+            <div class="modal-buttons" style="margin-top:18px;">
+              <button type="button" class="modal-btn modal-btn-secondary" id="decision-builder-cancel">取消</button>
+              <button type="button" class="modal-btn modal-btn-primary" id="decision-builder-send">发送给对方</button>
+            </div>
+          </div>`;
+        document.body.appendChild(modal);
+        modal.addEventListener('click', e => { if (e.target === modal) hideModal(modal); });
+        modal.querySelector('#decision-add-option').addEventListener('click', () => {
+            decisionOptions.push(''); renderDecisionOptions();
+        });
+        modal.querySelector('#decision-builder-cancel').addEventListener('click', () => hideModal(modal));
+        modal.querySelector('#decision-builder-send').addEventListener('click', sendDecisionQuestion);
+    }
+    decisionOptions = ['选项 1', '选项 2'];
+    modal.querySelector('#decision-question').value = '';
+    modal.querySelector('input[name="decision-mode"][value="single"]').checked = true;
+    renderDecisionOptions();
+    showModal(modal);
 }
 
-function renderPickerOptions() {
-    const list = document.getElementById('wheel-options-list');
+function renderDecisionOptions() {
+    const list = document.getElementById('decision-options-list');
     if (!list) return;
     list.innerHTML = '';
-    const colors = ['#FFD93D','#FF6B6B','#6BCB77','#4D96FF','#E0C3FC','#FF9A8B','#A8D8EA','#C44569'];
-    wheelOptions.forEach((opt, index) => {
-        const item = document.createElement('div');
-        item.className = 'picker-option-item';
-        item.innerHTML = `
-            <div class="picker-option-color-dot" style="background:${colors[index % colors.length]}"></div>
-            <input type="text" class="picker-option-input" value="${opt}" placeholder="输入选项...">
-            <span class="picker-option-remove"><i class="fas fa-times"></i></span>
-        `;
-        item.querySelector('input').addEventListener('input', (e) => {
-            wheelOptions[index] = e.target.value;
-            renderPickerCards();
+    decisionOptions.forEach((option, index) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:7px;align-items:center;';
+        const input = document.createElement('input');
+        input.type = 'text'; input.value = option; input.placeholder = '输入选项内容';
+        input.style.cssText = 'flex:1;min-width:0;padding:10px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;';
+        input.addEventListener('input', () => { decisionOptions[index] = input.value; });
+        const remove = document.createElement('button');
+        remove.type = 'button'; remove.textContent = '×'; remove.title = '删除选项';
+        remove.style.cssText = 'width:36px;height:36px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-secondary);font-size:20px;';
+        remove.addEventListener('click', () => {
+            if (decisionOptions.length <= 2) { showNotification('至少保留两个选项', 'warning'); return; }
+            decisionOptions.splice(index, 1); renderDecisionOptions();
         });
-        item.querySelector('.picker-option-remove').addEventListener('click', () => {
-            if(wheelOptions.length <= 2) {
-                showNotification('至少保留两个选项', 'warning');
-                return;
-            }
-            wheelOptions.splice(index, 1);
-            renderPickerOptions();
-            renderPickerCards();
-        });
-        list.appendChild(item);
+        row.append(input, remove); list.appendChild(row);
     });
 }
 
-function renderPickerCards(selectedIndex = -1) {
-    const row = document.getElementById('picker-cards-row');
-    if (!row) return;
-    const colors = ['#FFD93D','#FF6B6B','#6BCB77','#4D96FF','#E0C3FC','#FF9A8B','#A8D8EA','#C44569'];
-    row.innerHTML = '';
-    wheelOptions.forEach((opt, i) => {
-        const card = document.createElement('div');
-        card.className = 'picker-card';
-        if (selectedIndex >= 0) {
-            if (i === selectedIndex) card.classList.add('selected');
-            else card.classList.add('unselected');
-        }
-        if (selectedIndex >= 0 && i === selectedIndex) {
-            card.style.background = `linear-gradient(135deg, ${colors[i % colors.length]}, ${colors[(i+2) % colors.length]})`;
-        } else {
-            card.style.borderTop = `3px solid ${colors[i % colors.length]}`;
-        }
-        card.style.animationDelay = (i * 0.06) + 's';
-        const label = opt || `选项${i+1}`;
-        card.textContent = label.length > 6 ? label.slice(0,5) + '…' : label;
-        row.appendChild(card);
-    });
+function sendDecisionQuestion() {
+    const modal = document.getElementById('decision-builder-modal');
+    const question = modal.querySelector('#decision-question').value.trim();
+    const options = decisionOptions.map(v => String(v || '').trim()).filter(Boolean);
+    const mode = modal.querySelector('input[name="decision-mode"]:checked').value;
+    if (!question) { showNotification('请先输入问题', 'warning'); return; }
+    if (options.length < 2) { showNotification('请至少填写两个有效选项', 'warning'); return; }
+    if (options.length !== decisionOptions.length) { showNotification('请填写所有选项，或删除空白选项', 'warning'); return; }
+    window._pendingDecisionChoice = { question, options, mode, createdAt: Date.now() };
+    const message = question + '\\n' + options.map((v, i) => (i + 1) + '. ' + v).join('\\n');
+    hideModal(modal);
+    if (typeof sendMessage === 'function') sendMessage('请帮我做个选择：\\n' + message, 'normal');
 }
-
-function doPick() {
-    if (wheelOptions.length < 2) {
-        showNotification("请至少添加两个选项", "warning");
-        return;
-    }
-    const spinBtn = document.getElementById('spin-wheel-btn');
-    const resultDisplay = document.getElementById('wheel-result');
-    const sendBtn = document.getElementById('send-wheel-result');
-    
-    spinBtn.disabled = true;
-    sendBtn.style.display = 'none';
-    resultDisplay.classList.remove('show');
-    resultDisplay.textContent = "";
-
-    let flashCount = 0;
-    const totalFlashes = 16 + Math.floor(Math.random() * 8);
-    const finalIndex = Math.floor(Math.random() * wheelOptions.length);
-    
-    function flash() {
-        const row = document.getElementById('picker-cards-row');
-        if (!row) return;
-        const cards = row.querySelectorAll('.picker-card');
-        cards.forEach(c => c.style.transform = '');
-        
-        let showIdx;
-        if (flashCount < totalFlashes - 3) {
-            showIdx = Math.floor(Math.random() * wheelOptions.length);
-        } else {
-            showIdx = finalIndex;
-        }
-        
-        cards.forEach((c, i) => {
-            if (i === showIdx) {
-                c.style.transform = 'translateY(-4px) scale(1.06)';
-                c.style.background = `linear-gradient(135deg, var(--accent-color), rgba(var(--accent-color-rgb),0.7))`;
-                c.style.borderColor = 'transparent';
-                c.style.color = '#fff';
-            } else {
-                c.style.transform = '';
-                c.style.background = '';
-                c.style.borderColor = '';
-                c.style.color = '';
-            }
-        });
-        
-        flashCount++;
-        const delay = flashCount < 8 ? 80 : flashCount < 14 ? 130 : 250;
-        if (flashCount < totalFlashes) {
-            setTimeout(flash, delay);
-        } else {
-            setTimeout(() => {
-                renderPickerCards(finalIndex);
-                wheelResultText = wheelOptions[finalIndex];
-                resultDisplay.innerHTML = `<i class="fas fa-star" style="font-size:14px; margin-right:6px;"></i>${wheelResultText}`;
-                resultDisplay.classList.add('show');
-                spinBtn.disabled = false;
-                sendBtn.style.display = 'inline-block';
-                playSound('favorite');
-            }, 300);
-        }
-    }
-    
-    flash();
-}
-
-function handleCoinToss() {
-    const overlay = DOMElements.coinTossOverlay;
-    if (!overlay) return;
-    overlay.classList.remove('finished');
-    overlay.classList.add('visible');
-    const resultText = DOMElements.coinResultText;
-    if (resultText) resultText.textContent = '';
-    const sendBtn = DOMElements.sendCoinResult;
-    if (sendBtn) sendBtn.style.display = 'none';
-    const retryBtn = document.getElementById('retry-coin-toss');
-    if (retryBtn) retryBtn.style.display = 'none';
-    if (DOMElements.animatedCoin) DOMElements.animatedCoin.style.transform = '';
-    startCoinFlipAnimation();
-}
-window.handleCoinToss = handleCoinToss;
-
-function startCoinFlipAnimation() {
-    const coin = DOMElements.animatedCoin;
-    const resultText = DOMElements.coinResultText;
-    const overlay = DOMElements.coinTossOverlay;
-    if (!coin || !overlay) return;
-
-    overlay.classList.remove('finished');
-    if (resultText) resultText.textContent = '';
-    const sendBtn = DOMElements.sendCoinResult;
-    if (sendBtn) sendBtn.style.display = 'none';
-    const retryBtn = document.getElementById('retry-coin-toss');
-    if (retryBtn) retryBtn.style.display = 'none';
-
-    const isHeads = Math.random() < 0.5;
-    const result = isHeads ? '正面 ☀️' : '反面 🌙';
-    lastCoinResult = result;
-
-    coin.classList.remove('flipping-heads', 'flipping-tails', 'coin-show-front', 'coin-show-back');
-    void coin.offsetWidth;
-    coin.classList.add(isHeads ? 'flipping-heads' : 'flipping-tails');
-    setTimeout(() => {
-        coin.classList.remove('flipping-heads', 'flipping-tails');
-        coin.style.transform = isHeads ? 'rotateY(0deg)' : 'rotateY(180deg)';
-        if (resultText) resultText.textContent = result;
-        overlay.classList.add('finished');
-        if (sendBtn) sendBtn.style.display = '';
-        if (retryBtn) retryBtn.style.display = '';
-        if (typeof playSound === 'function') playSound('favorite');
-    }, 3050);
-}
-window.startCoinFlipAnimation = startCoinFlipAnimation;
-
 function initComboMenu() {
     const comboBtn = document.getElementById('combo-btn');
     const picker = document.getElementById('user-sticker-picker');
