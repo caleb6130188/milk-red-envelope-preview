@@ -2095,51 +2095,16 @@
 
     <div class="modal" id="decision-menu-modal">
         <div class="modal-content">
-            <div class="modal-title">
-                <i class="fas fa-balance-scale"></i><span>抉择助手</span>
-            </div>
+            <div class="modal-title"><i class="fas fa-balance-scale"></i><span>抉择助手</span></div>
             <div class="decision-menu-grid">
-                <div class="decision-option-card" id="open-coin-toss">
-                    <i class="fas fa-coins"></i>
-                    <h3>抛硬币</h3>
-                    <p>是 / 否 二元选择</p>
-                </div>
-                <div class="decision-option-card" id="open-wheel">
-                    <i class="fas fa-magic"></i>
-                    <h3>随机抽签</h3>
-                    <p>自定义选项随机抽取</p>
+                <div class="decision-option-card" id="open-choice-builder">
+                    <i class="fas fa-list-check"></i>
+                    <h3>自定义选择题</h3>
+                    <p>自己出题、添加选项，让对方来选择</p>
                 </div>
             </div>
             <div class="modal-buttons">
                 <button class="modal-btn modal-btn-secondary" id="close-decision-menu">关闭</button>
-            </div>
-        </div>
-    </div>
-    
-    <div class="modal" id="wheel-modal">
-        <div class="modal-content">
-            <div class="modal-title">
-                <i class="fas fa-magic"></i><span>随机抽签</span>
-            </div>
-            
-            <div class="picker-wrapper">
-                <div class="picker-box-stage">
-                    <div class="picker-cards-row" id="picker-cards-row"></div>
-                    <div class="picker-result-text" id="wheel-result"></div>
-                </div>
-                <div class="picker-controls">
-                    <div class="picker-options-label">选项列表（至少 2 项）</div>
-                    <div class="picker-options-list" id="wheel-options-list"></div>
-                    <button class="modal-btn modal-btn-secondary picker-add-btn" id="add-wheel-option">
-                        <i class="fas fa-plus"></i> 添加选项
-                    </button>
-                </div>
-            </div>
-    
-            <div class="modal-buttons">
-                <button class="modal-btn modal-btn-secondary" id="close-wheel">关闭</button>
-                <button class="modal-btn modal-btn-primary" id="spin-wheel-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 12a10 10 0 0 1 18.8-3.6M22 12a10 10 0 0 1-18.8 3.6"/></svg> 开始抽签</button>
-                <button class="modal-btn modal-btn-primary" id="send-wheel-result" style="display:none;">发送结果</button>
             </div>
         </div>
     </div>
