@@ -65,8 +65,9 @@
     const greeting = randomGreeting();
     if (!greeting) return;
     if (Math.random() * 100 >= Math.max(0, Math.min(100, setting('redEnvelopeChance')))) return;
-    window.setTimeout(() => addEnvelope(null, randomAmount(), greeting), 450);
+    window._pendingPartnerRedEnvelope = { amount: randomAmount(), greeting, createdAt: Date.now() };
   };
+  window.addPartnerRedEnvelope = function(amount, greeting) { addEnvelope(null, amount, greeting); };
   function ensureModal() {
     if (document.getElementById('red-envelope-modal')) return;
     const modal = document.createElement('div');
@@ -127,20 +128,20 @@
   function ensureSettingsModal() {
     if (document.getElementById('red-envelope-settings')) return;
     const el = document.createElement('div'); el.id = 'red-envelope-settings'; el.className = 'red-envelope-modal';
-    el.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>红包设置</strong><button type="button" data-close>×</button></div><p class="red-envelope-help">每次发送普通消息后独立判定。祝福语按 70% 红包专属字卡、30% 主字卡库其他字卡混合随机；两边均无可用内容时不会触发。</p><label>最低金额（元）<input id="re-min" type="number" min="0.01" step="0.01"></label><label>最高金额（元）<input id="re-max" type="number" min="0.01" step="0.01"></label><label>对方发红包概率（%）<input id="re-chance" type="number" min="0" max="100"></label><label>对方退回红包概率下限（%）<input id="re-return-min" type="number" min="0" max="100"></label><label>对方退回红包概率上限（%）<input id="re-return-max" type="number" min="0" max="100"></label><label>对方处理红包最短等待时间（秒）<input id="re-delay-min" type="number" min="5" max="43200"></label><label>对方处理红包最长等待时间（秒）<input id="re-delay-max" type="number" min="5" max="43200"></label><p class="red-envelope-help">每次处理都会在这个时间范围内随机等待；设为相同数值则固定等待该时长。</p><div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="re-save">保存设置</button></div></div>';
+    el.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>红包设置</strong><button type="button" data-close>×</button></div><p class="red-envelope-help">每次发送普通消息后独立判定。祝福语按 70% 红包专属字卡、30% 主字卡库其他字卡混合随机；两边均无可用内容时不会触发。</p><label>最低金额（元）<input id="re-min" type="number" min="0.01" step="0.01"></label><label>最高金额（元）<input id="re-max" type="number" min="0.01" step="0.01"></label><label>对方发红包概率（%）<input id="re-chance" type="number" min="0" max="100"></label><label>对方退回红包概率下限（%）<input id="re-return-min" type="number" min="0" max="100"></label><label>对方退回红包概率上限（%）<input id="re-return-max" type="number" min="0" max="100"></label><label>对方处理红包最短等待时间（秒）<input id="re-delay-min" type="number" min="5" max="43200"></label><label>对方处理红包最长等待时间（秒）<input id="re-delay-max" type="number" min="5" max="43200"></label><p class="red-envelope-help">每次处理都会在这个时间范围内随机等待；设为相同数值则固定等待该时长。</p><label>对方每轮发送消息条数下限<input id="re-count-min" type="number" min="1" max="20"></label><label>对方每轮发送消息条数上限<input id="re-count-max" type="number" min="1" max="20"></label><p class="red-envelope-help">红包也算一条消息；每轮总数会在此范围内随机决定。</p><div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="re-save">保存设置</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.classList.remove('open'); });
     el.querySelector('#re-save').addEventListener('click', () => {
       const min = money(document.getElementById('re-min').value), max = money(document.getElementById('re-max').value);
-      const chance = Number(document.getElementById('re-chance').value), rmin = Number(document.getElementById('re-return-min').value), rmax = Number(document.getElementById('re-return-max').value), dmin = Number(document.getElementById('re-delay-min').value), dmax = Number(document.getElementById('re-delay-max').value);
-      if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0.01 || max < min || [chance,rmin,rmax].some(x => !Number.isFinite(x) || x < 0 || x > 100) || rmax < rmin || !Number.isFinite(dmin) || !Number.isFinite(dmax) || dmin < 5 || dmin > 43200 || dmax < 5 || dmax > 43200 || dmax < dmin) { if (typeof showNotification === 'function') showNotification('请检查金额范围和概率设置', 'warning'); return; }
-      Object.assign(settings, {redEnvelopeMin:min,redEnvelopeMax:max,redEnvelopeChance:chance,redEnvelopeReturnChanceMin:rmin,redEnvelopeReturnChanceMax:rmax,redEnvelopeReplyDelayMin:dmin,redEnvelopeReplyDelayMax:dmax}); save();
+      const chance = Number(document.getElementById('re-chance').value), rmin = Number(document.getElementById('re-return-min').value), rmax = Number(document.getElementById('re-return-max').value), dmin = Number(document.getElementById('re-delay-min').value), dmax = Number(document.getElementById('re-delay-max').value), cmin = Number(document.getElementById('re-count-min').value), cmax = Number(document.getElementById('re-count-max').value);
+      if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0.01 || max < min || [chance,rmin,rmax].some(x => !Number.isFinite(x) || x < 0 || x > 100) || rmax < rmin || !Number.isFinite(dmin) || !Number.isFinite(dmax) || dmin < 5 || dmin > 43200 || dmax < 5 || dmax > 43200 || dmax < dmin || !Number.isInteger(cmin) || !Number.isInteger(cmax) || cmin < 1 || cmax > 20 || cmax < cmin) { if (typeof showNotification === 'function') showNotification('请检查金额、概率、等待时间和消息条数范围', 'warning'); return; }
+      Object.assign(settings, {redEnvelopeMin:min,redEnvelopeMax:max,redEnvelopeChance:chance,redEnvelopeReturnChanceMin:rmin,redEnvelopeReturnChanceMax:rmax,redEnvelopeReplyDelayMin:dmin,redEnvelopeReplyDelayMax:dmax,partnerReplyCountMin:cmin,partnerReplyCountMax:cmax}); save();
       el.classList.remove('open'); if (typeof showNotification === 'function') showNotification('红包设置已保存', 'success');
     });
   }
   function openSettings() {
     ensureSettingsModal();
-    [['re-min','redEnvelopeMin'],['re-max','redEnvelopeMax'],['re-chance','redEnvelopeChance'],['re-return-min','redEnvelopeReturnChanceMin'],['re-return-max','redEnvelopeReturnChanceMax'],['re-delay-min','redEnvelopeReplyDelayMin'],['re-delay-max','redEnvelopeReplyDelayMax']].forEach(([id,key]) => document.getElementById(id).value = setting(key));
+    [['re-min','redEnvelopeMin'],['re-max','redEnvelopeMax'],['re-chance','redEnvelopeChance'],['re-return-min','redEnvelopeReturnChanceMin'],['re-return-max','redEnvelopeReturnChanceMax'],['re-delay-min','redEnvelopeReplyDelayMin'],['re-delay-max','redEnvelopeReplyDelayMax'],['re-count-min','partnerReplyCountMin'],['re-count-max','partnerReplyCountMax']].forEach(([id,key]) => document.getElementById(id).value = setting(key, key === 'partnerReplyCountMax' ? 3 : 1));
     document.getElementById('red-envelope-settings').classList.add('open');
   }
   function installEntryPoints() {
