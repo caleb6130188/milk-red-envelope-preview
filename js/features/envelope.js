@@ -205,7 +205,6 @@ async function runActiveEnvelopeCheck() {
 
 window.initializeEnvelopeSystem = async function() {
     await loadEnvelopeData();
-    await checkEnvelopeStatus();
     scheduleActiveEnvelopeCheck();
 };
 
