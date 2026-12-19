@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const DEFAULTS = { redEnvelopeMin: 0.01, redEnvelopeMax: 200, redEnvelopeChance: 20, redEnvelopeReturnChanceMin: 5, redEnvelopeReturnChanceMax: 30, redEnvelopeReplyDelayMin: 5, redEnvelopeReplyDelayMax: 60 };
+  const DEFAULTS = { redEnvelopeMin: 0.01, redEnvelopeMax: 200, redEnvelopeChance: 20, redEnvelopeReturnChanceMin: 5, redEnvelopeReturnChanceMax: 30, redEnvelopeReplyDelayMin: 5, redEnvelopeReplyDelayMax: 43200 };
   const money = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
   const setting = (k) => {
     if (!settings || settings[k] == null || settings[k] === '') settings[k] = DEFAULTS[k];
@@ -38,8 +38,8 @@
     const high = Math.max(low, Math.min(100, setting('redEnvelopeReturnChanceMax')));
     const returnChance = low + Math.random() * (high - low);
     const shouldReturn = Math.random() * 100 < returnChance;
-    const delayMin = Math.max(0, Math.min(3600, setting('redEnvelopeReplyDelayMin')));
-    const delayMax = Math.max(delayMin, Math.min(3600, setting('redEnvelopeReplyDelayMax')));
+    const delayMin = Math.max(5, Math.min(43200, setting('redEnvelopeReplyDelayMin')));
+    const delayMax = Math.max(delayMin, Math.min(43200, setting('redEnvelopeReplyDelayMax')));
     const delayMs = (delayMin + Math.random() * (delayMax - delayMin)) * 1000;
     window.setTimeout(() => {
       const msg = messages.find(x => String(x.id) === String(id));
@@ -116,13 +116,13 @@
   function ensureSettingsModal() {
     if (document.getElementById('red-envelope-settings')) return;
     const el = document.createElement('div'); el.id = 'red-envelope-settings'; el.className = 'red-envelope-modal';
-    el.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>红包设置</strong><button type="button" data-close>×</button></div><p class="red-envelope-help">每次发送普通消息后独立判定。祝福语仅从主字卡库抽取；字卡库为空时不会触发。</p><label>最低金额（元）<input id="re-min" type="number" min="0.01" step="0.01"></label><label>最高金额（元）<input id="re-max" type="number" min="0.01" step="0.01"></label><label>对方发红包概率（%）<input id="re-chance" type="number" min="0" max="100"></label><label>对方退回红包概率下限（%）<input id="re-return-min" type="number" min="0" max="100"></label><label>对方退回红包概率上限（%）<input id="re-return-max" type="number" min="0" max="100"></label><label>对方处理红包最短等待时间（秒）<input id="re-delay-min" type="number" min="0" max="3600"></label><label>对方处理红包最长等待时间（秒）<input id="re-delay-max" type="number" min="0" max="3600"></label><p class="red-envelope-help">每次处理都会在这个时间范围内随机等待；设为相同数值则固定等待该时长。</p><div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="re-save">保存设置</button></div></div>';
+    el.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>红包设置</strong><button type="button" data-close>×</button></div><p class="red-envelope-help">每次发送普通消息后独立判定。祝福语仅从主字卡库抽取；字卡库为空时不会触发。</p><label>最低金额（元）<input id="re-min" type="number" min="0.01" step="0.01"></label><label>最高金额（元）<input id="re-max" type="number" min="0.01" step="0.01"></label><label>对方发红包概率（%）<input id="re-chance" type="number" min="0" max="100"></label><label>对方退回红包概率下限（%）<input id="re-return-min" type="number" min="0" max="100"></label><label>对方退回红包概率上限（%）<input id="re-return-max" type="number" min="0" max="100"></label><label>对方处理红包最短等待时间（秒）<input id="re-delay-min" type="number" min="5" max="43200"></label><label>对方处理红包最长等待时间（秒）<input id="re-delay-max" type="number" min="5" max="43200"></label><p class="red-envelope-help">每次处理都会在这个时间范围内随机等待；设为相同数值则固定等待该时长。</p><div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="re-save">保存设置</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.classList.remove('open'); });
     el.querySelector('#re-save').addEventListener('click', () => {
       const min = money(document.getElementById('re-min').value), max = money(document.getElementById('re-max').value);
       const chance = Number(document.getElementById('re-chance').value), rmin = Number(document.getElementById('re-return-min').value), rmax = Number(document.getElementById('re-return-max').value), dmin = Number(document.getElementById('re-delay-min').value), dmax = Number(document.getElementById('re-delay-max').value);
-      if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0.01 || max < min || [chance,rmin,rmax].some(x => !Number.isFinite(x) || x < 0 || x > 100) || rmax < rmin || !Number.isFinite(dmin) || !Number.isFinite(dmax) || dmin < 0 || dmax > 3600 || dmax < dmin) { if (typeof showNotification === 'function') showNotification('请检查金额范围和概率设置', 'warning'); return; }
+      if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0.01 || max < min || [chance,rmin,rmax].some(x => !Number.isFinite(x) || x < 0 || x > 100) || rmax < rmin || !Number.isFinite(dmin) || !Number.isFinite(dmax) || dmin < 5 || dmin > 43200 || dmax < 5 || dmax > 43200 || dmax < dmin) { if (typeof showNotification === 'function') showNotification('请检查金额范围和概率设置', 'warning'); return; }
       Object.assign(settings, {redEnvelopeMin:min,redEnvelopeMax:max,redEnvelopeChance:chance,redEnvelopeReturnChanceMin:rmin,redEnvelopeReturnChanceMax:rmax,redEnvelopeReplyDelayMin:dmin,redEnvelopeReplyDelayMax:dmax}); save();
       el.classList.remove('open'); if (typeof showNotification === 'function') showNotification('红包设置已保存', 'success');
     });
