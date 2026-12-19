@@ -28,8 +28,9 @@
   return {mode,lines};
  };
  window.renderWordCardMessageHTML=function(msg){
-  const rows=(msg.wordCardLines||[]).map(line=>'<div class="word-card-line">'+line.map(x=>'<span class="word-card-tile">'+esc(x)+'</span>').join('')+'</div>').join('');
-  return '<div class="word-card-message-inner"><div class="word-card-caption"><i class="fas fa-layer-group"></i><span>拼接字卡</span><span class="word-card-mode">'+(msg.wordCardMode==='random'?'随机拼接':'自由拼接')+'</span></div><div class="word-card-lines">'+rows+'</div></div>';
+  const lines=Array.isArray(msg.wordCardLines)?msg.wordCardLines:[];
+  const text=lines.map(line=>(Array.isArray(line)?line:[]).map(x=>String(x==null?'':x)).join('')).join('\\n');
+  return '<div class="word-card-bubble-text">'+esc(text).replace(/\\n/g,'<br>')+'</div>';
  };
 })();
 
