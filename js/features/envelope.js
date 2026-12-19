@@ -31,8 +31,9 @@ async function checkEnvelopeStatus() {
     let newReplyLetter = null;
     envelopeData.outbox.forEach(letter => {
         if (letter.status === 'pending' && now >= letter.replyTime) {
-            letter.status = 'replied';
             const replyContent = generateEnvelopeReplyText();
+            if (!replyContent) return;
+            letter.status = 'replied';
             const replyId = 'reply_' + Date.now() + '_' + Math.random().toString(36).substr(2,4);
             const inboxLetter = {
                 id: replyId,
@@ -127,17 +128,90 @@ window.openEnvelopeAndViewReply = function(replyId) {
     }, 200);
 };
 
+function getEnvelopeCardRange() {
+    const min = Math.max(1, Math.min(50, Math.floor(Number(settings.envelopeCardMin) || 15)));
+    const max = Math.max(min, Math.min(50, Math.floor(Number(settings.envelopeCardMax) || 30)));
+    return { min, max };
+}
+
 function generateEnvelopeReplyText() {
-    const sourcePool = [...customReplies];
-    const sentenceCount = Math.floor(Math.random() * (12 - 8 + 1)) + 8;
-    let replyContent = "";
-    for (let i = 0; i < sentenceCount; i++) {
-        const randomSentence = sourcePool[Math.floor(Math.random() * sourcePool.length)];
-        const punctuation = Math.random() < 0.2 ? "！" : (Math.random() < 0.2 ? "..." : "。");
-        replyContent += randomSentence + punctuation;
+    const sourcePool = (Array.isArray(customReplies) ? customReplies : [])
+        .filter(item => typeof item === 'string' && item.trim());
+    if (!sourcePool.length) return '';
+    const range = getEnvelopeCardRange();
+    const cardCount = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+    let replyContent = '';
+    for (let i = 0; i < cardCount; i++) {
+        const card = sourcePool[Math.floor(Math.random() * sourcePool.length)].trim();
+        const punctuation = Math.random() < 0.2 ? '！' : (Math.random() < 0.2 ? '...' : '。');
+        replyContent += card + punctuation;
     }
     return replyContent;
 }
+
+let activeEnvelopeTimer = null;
+
+function getRandomActiveEnvelopeInterval() {
+    const min = Math.max(1, Math.min(168, Number(settings.activeEnvelopeIntervalMin) || 3));
+    const max = Math.max(min, Math.min(168, Number(settings.activeEnvelopeIntervalMax) || 12));
+    return (min + Math.random() * (max - min)) * 60 * 60 * 1000;
+}
+
+function scheduleActiveEnvelopeCheck() {
+    if (activeEnvelopeTimer) clearTimeout(activeEnvelopeTimer);
+    if (settings.activeEnvelopeEnabled === false) return;
+    let nextAt = Number(settings.nextActiveEnvelopeCheck) || 0;
+    if (!nextAt || nextAt <= Date.now()) {
+        nextAt = Date.now() + getRandomActiveEnvelopeInterval();
+        settings.nextActiveEnvelopeCheck = nextAt;
+        if (typeof throttledSaveData === 'function') throttledSaveData();
+    }
+    activeEnvelopeTimer = setTimeout(runActiveEnvelopeCheck, Math.max(1000, nextAt - Date.now()));
+}
+
+async function runActiveEnvelopeCheck() {
+    await loadEnvelopeData();
+    if (settings.activeEnvelopeEnabled !== false) {
+        const minChance = Math.max(0, Math.min(100, Number(settings.activeEnvelopeChanceMin) || 5));
+        const maxChance = Math.max(minChance, Math.min(100, Number(settings.activeEnvelopeChanceMax) || 15));
+        const chance = minChance + Math.random() * (maxChance - minChance);
+        const sourcePool = (Array.isArray(customReplies) ? customReplies : [])
+            .filter(item => typeof item === 'string' && item.trim());
+        if (sourcePool.length && Math.random() * 100 < chance) {
+            const content = generateEnvelopeReplyText();
+            if (content) {
+                const letter = {
+                    id: 'active_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                    content,
+                    receivedTime: Date.now(),
+                    isNew: true,
+                    isActiveLetter: true
+                };
+                envelopeData.inbox.push(letter);
+                saveEnvelopeData();
+                if (typeof playSound === 'function') playSound('message');
+                if (typeof showNotification === 'function') showNotification('收到新来信', 'info', 5000);
+                const inboxList = document.getElementById('env-inbox-list');
+                if (inboxList) renderEnvelopeLists();
+            }
+        }
+        settings.nextActiveEnvelopeCheck = Date.now() + getRandomActiveEnvelopeInterval();
+        if (typeof throttledSaveData === 'function') throttledSaveData();
+    }
+    scheduleActiveEnvelopeCheck();
+}
+
+window.initializeEnvelopeSystem = async function() {
+    await loadEnvelopeData();
+    await checkEnvelopeStatus();
+    scheduleActiveEnvelopeCheck();
+};
+
+window.resetActiveEnvelopeSchedule = function() {
+    settings.nextActiveEnvelopeCheck = Date.now() + getRandomActiveEnvelopeInterval();
+    if (typeof throttledSaveData === 'function') throttledSaveData();
+    scheduleActiveEnvelopeCheck();
+};
 
 
 window.switchEnvTab = function(tab) {
