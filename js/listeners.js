@@ -3315,11 +3315,13 @@ window.exitCollapseMode = function() {
 
 // 正在挑选字卡：样式可随时切换，并保存到当前设置
 window.setTypingIndicatorStyle = function(style) {
-    const allowed = ['stack', 'floating', 'carousel', 'sparkle', 'letter', 'booklet'];
+    const allowed = ['stack', 'floating', 'carousel', 'sparkle', 'letter', 'booklet', 'openbook', 'draw', 'rotate', 'organize', 'heart'];
     if (!allowed.includes(style)) return;
     settings.typingIndicatorStyle = style;
     const indicator = document.getElementById('typing-indicator');
     if (indicator) indicator.dataset.typingStyle = style;
+    const preview = document.getElementById('typing-style-demo');
+    if (preview) preview.dataset.typingStyle = style;
     document.querySelectorAll('[data-typing-style-option]').forEach(option => {
         option.classList.toggle('active', option.dataset.typingStyleOption === style);
     });

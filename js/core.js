@@ -876,7 +876,9 @@ function manageAutoSendTimer() {
                 document.documentElement.style.setProperty('--avatar-custom-offset', settings.inChatAvatarCustomOffset + 'px');
             }
             const typingIndicator = document.getElementById('typing-indicator');
+            const typingStyleDemo = document.getElementById('typing-style-demo');
             if (typingIndicator) typingIndicator.dataset.typingStyle = settings.typingIndicatorStyle || 'stack';
+            if (typingStyleDemo) typingStyleDemo.dataset.typingStyle = settings.typingIndicatorStyle || 'stack';
             document.querySelectorAll('[data-typing-style-option]').forEach(option => {
                 option.classList.toggle('active', option.dataset.typingStyleOption === (settings.typingIndicatorStyle || 'stack'));
             });
