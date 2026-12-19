@@ -11390,3 +11390,111 @@
         animation: none !important;
     }
 }
+
+
+/* Experiment: tiny card-stack browsing animation (replaces typing dots) */
+#typing-indicator-wrapper {
+  left: 14px;
+  padding-bottom: 9px;
+  pointer-events: none;
+}
+#typing-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 42px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: browseIndicatorIn .22s ease-out both;
+}
+#typing-indicator:hover,
+#typing-indicator:active {
+  transform: none;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#typing-indicator .typing-indicator-avatar,
+#typing-indicator .typing-indicator-label,
+#typing-indicator .typing-dots { display: none !important; }
+.card-browsing-stack {
+  position: relative;
+  width: 34px;
+  height: 36px;
+  transform: translateX(1px);
+}
+.browse-card {
+  position: absolute;
+  display: block;
+  width: 22px;
+  height: 29px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--secondary-bg);
+  box-shadow: 0 1px 3px rgba(0,0,0,.07);
+  transform-origin: 50% 80%;
+}
+.browse-card-back {
+  left: 10px;
+  top: 2px;
+  transform: rotate(13deg);
+  opacity: .62;
+  animation: browseBack 2.8s ease-in-out infinite;
+}
+.browse-card-middle {
+  left: 5px;
+  top: 3px;
+  transform: rotate(-10deg);
+  opacity: .82;
+  animation: browseMiddle 2.8s ease-in-out infinite;
+}
+.browse-card-front {
+  left: 6px;
+  top: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  animation: browseFront 2.8s ease-in-out infinite;
+}
+.browse-card-front i {
+  display: block;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--accent-color);
+  opacity: .55;
+}
+.browse-card-front i:nth-child(2) { width: 75%; opacity: .38; }
+.browse-card-front i:nth-child(3) { width: 55%; opacity: .28; }
+@keyframes browseBack {
+  0%, 12%, 100% { transform: translate(0,0) rotate(13deg); }
+  32%, 55% { transform: translate(5px,-3px) rotate(19deg); }
+  72% { transform: translate(1px,0) rotate(10deg); }
+}
+@keyframes browseMiddle {
+  0%, 12%, 100% { transform: translate(0,0) rotate(-10deg); }
+  32%, 55% { transform: translate(-4px,-2px) rotate(-17deg); }
+  72% { transform: translate(-1px,0) rotate(-7deg); }
+}
+@keyframes browseFront {
+  0%, 12%, 100% { transform: translate(0,0) rotate(0deg); }
+  32%, 55% { transform: translate(0,-3px) rotate(4deg); }
+  72% { transform: translate(0,0) rotate(-2deg); }
+}
+@keyframes browseIndicatorIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#typing-indicator.hiding { animation: typingIndicatorOut .18s ease forwards; }
+@media (prefers-reduced-motion: reduce) {
+  #typing-indicator, .browse-card { animation: none !important; }
+}
