@@ -20,7 +20,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261220-04">
+    <link rel="stylesheet" href="css/styles.css?v=20261220-05">
 
     <style id="css-live-preview-style"></style>
 </head>
@@ -244,41 +244,43 @@
                 <span class="browse-card browse-card-middle"></span>
                 <span class="browse-card browse-card-front"><i></i><i></i><i></i></span>
             </div>
-            <svg class="apple-companion-art" viewBox="0 0 52 36" role="img" aria-label="两颗互相依偎的小苹果，橙蓝色纸飞机与千纸鹤">
+            <svg class="apple-companion-art" viewBox="0 0 64 44" role="img" aria-label="红苹果亲吻绿苹果，旁有橙色纸飞机与蓝色千纸鹤">
   <g class="apple-decor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <g class="paper-plane" stroke="#e99a43" stroke-width="1.05">
-      <path d="M2 7L13 3L9 13L7 9Z" fill="#fff1df"/>
-      <path d="M7 9L13 3M7 9L6 12" />
-      <path d="M1 15Q4 13 6 14" stroke="#e99a43" stroke-dasharray="1.2 1.8"/>
+    <g class="paper-plane" stroke="#e99a43" stroke-width="1.15">
+      <path d="M2 10L15 5L10 17L7 12Z" fill="#fff1df"/>
+      <path d="M7 12L15 5M7 12L5 16"/>
+      <path d="M1 20Q5 17 8 19" stroke-dasharray="1.4 2"/>
     </g>
-    <g class="origami-crane" transform="translate(39 2)" stroke="#77a9d2" stroke-width=".9">
-      <path d="M0 8L5 5L10 8L5 11Z" fill="#e8f3fc"/>
-      <path d="M5 5L1 0L5 2L10 8" fill="#dcecf9"/>
-      <path d="M5 5L9 0L10 8" fill="#cfe4f5"/>
-      <path d="M0 8L-3 4L1 6M10 8L14 5L11 9" fill="none"/>
-      <path d="M10 8L14 7L11 9" fill="#e8f3fc"/>
-      <path d="M5 11L3 15M5 11L7 15" />
+    <g class="origami-crane" stroke="#77a9d2" stroke-width="1.05">
+      <path d="M53 14L47 6L45 12L51 19L53 23L56 19L62 12L60 6L54 14Z" fill="#e8f3fc"/>
+      <path d="M53 14L51 19L56 19L54 14Z" fill="#cfe4f5"/>
+      <path d="M54 14L60 6L58 15L56 19" fill="#dcecf9"/>
+      <path d="M51 18L45 13L47 20" fill="none"/>
+      <path d="M56 16L60 11L63 10L60 9" fill="#e8f3fc"/>
+      <path d="M52 22L51 25M55 22L56 25"/>
     </g>
-    <path d="M24 4C22 1 18 3 20 6L24 9L28 6C30 3 26 1 24 4Z" fill="#f4b1a8" stroke="#e99a9a" stroke-width=".6"/>
-    <path d="M17 5L18 3M34 17L36 16" stroke="#e99a43" stroke-width="1"/>
-    <path d="M33 21L35 19" stroke="#77a9d2" stroke-width="1"/>
+    <path d="M17 7L18 4M19 8L22 7" stroke="#e99a43" stroke-width="1.1"/>
+    <path d="M43 29L45 27M45 30L47 30" stroke="#77a9d2" stroke-width="1.1"/>
+    <circle cx="15" cy="27" r="1" fill="#e99a43" stroke="none"/>
+    <circle cx="49" cy="3" r="1" fill="#77a9d2" stroke="none"/>
   </g>
-  <g class="apple-red" fill="#fff0ed" stroke="#cf6d6d" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18 17C16 13 11 13 9 16C5 21 8 29 12 31C14 32 16 30 18 30C20 31 22 32 24 30C27 27 28 20 24 16C22 13 19 14 18 17Z"/>
-    <path d="M18 16C18 13 19 11 21 10" fill="none" stroke="#8b654b"/>
-    <path d="M20 12C23 8 27 9 28 11C26 14 23 14 20 13Z" fill="#e5f1e4" stroke="#77a978"/>
-    <circle cx="14" cy="22" r=".75" fill="#8c5960" stroke="none"/><circle cx="20" cy="22" r=".75" fill="#8c5960" stroke="none"/>
-    <path d="M15 25Q17 27 19 25" fill="none" stroke="#8c5960" stroke-width=".8"/>
-    <path d="M11 25Q12 26 13 25M21 25Q22 26 23 25" stroke="#e6a0a0" stroke-width="1.1"/>
+  <g class="apple-red" stroke="#cf6d6d" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 19C20 15 15 15 12 19C8 25 12 35 17 37C19 38 21 36 23 36C25 37 28 38 30 35C34 30 35 23 30 19C28 16 25 16 23 19Z" fill="#fff0ed"/>
+    <path d="M23 18C23 15 24 13 26 12" fill="none" stroke="#8b654b"/>
+    <path d="M25 14C28 10 32 11 33 13C31 16 28 16 25 15Z" fill="#e5f1e4" stroke="#77a978"/>
+    <path d="M27 26Q29 24 31 26" fill="none" stroke="#8c5960"/>
+    <path d="M31 29Q33 27 35 29Q33 31 31 29Z" fill="#e99a9a" stroke="#cf6d6d" stroke-width=".75"/>
+    <path d="M25 30Q26 31 27 30" fill="none" stroke="#e6a0a0" stroke-width="1.3"/>
   </g>
-  <g class="apple-green" fill="#f0f8eb" stroke="#79a977" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M35 17C33 13 29 13 27 16C23 20 26 28 30 31C32 32 34 30 36 30C38 31 40 32 42 30C46 27 48 20 44 16C42 13 38 14 35 17Z"/>
-    <path d="M35 16C35 13 36 11 38 10" fill="none" stroke="#8b654b"/>
-    <path d="M37 12C40 8 44 9 45 11C43 14 40 14 37 13Z" fill="#e5f1e4" stroke="#77a978"/>
-    <circle cx="32" cy="22" r=".75" fill="#587a5b" stroke="none"/><circle cx="38" cy="22" r=".75" fill="#587a5b" stroke="none"/>
-    <path d="M33 25Q35 27 37 25" fill="none" stroke="#587a5b" stroke-width=".8"/>
-    <path d="M29 25Q30 26 31 25M39 25Q40 26 41 25" stroke="#e6a0a0" stroke-width="1.1"/>
+  <g class="apple-green" stroke="#79a977" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 19C39 15 34 15 31 19C27 23 29 31 34 35C36 37 39 36 42 36C45 37 48 38 50 35C55 30 57 23 53 19C50 15 45 15 42 19Z" fill="#f0f8eb"/>
+    <path d="M42 18C42 15 43 13 45 12" fill="none" stroke="#8b654b"/>
+    <path d="M44 14C47 10 51 11 52 13C50 16 47 16 44 15Z" fill="#e5f1e4" stroke="#77a978"/>
+    <path d="M35 26Q37 24 39 26" fill="none" stroke="#587a5b"/>
+    <path d="M34 30Q35 31 36 30" fill="none" stroke="#e6a0a0" stroke-width="1.3"/>
+    <path d="M39 29Q41 31 43 29" fill="none" stroke="#587a5b" stroke-width=".8"/>
   </g>
+  <path class="tiny-heart" d="M33 22C31 20 29 22 31 24L33 26L35 24C37 22 35 20 33 22Z" fill="#f2aaa4" stroke="#e99a9a" stroke-width=".65"/>
 </svg>
         </div>
     </div>
