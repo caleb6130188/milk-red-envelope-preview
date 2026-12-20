@@ -11720,7 +11720,7 @@
 @media(max-width:480px){.word-card-message-inner{padding:9px 10px;gap:7px}.word-card-tile{min-height:27px;padding:4px 7px;font-size:12px}}
 
 
-/* 苹果相依：红苹果主动亲吻绿苹果；橙色纸飞机、蓝色千纸鹤与轻量装饰。 */
+/* 苹果相依：红苹果与青苹果脸颊贴贴，搭配橙蓝双纸飞机。 */
 .apple-companion-art { display:none; }
 .style-thumb-apple-companion { overflow:visible; }
 .style-thumb-apple-companion .apple-companion-art {
@@ -11760,38 +11760,34 @@
     transform-box:fill-box;
     transform-origin:center bottom;
 }
-.apple-red { animation: appleRedKiss 3.2s ease-in-out infinite; }
-.apple-green { animation: appleGreenReceive 3.2s ease-in-out infinite; }
+.apple-red { animation: appleRedCuddle 3.2s ease-in-out infinite; }
+.apple-green { animation: appleGreenCuddle 3.2s ease-in-out infinite; }
 .paper-plane {
     transform-box:fill-box;
     transform-origin:center;
-    animation: paperPlaneDrift 5s ease-in-out infinite;
 }
-.origami-crane {
-    transform-box:fill-box;
-    transform-origin:center;
-    animation: craneDrift 5.8s ease-in-out infinite;
-}
+.paper-plane-orange { animation: orangePlaneDrift 4.8s ease-in-out infinite; }
+.paper-plane-blue { animation: bluePlaneDrift 5.2s ease-in-out infinite; }
 .apple-companion-art .tiny-heart {
     animation: appleHeartPulse 2.4s ease-in-out infinite;
     transform-box:fill-box;
     transform-origin:center;
 }
-@keyframes appleRedKiss {
-    0%,38%,100% { transform:translate(0,0) rotate(-1deg); }
-    52%,68% { transform:translate(1.3px,-.25px) rotate(1.5deg); }
+@keyframes appleRedCuddle {
+    0%,100% { transform:translate(0,0) rotate(-.5deg); }
+    50% { transform:translate(.65px,-.2px) rotate(.5deg); }
 }
-@keyframes appleGreenReceive {
-    0%,38%,100% { transform:translate(0,0) rotate(1deg); }
-    52%,68% { transform:translate(-.35px,-.15px) rotate(-1deg); }
+@keyframes appleGreenCuddle {
+    0%,100% { transform:translate(0,0) rotate(.5deg); }
+    50% { transform:translate(-.65px,-.2px) rotate(-.5deg); }
 }
-@keyframes paperPlaneDrift {
+@keyframes orangePlaneDrift {
     0%,100% { transform:translate(0,0) rotate(0deg); }
-    50% { transform:translate(1.2px,-.8px) rotate(3deg); }
+    50% { transform:translate(1px,-.7px) rotate(3deg); }
 }
-@keyframes craneDrift {
+@keyframes bluePlaneDrift {
     0%,100% { transform:translate(0,0) rotate(0deg); }
-    50% { transform:translate(-.5px,-.8px) rotate(-2deg); }
+    50% { transform:translate(-.8px,-.8px) rotate(-3deg); }
 }
 @keyframes appleHeartPulse {
     0%,100% { transform:scale(.78); opacity:.55; }
