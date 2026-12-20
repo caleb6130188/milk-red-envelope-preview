@@ -195,7 +195,11 @@ autoSendInterval: 5,
         readNoReplyChance: 0.2,
         timeFormat: 'HH:mm',
         customSoundUrl: '',
-        // 音效：两方分别可选（若对应 URL 为空则使用内置预设）
+        messageSoundPreset: 'tone_default',
+        messageCustomSoundUrl: '',
+        callSoundPreset: 'tone_default',
+        callCustomSoundUrl: '',
+        // 音效：兼容旧版两方分类设置
         mySendSoundPreset: 'tone_low',
         mySendCustomSoundUrl: '',
         partnerMessageSoundPreset: 'tone_low',
