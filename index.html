@@ -667,11 +667,11 @@
             </div>
 
             <div class="settings-grid">
-                <div class="settings-card" id="appearance-settings">
+                <div class="settings-card" id="appearance-settings" onclick="return window.openSettingsPanel('appearance', event)">
                     <i class="fas fa-palette"></i>
                     <span>外观设置</span>
                 </div>
-                <div class="settings-card" id="chat-settings">
+                <div class="settings-card" id="chat-settings" onclick="return window.openSettingsPanel('chat', event)">
                     <i class="fas fa-comments"></i>
                     <span>聊天设置</span>
                 </div>
@@ -2511,7 +2511,97 @@
     <script src="js/features.js?v=20261219-20"></script> 
     <script src="js/data.js?v=20261219-20"></script>
     <script src="js/onboarding.js?v=20261219-20"></script> 
-    <script src="js/listeners.js?v=20261220-06"></script>
+    <script src="js/listeners.js?v=20261220-07"></script>
     <script src="js/app.js?v=20261220-01"></script>
+    <script>
+    // 测试站设置入口：独立打开目标面板，避免旧监听器和关闭动画互相干扰。
+    window.openSettingsPanel = function(kind, event) {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+        }
+        const appearance = kind === 'appearance';
+        const settingsModal = document.getElementById('settings-modal');
+        const targetModal = document.getElementById(appearance ? 'appearance-modal' : 'chat-modal');
+        if (!targetModal) {
+            console.error('[preview-settings] target modal missing:', kind);
+            return false;
+        }
+        [settingsModal, targetModal].forEach(modal => {
+            if (modal && modal._hideTimeout) {
+                clearTimeout(modal._hideTimeout);
+                modal._hideTimeout = null;
+            }
+        });
+        if (settingsModal) {
+            settingsModal.style.display = 'none';
+            const settingsContent = settingsModal.querySelector('.modal-content');
+            if (settingsContent) {
+                settingsContent.style.opacity = '1';
+                settingsContent.style.transform = 'translateY(0) scale(1)';
+            }
+        }
+        targetModal.style.display = 'flex';
+        targetModal.style.setProperty('z-index', '2002', 'important');
+        const modalContent = targetModal.querySelector('.modal-content');
+        if (modalContent) {
+            modalContent.style.opacity = '1';
+            modalContent.style.transform = 'translateY(0) scale(1)';
+        }
+
+        if (appearance) {
+            try { if (typeof window.hideAppearancePanel === 'function') window.hideAppearancePanel(); } catch (e) { console.warn(e); }
+            try { if (typeof renderBackgroundGallery === 'function') renderBackgroundGallery(); } catch (e) { console.warn(e); }
+            try { if (typeof renderThemeSchemesList === 'function') renderThemeSchemesList(); } catch (e) { console.warn(e); }
+            try {
+                const fontSizeSlider = document.getElementById('font-size-slider');
+                const fontSizeValue = document.getElementById('font-size-value');
+                if (fontSizeSlider && typeof settings !== 'undefined') {
+                    fontSizeSlider.value = settings.fontSize;
+                    if (fontSizeValue) fontSizeValue.textContent = settings.fontSize + 'px';
+                }
+                const fontUrl = document.getElementById('custom-font-url');
+                if (fontUrl && typeof settings !== 'undefined') fontUrl.value = settings.customFontUrl || '';
+                const bubbleCss = document.getElementById('custom-bubble-css');
+                if (bubbleCss && typeof settings !== 'undefined') bubbleCss.value = settings.customBubbleCss || '';
+                const globalCss = document.getElementById('custom-global-css');
+                if (globalCss && typeof settings !== 'undefined') globalCss.value = settings.customGlobalCss || '';
+                if (typeof settings !== 'undefined') {
+                    document.querySelectorAll('[data-bubble-style]').forEach(item => item.classList.toggle('active', item.dataset.bubbleStyle === settings.bubbleStyle));
+                    document.querySelectorAll('.theme-color-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.theme === settings.colorTheme));
+                }
+            } catch (e) { console.warn('[preview-settings] appearance state sync skipped:', e); }
+            try { if (typeof updateAvatarSettingsUI === 'function') updateAvatarSettingsUI(); } catch (e) { console.warn(e); }
+            try { if (typeof setupAppearancePanelFrameSettings === 'function') setupAppearancePanelFrameSettings(); } catch (e) { console.warn(e); }
+        } else {
+            try {
+                const map = {
+                    '#reply-toggle':'replyEnabled',
+                    '#sound-toggle':'soundEnabled',
+                    '#read-receipts-toggle':'readReceiptsEnabled',
+                    '#typing-indicator-toggle':'typingIndicatorEnabled',
+                    '#read-no-reply-toggle':'allowReadNoReply',
+                    '#emoji-mix-toggle':'emojiMixEnabled'
+                };
+                Object.entries(map).forEach(([selector, key]) => {
+                    const el = document.querySelector(selector);
+                    if (el && typeof settings !== 'undefined') el.classList.toggle('active', key === 'emojiMixEnabled' ? settings[key] !== false : !!settings[key]);
+                });
+                if (typeof settings !== 'undefined') {
+                    const slider = document.getElementById('sound-volume-slider');
+                    const value = document.getElementById('sound-volume-value');
+                    if (slider) {
+                        slider.value = Math.round((settings.soundVolume || 0.15) * 100);
+                        if (value) value.textContent = slider.value + '%';
+                    }
+                }
+                try { if (typeof setupAvatarFrameSettings === 'function') setupAvatarFrameSettings(); } catch (e) { console.warn(e); }
+            } catch (e) { console.warn('[preview-settings] chat state sync skipped:', e); }
+        }
+        return false;
+    };
+    </script>
+
 </body>
 </html>
