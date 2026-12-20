@@ -665,6 +665,7 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
         if (!ov) return;
         fillAv('call-inc-avatar'); fillNm('call-inc-name');
         ov.classList.add('visible');
+        if (typeof playSound === 'function') playSound('call');
         clearTimeout(S.incomingTimer);
 
         const autoRejectChance = 0.30;
