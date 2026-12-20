@@ -11720,13 +11720,13 @@
 @media(max-width:480px){.word-card-message-inner{padding:9px 10px;gap:7px}.word-card-tile{min-height:27px;padding:4px 7px;font-size:12px}}
 
 
-/* 苹果相依：小尺寸简笔画；两颗苹果分开站位、面向彼此，动作轻微靠近。 */
+/* 苹果相依：红苹果主动亲吻绿苹果；橙色纸飞机、蓝色千纸鹤与轻量装饰。 */
 .apple-companion-art { display:none; }
 .style-thumb-apple-companion { overflow:visible; }
 .style-thumb-apple-companion .apple-companion-art {
     display:block;
     width:39px;
-    height:28px;
+    height:27px;
     overflow:visible;
 }
 :is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"] {
@@ -11744,12 +11744,12 @@
 :is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"] .apple-companion-art {
     display:block;
     width:40px;
-    height:28px;
+    height:27.5px;
     overflow:visible;
 }
 .typing-style-demo[data-typing-style="apple-companion"] {
     width:48px !important;
-    height:38px !important;
+    height:36px !important;
     margin:0 auto;
 }
 .typing-style-demo[data-typing-style="apple-companion"] .apple-companion-art {
@@ -11760,8 +11760,8 @@
     transform-box:fill-box;
     transform-origin:center bottom;
 }
-.apple-red { animation: appleRedNudge 3.2s ease-in-out infinite; }
-.apple-green { animation: appleGreenNudge 3.2s ease-in-out infinite; }
+.apple-red { animation: appleRedKiss 3.2s ease-in-out infinite; }
+.apple-green { animation: appleGreenReceive 3.2s ease-in-out infinite; }
 .paper-plane {
     transform-box:fill-box;
     transform-origin:center;
@@ -11772,26 +11772,30 @@
     transform-origin:center;
     animation: craneDrift 5.8s ease-in-out infinite;
 }
-.apple-companion-art .tiny-heart { animation: appleHeartPulse 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
-@keyframes appleRedNudge {
-    0%,100% { transform:translate(0,0) rotate(-1deg); }
-    50% { transform:translate(1.2px,-.4px) rotate(1.5deg); }
+.apple-companion-art .tiny-heart {
+    animation: appleHeartPulse 2.4s ease-in-out infinite;
+    transform-box:fill-box;
+    transform-origin:center;
 }
-@keyframes appleGreenNudge {
-    0%,100% { transform:translate(0,0) rotate(1deg); }
-    50% { transform:translate(-1.2px,-.4px) rotate(-1.5deg); }
+@keyframes appleRedKiss {
+    0%,38%,100% { transform:translate(0,0) rotate(-1deg); }
+    52%,68% { transform:translate(1.3px,-.25px) rotate(1.5deg); }
+}
+@keyframes appleGreenReceive {
+    0%,38%,100% { transform:translate(0,0) rotate(1deg); }
+    52%,68% { transform:translate(-.35px,-.15px) rotate(-1deg); }
 }
 @keyframes paperPlaneDrift {
     0%,100% { transform:translate(0,0) rotate(0deg); }
-    50% { transform:translate(1.4px,-1px) rotate(3deg); }
+    50% { transform:translate(1.2px,-.8px) rotate(3deg); }
 }
 @keyframes craneDrift {
     0%,100% { transform:translate(0,0) rotate(0deg); }
-    50% { transform:translate(-.8px,-1px) rotate(-2deg); }
+    50% { transform:translate(-.5px,-.8px) rotate(-2deg); }
 }
 @keyframes appleHeartPulse {
-    0%,100% { transform:scale(.8); opacity:.55; }
-    50% { transform:scale(1.1); opacity:1; }
+    0%,100% { transform:scale(.78); opacity:.55; }
+    50% { transform:scale(1.12); opacity:1; }
 }
 :is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"]:hover,
 :is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"]:active { transform:none !important; }
