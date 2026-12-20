@@ -20,7 +20,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261220-06">
+    <link rel="stylesheet" href="css/styles.css?v=20261220-07">
 
     <style id="css-live-preview-style"></style>
 </head>
@@ -244,7 +244,7 @@
                 <span class="browse-card browse-card-middle"></span>
                 <span class="browse-card browse-card-front"><i></i><i></i><i></i></span>
             </div>
-            <svg class="apple-companion-art" viewBox="0 0 64 44" role="img" aria-label="两颗贴贴的红苹果和青苹果，橙蓝色纸飞机装饰">
+            <svg class="apple-companion-art" viewBox="0 0 64 44" role="img" aria-label="红苹果轻轻抱着青苹果，橙蓝色纸飞机装饰">
   <g class="apple-decor" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <g class="paper-plane paper-plane-orange" stroke="#e99a43" stroke-width="1.15">
       <path d="M2 10L14 5L10 16L7 12Z" fill="#fff1df"/>
@@ -259,26 +259,31 @@
     <path d="M17 5L18 3M20 7L22 6" stroke="#e99a43" stroke-width="1.1"/>
     <path d="M45 23L47 21M47 25L49 25" stroke="#77a9d2" stroke-width="1.1"/>
     <circle cx="9" cy="27" r=".9" fill="#e99a43" stroke="none"/>
-    <circle cx="55" cy="29" r=".9" fill="#77a9d2" stroke="none"/>
+    <circle cx="56" cy="30" r=".9" fill="#77a9d2" stroke="none"/>
   </g>
+
+  <!-- 红苹果略大、略高，作为拥抱的一方 -->
   <g class="apple-red" stroke="#cf6d6d" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M23 17C20 14 15 15 12 19C8 25 11 34 16 37C19 39 21 36 24 36C27 37 30 39 33 36C38 31 38 23 34 18C31 14 26 14 23 17Z" fill="#f8d8d5"/>
-    <path d="M23 17C23 14 24 12 26 11" fill="none" stroke="#8b654b"/>
-    <path d="M25 13C28 9 32 10 33 12C31 15 28 15 25 14Z" fill="#4f8752" stroke="#3d7445"/>
-    <path d="M17 25Q19 27 21 25" fill="none" stroke="#754f52" stroke-width="1.1"/>
-    <path d="M26 25Q28 27 30 25" fill="none" stroke="#754f52" stroke-width="1.1"/>
-    <path d="M27 30Q29 31 31 30" fill="none" stroke="#cf6d6d" stroke-width=".9"/>
-    <path d="M13.5 28Q15 29.5 16.5 28M30 28Q31.5 29.5 33 28" fill="none" stroke="#df9994" stroke-width="1.3"/>
+    <path d="M23 14C19 11 14 13 11 18C7 24 9 34 15 38C18 40 21 37 24 37C28 38 31 40 35 36C40 31 40 22 35 17C32 12 27 12 23 14Z" fill="#f8d8d5"/>
+    <path d="M23 14C23 11 24 9 26 8" fill="none" stroke="#8b654b"/>
+    <path d="M25 10C28 6 32 7 33 9C31 12 28 12 25 11Z" fill="#4f8752" stroke="#3d7445"/>
+    <path d="M16 24Q18 26 20 24M27 24Q29 26 31 24" fill="none" stroke="#754f52" stroke-width="1.1"/>
+    <path d="M22 29Q24 31 26 29" fill="none" stroke="#cf6d6d" stroke-width=".9"/>
+    <path d="M12.5 28Q14 29.5 15.5 28M30 28Q31.5 29.5 33 28" fill="none" stroke="#df9994" stroke-width="1.3"/>
   </g>
+
+  <!-- 青苹果稍靠前，但只与红苹果轻微交叠 -->
   <g class="apple-green" stroke="#6f9f63" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M41 17C38 14 33 15 30 19C26 24 27 32 32 36C35 39 38 36 41 36C44 37 47 39 50 36C55 31 56 23 52 18C49 14 44 14 41 17Z" fill="#dff0b9"/>
-    <path d="M41 17C41 14 42 12 44 11" fill="none" stroke="#8b654b"/>
-    <path d="M43 13C46 9 50 10 51 12C49 15 46 15 43 14Z" fill="#4f8752" stroke="#3d7445"/>
-    <path d="M34 25Q36 27 38 25" fill="none" stroke="#55734d" stroke-width="1.1"/>
-    <path d="M43 25Q45 27 47 25" fill="none" stroke="#55734d" stroke-width="1.1"/>
-    <path d="M34 28Q35.5 29.5 37 28M49 28Q50.5 29.5 52 28" fill="none" stroke="#9ab96d" stroke-width="1.3"/>
+    <path d="M45 17C42 14 38 15 36 19C33 24 34 32 38 36C41 39 44 36 47 36C50 37 53 39 56 35C60 30 60 23 56 18C53 14 48 14 45 17Z" fill="#dff0b9"/>
+    <path d="M45 17C45 14 46 12 48 11" fill="none" stroke="#8b654b"/>
+    <path d="M47 13C50 9 54 10 55 12C53 15 50 15 47 14Z" fill="#4f8752" stroke="#3d7445"/>
+    <path d="M39 25Q41 27 43 25M48 25Q50 27 52 25" fill="none" stroke="#55734d" stroke-width="1.1"/>
+    <path d="M39 28Q40.5 29.5 42 28M53 28Q54.5 29.5 56 28" fill="none" stroke="#9ab96d" stroke-width="1.3"/>
   </g>
-  <path class="tiny-heart" d="M32 19C30 17 28 19 30 21L32 23L34 21C36 19 34 17 32 19Z" fill="#f2aaa4" stroke="#e99a9a" stroke-width=".65"/>
+
+  <!-- 红苹果伸出手臂，从青苹果身前轻轻环抱过去 -->
+  <path class="apple-hug-arm" d="M33 26C36 23 39 24 42 27C44 29 46 31 49 29" fill="none" stroke="#df9994" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="tiny-heart" d="M34 17C32 15 30 17 32 19L34 21L36 19C38 17 36 15 34 17Z" fill="#f2aaa4" stroke="#e99a9a" stroke-width=".65"/>
 </svg>
         </div>
     </div>
