@@ -11718,3 +11718,99 @@
 .message-wrapper.received .word-card-message-inner{border-top-left-radius:5px}
 .message-wrapper.sent .word-card-message-inner{border-top-right-radius:5px}
 @media(max-width:480px){.word-card-message-inner{padding:9px 10px;gap:7px}.word-card-tile{min-height:27px;padding:4px 7px;font-size:12px}}
+
+
+/* 苹果相依：纯 SVG 插画，不使用 emoji；苹果轻轻依偎，纸飞机与千纸鹤缓慢飘动。 */
+:is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"] {
+    width: 116px !important;
+    height: 78px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+:is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"] .card-browsing-stack { display:none !important; }
+:is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"] .apple-companion-art {
+    display:block;
+    width:116px;
+    height:78px;
+    overflow:visible;
+}
+.typing-style-demo[data-typing-style="apple-companion"] {
+    width:132px !important;
+    height:84px !important;
+    margin:0 auto;
+}
+.typing-style-demo[data-typing-style="apple-companion"] .apple-companion-art {
+    width:132px;
+    height:88px;
+}
+.typing-style-thumb-apple-companion { overflow:visible; }
+.style-thumb-apple-companion svg {
+    display:block;
+    width:43px;
+    height:31px;
+    overflow:visible;
+}
+.apple-red {
+    transform-box:fill-box;
+    transform-origin:85% 85%;
+    animation: appleRedCuddle 2.8s ease-in-out infinite;
+}
+.apple-green {
+    transform-box:fill-box;
+    transform-origin:15% 85%;
+    animation: appleGreenCuddle 2.8s ease-in-out infinite;
+}
+.origami-crane {
+    transform-box:fill-box;
+    transform-origin:50% 50%;
+    animation: appleCraneGlide 4.8s ease-in-out infinite;
+}
+.apple-companion-art .tiny-heart {
+    transform-box:fill-box;
+    transform-origin:center;
+    animation: appleHeartPulse 2s ease-in-out infinite;
+}
+.apple-companion-art .apple-sparkle {
+    transform-box:fill-box;
+    transform-origin:center;
+    animation: appleSparkle 2.4s ease-in-out infinite;
+}
+.apple-companion-art .sparkle-two { animation-delay:-1.1s; }
+.apple-companion-art .apple-love-line { animation: appleLove 2.8s ease-in-out infinite; }
+@keyframes appleRedCuddle {
+    0%,100% { transform:translate(0,0) rotate(-1deg); }
+    45%,60% { transform:translate(2px,-1px) rotate(1.5deg); }
+}
+@keyframes appleGreenCuddle {
+    0%,100% { transform:translate(0,0) rotate(1deg); }
+    45%,60% { transform:translate(-2px,-1px) rotate(-1.5deg); }
+}
+@keyframes appleCraneGlide {
+    0%,100% { transform:translate(0,0) rotate(-4deg); }
+    50% { transform:translate(3px,-5px) rotate(5deg); }
+}
+@keyframes appleHeartPulse {
+    0%,100% { transform:scale(.82); opacity:.55; }
+    50% { transform:scale(1.16); opacity:1; }
+}
+@keyframes appleSparkle {
+    0%,100% { transform:scale(.65); opacity:.35; }
+    50% { transform:scale(1.2); opacity:1; }
+}
+@keyframes appleLove {
+    0%,100% { opacity:.45; }
+    50% { opacity:1; }
+}
+:is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"]:hover,
+:is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"]:active {
+    transform:none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    .apple-companion-art *,
+    .apple-companion-art { animation:none !important; }
+}
