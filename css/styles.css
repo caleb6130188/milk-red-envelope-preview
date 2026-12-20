@@ -11721,6 +11721,8 @@
 
 
 /* 苹果相依：纯 SVG 插画，不使用 emoji；苹果轻轻依偎，纸飞机与千纸鹤缓慢飘动。 */
+.apple-companion-art { display:none; }
+.style-thumb-apple-companion { overflow:visible; }
 :is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"] {
     width: 116px !important;
     height: 78px !important;
@@ -11748,7 +11750,6 @@
     width:132px;
     height:88px;
 }
-.typing-style-thumb-apple-companion { overflow:visible; }
 .style-thumb-apple-companion svg {
     display:block;
     width:43px;
