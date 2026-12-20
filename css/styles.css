@@ -11771,6 +11771,11 @@
     transform-origin:50% 50%;
     animation: appleCraneGlide 4.8s ease-in-out infinite;
 }
+.paper-plane {
+    transform-box:fill-box;
+    transform-origin:center;
+    animation: applePlaneGlide 4.2s ease-in-out infinite;
+}
 .apple-companion-art .tiny-heart {
     transform-box:fill-box;
     transform-origin:center;
@@ -11794,6 +11799,11 @@
 @keyframes appleCraneGlide {
     0%,100% { transform:translate(0,0) rotate(-4deg); }
     50% { transform:translate(3px,-5px) rotate(5deg); }
+}
+@keyframes applePlaneGlide {
+    0%,100% { transform:translate(0,0) rotate(0deg); }
+    45% { transform:translate(4px,-3px) rotate(7deg); }
+    75% { transform:translate(1px,1px) rotate(-3deg); }
 }
 @keyframes appleHeartPulse {
     0%,100% { transform:scale(.82); opacity:.55; }
