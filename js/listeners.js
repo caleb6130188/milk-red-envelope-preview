@@ -465,6 +465,11 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
         }
     };
 
+    setSelect('sound-message-preset', settings.messageSoundPreset || 'tone_default');
+    setSoundUrlInput('sound-message-custom-url', settings.messageCustomSoundUrl || '');
+    setSelect('sound-call-preset', settings.callSoundPreset || 'tone_default');
+    setSoundUrlInput('sound-call-custom-url', settings.callCustomSoundUrl || '');
+
     setSelect('sound-my-send-preset', settings.mySendSoundPreset || 'tone_low');
     setSoundUrlInput('sound-my-send-custom-url', (settings.mySendCustomSoundUrl || '').trim() || legacyCustom);
 
@@ -1104,6 +1109,30 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                     throttledSaveData();
                 });
             };
+
+            bindPresetSelect('sound-message-preset', 'messageSoundPreset');
+            bindPresetSelect('sound-call-preset', 'callSoundPreset');
+            bindCustomUrlInput('sound-message-custom-url', 'messageCustomSoundUrl');
+            bindCustomUrlInput('sound-call-custom-url', 'callCustomSoundUrl');
+            const bindUnifiedUpload = (btnId, fileId, inputId, key) => {
+                const btn=document.getElementById(btnId), file=document.getElementById(fileId), input=document.getElementById(inputId);
+                if(!btn||!file)return;
+                btn.addEventListener('click',()=>file.click());
+                file.addEventListener('change',()=>{
+                    const f=file.files&&file.files[0]; if(!f)return;
+                    if(!/^audio\//i.test(f.type) && !/\.(mp3|wav|ogg|m4a|aac)$/i.test(f.name)){showNotification('请选择音频文件','warning');file.value='';return;}
+                    if(f.size>8*1024*1024){showNotification('音频文件不能超过8MB','warning');file.value='';return;}
+                    const reader=new FileReader();
+                    reader.onload=e=>{settings[key]=String(e.target.result||'');if(input)input.value='[本地文件: '+f.name+']';throttledSaveData();showNotification('音频已保存','success');};
+                    reader.readAsDataURL(f);file.value='';
+                });
+            };
+            bindUnifiedUpload('upload-sound-message-btn','upload-sound-message-file','sound-message-custom-url','messageCustomSoundUrl');
+            bindUnifiedUpload('upload-sound-call-btn','upload-sound-call-file','sound-call-custom-url','callCustomSoundUrl');
+            const previewMessage=document.getElementById('test-sound-message-btn');
+            const previewCall=document.getElementById('test-sound-call-btn');
+            if(previewMessage)previewMessage.addEventListener('click',()=>playSound('message'));
+            if(previewCall)previewCall.addEventListener('click',()=>playSound('call'));
 
             bindPresetSelect('sound-my-send-preset', 'mySendSoundPreset');
             bindPresetSelect('sound-partner-message-preset', 'partnerMessageSoundPreset');
