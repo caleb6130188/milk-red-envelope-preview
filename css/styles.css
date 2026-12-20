@@ -11720,18 +11720,18 @@
 @media(max-width:480px){.word-card-message-inner{padding:9px 10px;gap:7px}.word-card-tile{min-height:27px;padding:4px 7px;font-size:12px}}
 
 
-/* 苹果相依：缩小为轻巧的双苹果小图标，纸艺装饰使用清晰的折纸轮廓。 */
+/* 苹果相依：小尺寸简笔画；两颗苹果分开站位、面向彼此，动作轻微靠近。 */
 .apple-companion-art { display:none; }
 .style-thumb-apple-companion { overflow:visible; }
 .style-thumb-apple-companion .apple-companion-art {
     display:block;
-    width:42px;
-    height:30px;
+    width:39px;
+    height:28px;
     overflow:visible;
 }
 :is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"] {
-    width:43px !important;
-    height:42px !important;
+    width:40px !important;
+    height:32px !important;
     min-height:0 !important;
     padding:0 !important;
     border:0 !important;
@@ -11743,79 +11743,58 @@
 :is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"] .card-browsing-stack { display:none !important; }
 :is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"] .apple-companion-art {
     display:block;
-    width:43px;
-    height:31px;
+    width:40px;
+    height:28px;
     overflow:visible;
 }
 .typing-style-demo[data-typing-style="apple-companion"] {
-    width:54px !important;
-    height:48px !important;
+    width:48px !important;
+    height:38px !important;
     margin:0 auto;
 }
 .typing-style-demo[data-typing-style="apple-companion"] .apple-companion-art {
-    width:54px;
-    height:38px;
+    width:48px;
+    height:33px;
 }
-.apple-red {
+.apple-red,.apple-green {
     transform-box:fill-box;
-    transform-origin:85% 85%;
-    animation: appleRedCuddle 2.8s ease-in-out infinite;
+    transform-origin:center bottom;
 }
-.apple-green {
-    transform-box:fill-box;
-    transform-origin:15% 85%;
-    animation: appleGreenCuddle 2.8s ease-in-out infinite;
-}
+.apple-red { animation: appleRedNudge 3.2s ease-in-out infinite; }
+.apple-green { animation: appleGreenNudge 3.2s ease-in-out infinite; }
 .paper-plane {
     transform-box:fill-box;
     transform-origin:center;
-    animation: applePlaneGlide 4.6s ease-in-out infinite;
+    animation: paperPlaneDrift 5s ease-in-out infinite;
 }
 .origami-crane {
     transform-box:fill-box;
-    transform-origin:50% 50%;
-    animation: appleCraneGlide 5s ease-in-out infinite;
-}
-.apple-companion-art .tiny-heart {
-    transform-box:fill-box;
     transform-origin:center;
-    animation: appleHeartPulse 2.2s ease-in-out infinite;
+    animation: craneDrift 5.8s ease-in-out infinite;
 }
-.apple-companion-art .apple-sparkle {
-    transform-box:fill-box;
-    transform-origin:center;
-    animation: appleSparkle 2.6s ease-in-out infinite;
-}
-.apple-companion-art .sparkle-two { animation-delay:-1.2s; }
-@keyframes appleRedCuddle {
+.apple-companion-art .tiny-heart { animation: appleHeartPulse 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes appleRedNudge {
     0%,100% { transform:translate(0,0) rotate(-1deg); }
-    50% { transform:translate(1px,-.5px) rotate(1deg); }
+    50% { transform:translate(1.2px,-.4px) rotate(1.5deg); }
 }
-@keyframes appleGreenCuddle {
+@keyframes appleGreenNudge {
     0%,100% { transform:translate(0,0) rotate(1deg); }
-    50% { transform:translate(-1px,-.5px) rotate(-1deg); }
+    50% { transform:translate(-1.2px,-.4px) rotate(-1.5deg); }
 }
-@keyframes appleCraneGlide {
-    0%,100% { transform:translate(0,0) rotate(-2deg); }
-    50% { transform:translate(1px,-2px) rotate(3deg); }
-}
-@keyframes applePlaneGlide {
+@keyframes paperPlaneDrift {
     0%,100% { transform:translate(0,0) rotate(0deg); }
-    50% { transform:translate(2px,-1.5px) rotate(4deg); }
+    50% { transform:translate(1.4px,-1px) rotate(3deg); }
+}
+@keyframes craneDrift {
+    0%,100% { transform:translate(0,0) rotate(0deg); }
+    50% { transform:translate(-.8px,-1px) rotate(-2deg); }
 }
 @keyframes appleHeartPulse {
-    0%,100% { transform:scale(.85); opacity:.55; }
-    50% { transform:scale(1.08); opacity:1; }
-}
-@keyframes appleSparkle {
-    0%,100% { transform:scale(.7); opacity:.35; }
-    50% { transform:scale(1.15); opacity:1; }
+    0%,100% { transform:scale(.8); opacity:.55; }
+    50% { transform:scale(1.1); opacity:1; }
 }
 :is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"]:hover,
-:is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"]:active {
-    transform:none !important;
-}
+:is(#typing-indicator,.typing-style-demo)[data-typing-style="apple-companion"]:active { transform:none !important; }
 @media (prefers-reduced-motion: reduce) {
-    .apple-companion-art *,
-    .apple-companion-art { animation:none !important; }
+    .apple-companion-art *, .apple-companion-art { animation:none !important; }
 }
