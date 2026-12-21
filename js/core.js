@@ -2383,53 +2383,43 @@ function showModal(modalElement, focusElement = null) {
 
         // ── 对方状态更新核心逻辑（提取为独立函数，供定时触发和 /测试状态更新 指令共用）──
         window._triggerStatusChange = function() {
-            let newStatus = null;
+            // 第一轮随机判断：梦角这次是否「在」。二元结果完全等概率。
+            if (Math.random() >= 0.5) return;
 
-            const groups = window.customStatusGroups || [];
-            const allStatuses = (typeof customStatuses !== 'undefined' ? customStatuses : []) || [];
+            // 第二轮随机判断：梦角这次是否「想修改」当前状态。仍为独立的等概率判断。
+            if (Math.random() >= 0.5) return;
 
-            // 只保留「启用」且「有内容」的分组，内容必须也在 allStatuses 里存在
-            const enabledGroups = groups.filter(function(g) {
-                return !g.disabled && Array.isArray(g.items) && g.items.length > 0;
-            });
+            // 修改状态时，从全部状态中直接等概率抽取；不按分组抽样，也不排除当前状态。
+            const configuredStatuses = (typeof customStatuses !== 'undefined' && Array.isArray(customStatuses))
+                ? customStatuses
+                : [];
+            const statusPool = Array.from(new Set(
+                configuredStatuses
+                    .filter(function(status) { return typeof status === 'string'; })
+                    .map(function(status) { return status.trim(); })
+                    .filter(Boolean)
+            ));
+            const fallbackStatuses = Array.isArray(CONSTANTS.PARTNER_STATUSES)
+                ? Array.from(new Set(CONSTANTS.PARTNER_STATUSES.filter(function(status) {
+                    return typeof status === 'string' && status.trim();
+                }).map(function(status) { return status.trim(); })))
+                : [];
+            const availableStatuses = statusPool.length > 0 ? statusPool : fallbackStatuses;
 
-            // 收集所有在分组内的状态文本
-            const groupedItems = new Set();
-            enabledGroups.forEach(function(g) { g.items.forEach(function(t) { groupedItems.add(t); }); });
-
-            // 未分组的状态
-            const ungroupedStatuses = allStatuses.filter(function(t) { return !groupedItems.has(t); });
-
-            if (enabledGroups.length > 0) {
-                // 有启用分组时：随机选一个分组 → 从该分组随机选一条状态
-                const pickedGroup = enabledGroups[Math.floor(Math.random() * enabledGroups.length)];
-                const groupPool = pickedGroup.items.filter(function(t) { return allStatuses.includes(t); });
-                if (groupPool.length > 0) {
-                    newStatus = groupPool[Math.floor(Math.random() * groupPool.length)];
-                }
-            }
-
-            // 分组里没找到内容时，退回到：未分组状态 → 全部 customStatuses → 内置 PARTNER_STATUSES
-            if (!newStatus && ungroupedStatuses.length > 0) {
-                newStatus = ungroupedStatuses[Math.floor(Math.random() * ungroupedStatuses.length)];
-            }
-            if (!newStatus && allStatuses.length > 0) {
-                newStatus = allStatuses[Math.floor(Math.random() * allStatuses.length)];
-            }
-            if (!newStatus && CONSTANTS.PARTNER_STATUSES && CONSTANTS.PARTNER_STATUSES.length > 0) {
-                newStatus = getRandomItem(CONSTANTS.PARTNER_STATUSES);
-            }
-            if (!newStatus) {
+            if (availableStatuses.length === 0) {
                 if (typeof showNotification === 'function') showNotification('状态库为空，请先添加内容', 'warning', 2500);
                 return;
             }
 
+            const newStatus = availableStatuses[Math.floor(Math.random() * availableStatuses.length)];
             settings.partnerStatus = newStatus;
             settings.lastStatusChange = Date.now();
             const intervalMin = Math.max(1, Number(settings.partnerStatusIntervalMin) || 15);
             const intervalMax = Math.max(intervalMin, Number(settings.partnerStatusIntervalMax) || 60);
             settings.nextStatusChange = (intervalMin + Math.random() * (intervalMax - intervalMin)) / 60;
-            DOMElements.partner.status.textContent = newStatus;
+            if (DOMElements.partner && DOMElements.partner.status) {
+                DOMElements.partner.status.textContent = newStatus;
+            }
             throttledSaveData();
         };
 
