@@ -20,7 +20,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261220-08">
+    <link rel="stylesheet" href="css/styles.css?v=20261221-status-random">
 
     <style id="css-live-preview-style"></style>
 </head>
@@ -1376,7 +1376,7 @@
                     <i class="fas fa-clock"></i>对方状态更换间隔
                 </div>
                 <div style="padding:12px 14px;border:1px solid var(--border-color);border-radius:12px;background:var(--primary-bg);">
-                    <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">每次状态更换后，都会在以下范围内随机抽取下一次更换时间。默认范围为15～60分钟。</div>
+                    <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">达到设定间隔后开始随机判断：先独立随机判断梦角是否在，再判断是否想修改。两次判断均通过后，才从全部状态中等概率抽取（允许抽中当前状态）。未修改时保持原状态；完成修改后重新抽取下一次间隔。默认范围为15～60分钟。</div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                         <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-primary);">最短间隔（分钟）
                             <input id="partner-status-interval-min" type="number" min="1" max="10080" step="1" inputmode="numeric" style="width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:9px;background:var(--secondary-bg);color:var(--text-primary);font:inherit;">
