@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const updateLoader = (text, width) => {
         if (welcomeSubtitle) welcomeSubtitle.textContent = text;
         if (loaderBar) loaderBar.style.width = width;
+        const splashStatus = document.getElementById('private-splash-status');
+        if (splashStatus) splashStatus.textContent = text;
     };
 
     const hideWelcomeScreen = () => {
@@ -68,7 +70,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         // 已按需求移除开屏声明与新手引导，不再触发对应弹窗或教程。
 
         updateLoader('连接成功，欢迎回来。', '100%');
-        setTimeout(hideWelcomeScreen, 3500);
+        if (typeof window.finishPrivateSplashBoot === 'function') window.finishPrivateSplashBoot(false);
+        hideWelcomeScreen();
 
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden') {
@@ -162,7 +165,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.warn('[boot] 初始化失败后的恢复也失败:', recoverErr);
         }
         updateLoader('加载遇到问题，已强制进入...', '100%');
-        setTimeout(hideWelcomeScreen, 3500);
+        if (typeof window.finishPrivateSplashBoot === 'function') window.finishPrivateSplashBoot(true);
+        hideWelcomeScreen();
     }
 });
 const stickerInput = document.getElementById('sticker-file-input');
