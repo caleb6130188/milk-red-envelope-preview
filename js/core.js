@@ -315,6 +315,7 @@ autoSendInterval: 5,
 
 
 const loadData = async () => {
+    window.__chatDataLoadFailed = false;
     try {
         settings = getDefaultSettings();
 
@@ -479,10 +480,22 @@ const loadData = async () => {
         }, 100);
 
     } catch (e) {
-        console.error("LoadData 内部致命错误:", e);
-        settings = getDefaultSettings();
-        messages = [];
-        updateUI();
+        // 读取异常不等于没有聊天记录：绝不把现有内存数据清空，也禁止随后自动保存空数组覆盖存档。
+        window.__chatDataLoadFailed = true;
+        console.error("LoadData 内部致命错误，已保护现有存档:", e);
+        try {
+            const backup = typeof _tryRecoverFromBackup === 'function' ? _tryRecoverFromBackup() : null;
+            if (backup && Array.isArray(backup.messages) && backup.messages.length > 0) {
+                messages = backup.messages.map(m => ({ ...m, timestamp: new Date(m.timestamp) }));
+                if (backup.settings) Object.assign(settings, backup.settings);
+                showNotification(`已从本地紧急备份恢复 ${messages.length} 条消息`, 'warning', 6000);
+            } else {
+                showNotification('聊天存档读取失败。为保护数据，已暂停自动保存；请勿清除网站数据。', 'error', 8000);
+            }
+        } catch (recoveryError) {
+            console.error('[loadData] 紧急备份恢复失败，保留现有内存数据:', recoveryError);
+        }
+        try { updateUI(); } catch (uiError) { console.error('[loadData] 异常状态下刷新界面失败:', uiError); }
     }
 };
 
@@ -602,6 +615,10 @@ function _tryRecoverFromBackup() {
 }
 
 const saveData = async () => {
+    if (window.__chatDataLoadFailed) {
+        console.warn('[saveData] 数据读取曾失败，暂停写入以避免覆盖原有聊天存档');
+        return;
+    }
     if (!SESSION_ID) {
         console.warn('[saveData] SESSION_ID 尚未初始化，跳过保存以防数据写入临时 key');
         return;
