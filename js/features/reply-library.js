@@ -2345,32 +2345,52 @@ function _showBatchAddDialog() {
 
 function initReplyLibraryListeners() {
     const entryBtn = document.getElementById('custom-replies-function');
-    if (entryBtn) {
-        entryBtn.addEventListener('click', () => {
-            hideModal(DOMElements.advancedModal.modal);
-            currentMajorTab = 'reply';
-            currentSubTab = 'custom';
-            _batchModeActive = false;
-            _batchSelectedIndices.clear();
-            _searchVisible = false;
-            _searchQuery = '';
-            _activeGroupFilter = null;
-            // 确保公告面板隐藏、列表区域显示
-            const annPanel = document.getElementById('announcement-panel');
-            const listArea = document.getElementById('custom-replies-list');
-            const subTabs  = document.getElementById('cr-sub-tabs');
-            const addBtn2  = document.getElementById('add-custom-reply');
-            const batchTb  = document.getElementById('batch-ops-toolbar');
-            if (annPanel)  annPanel.style.display = 'none';
-            if (listArea)  listArea.style.display = '';
-            if (subTabs)   subTabs.style.display = '';
-            if (addBtn2)   addBtn2.style.display = '';
-            if (batchTb)   batchTb.style.display = '';
-            document.querySelectorAll('.sidebar-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.major === 'reply');
-            });
-            renderReplyLibrary();
-            showModal(DOMElements.customRepliesModal.modal);
+    if (entryBtn && !entryBtn.dataset.replyLibraryEntryBound) {
+        entryBtn.dataset.replyLibraryEntryBound = 'true';
+        entryBtn.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            try {
+                const advancedModal = document.getElementById('advanced-modal');
+                const replyModal = document.getElementById('custom-replies-modal');
+                if (!replyModal) throw new Error('找不到自定义回复弹窗 #custom-replies-modal');
+
+                currentMajorTab = 'reply';
+                currentSubTab = 'custom';
+                _batchModeActive = false;
+                _batchSelectedIndices.clear();
+                _searchVisible = false;
+                _searchQuery = '';
+                _activeGroupFilter = null;
+
+                const annPanel = document.getElementById('announcement-panel');
+                const listArea = document.getElementById('custom-replies-list');
+                const subTabs = document.getElementById('cr-sub-tabs');
+                const addBtn2 = document.getElementById('add-custom-reply');
+                const batchTb = document.getElementById('batch-ops-toolbar');
+                if (annPanel) annPanel.style.display = 'none';
+                if (listArea) listArea.style.display = '';
+                if (subTabs) subTabs.style.display = '';
+                if (addBtn2) addBtn2.style.display = '';
+                if (batchTb) batchTb.style.display = '';
+
+                document.querySelectorAll('.sidebar-btn').forEach(b => {
+                    b.classList.toggle('active', b.dataset.major === 'reply');
+                });
+
+                // 先切换弹窗，确保入口点击有可见反馈；列表渲染失败时也不再表现为“完全没反应”。
+                if (advancedModal) hideModal(advancedModal);
+                showModal(replyModal);
+                try {
+                    renderReplyLibrary();
+                } catch (renderError) {
+                    console.error('[自定义回复] 列表渲染失败:', renderError);
+                    showNotification('自定义回复已打开，但内容加载失败，请刷新后重试', 'error');
+                }
+            } catch (error) {
+                console.error('[自定义回复] 打开失败:', error);
+                showNotification('自定义回复暂时无法打开，请刷新后重试', 'error');
+            }
         });
     }
 
