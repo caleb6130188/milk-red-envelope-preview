@@ -221,68 +221,6 @@ function renderReplyLibrary() {
     const activeTabConfig = currentConfig.tabs.find(t => t.id === currentSubTab);
     if (activeTabConfig) list.classList.add(activeTabConfig.mode + '-mode');
 
-    if (currentMajorTab === 'atmosphere' && currentSubTab === 'intros') {
-        const toolbar = document.getElementById('cr-toolbar');
-        const batchToolbar = document.getElementById('batch-ops-toolbar');
-        const addButton = document.getElementById('add-custom-reply');
-        if (toolbar) toolbar.style.display = 'none';
-        if (batchToolbar) batchToolbar.style.display = 'none';
-        if (addButton) addButton.style.display = 'none';
-        const saved = (() => {
-            try { return JSON.parse(localStorage.getItem('privateSplashCopy') || '{}'); }
-            catch (e) { return {}; }
-        })();
-        const topValue = typeof saved.top === 'string' ? saved.top : 'A LITTLE WORLD, JUST FOR US';
-        const bottomValue = typeof saved.bottom === 'string' ? saved.bottom : '无论天空如何变换，我们都在彼此身边';
-        const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        list.innerHTML = `
-            <div style="padding:14px 14px 24px;display:flex;flex-direction:column;gap:14px;">
-                <div style="padding:14px 15px;border:1px solid rgba(var(--accent-color-rgb),.2);border-radius:14px;background:linear-gradient(135deg,rgba(var(--accent-color-rgb),.1),rgba(var(--accent-color-rgb),.025));">
-                    <div style="font-size:13px;font-weight:650;color:var(--text-primary);margin-bottom:6px;"><i class="fas fa-sparkles" style="color:var(--accent-color);margin-right:7px;"></i>开场动画文字</div>
-                    <div style="font-size:11px;line-height:1.6;color:var(--text-secondary);">自定义开屏画面中的上方英文和下方中文。保存后，下次开屏会使用新文案；不会改变插画和动画效果。</div>
-                </div>
-                <label style="display:block;">
-                    <span style="display:block;font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:7px;">上方文字</span>
-                    <input id="private-splash-top-input" type="text" maxlength="80" value="${esc(topValue)}" placeholder="A LITTLE WORLD, JUST FOR US" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--primary-bg);color:var(--text-primary);font:13px var(--font-family);outline:none;">
-                </label>
-                <label style="display:block;">
-                    <span style="display:block;font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:7px;">下方文字</span>
-                    <textarea id="private-splash-bottom-input" maxlength="120" rows="3" placeholder="无论天空如何变换，我们都在彼此身边" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--primary-bg);color:var(--text-primary);font:13px/1.6 var(--font-family);outline:none;resize:vertical;">${esc(bottomValue)}</textarea>
-                </label>
-                <div style="display:flex;gap:8px;">
-                    <button type="button" id="private-splash-copy-save" class="modal-btn modal-btn-primary" style="flex:1;"><i class="fas fa-save" style="margin-right:6px;"></i>保存文字</button>
-                    <button type="button" id="private-splash-copy-reset" class="modal-btn modal-btn-secondary" style="flex:1;">恢复默认</button>
-                </div>
-                <div id="private-splash-copy-feedback" aria-live="polite" style="min-height:16px;font-size:11px;color:var(--text-secondary);text-align:center;"></div>
-            </div>`;
-        const topInput = document.getElementById('private-splash-top-input');
-        const bottomInput = document.getElementById('private-splash-bottom-input');
-        const feedback = document.getElementById('private-splash-copy-feedback');
-        document.getElementById('private-splash-copy-save').addEventListener('click', () => {
-            const value = { top: topInput.value, bottom: bottomInput.value };
-            try {
-                localStorage.setItem('privateSplashCopy', JSON.stringify(value));
-                if (typeof window.applyPrivateSplashCopy === 'function') window.applyPrivateSplashCopy();
-                if (feedback) feedback.textContent = '已保存，下一次开屏将显示新文字。';
-                if (typeof showNotification === 'function') showNotification('开场动画文字已保存', 'success');
-            } catch (error) {
-                if (feedback) feedback.textContent = '保存失败，请检查浏览器存储空间。';
-            }
-        });
-        document.getElementById('private-splash-copy-reset').addEventListener('click', () => {
-            topInput.value = 'A LITTLE WORLD, JUST FOR US';
-            bottomInput.value = '无论天空如何变换，我们都在彼此身边';
-            try {
-                localStorage.removeItem('privateSplashCopy');
-                if (typeof window.applyPrivateSplashCopy === 'function') window.applyPrivateSplashCopy();
-                if (feedback) feedback.textContent = '已恢复默认文字。';
-                if (typeof showNotification === 'function') showNotification('已恢复开屏默认文案', 'success');
-            } catch (error) {
-                if (feedback) feedback.textContent = '恢复默认失败，请重试。';
-            }
-        });
-        return;
-    }
     const toolbar = document.getElementById('cr-toolbar');
     const batchToolbar = document.getElementById('batch-ops-toolbar');
     const addButton = document.getElementById('add-custom-reply');
