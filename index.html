@@ -25,12 +25,12 @@
     <style id="css-live-preview-style"></style>
 <style id="private-splash-critical">
 html,body{min-height:100%;margin:0}
-#private-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;background:linear-gradient(155deg,#a9bfcd 0%,#d9c8bc 46%,#f0c49f 78%,#dce2df 100%);color:#304253;opacity:1;transition:opacity .8s ease,transform .8s ease;isolation:isolate}
+#private-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;background:linear-gradient(155deg,#e99b6c 0%,#f3b77e 42%,#ee9866 76%,#dcae98 100%);color:#304253;opacity:1;transition:opacity .8s ease,transform .8s ease;isolation:isolate}
 body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!important}
 #private-splash.leaving{opacity:0;transform:scale(1.015);pointer-events:none}
 #private-splash .private-splash-frame{position:relative;width:100%;height:100%;min-height:100svh;display:grid;place-items:center;overflow:hidden}
-#private-splash .art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-#private-splash .private-splash-copy{position:absolute;left:0;right:0;bottom:max(8vh,42px);text-align:center;padding:0 18px;text-shadow:0 1px 18px rgba(247,244,237,.55)}
+#private-splash .art{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
+#private-splash .private-splash-copy{position:absolute;z-index:1;left:0;right:0;bottom:max(8vh,42px);text-align:center;padding:0 18px;text-shadow:0 1px 18px rgba(247,244,237,.55)}
 #private-splash .private-splash-eyebrow{font:500 10px/1.4 Arial,sans-serif;letter-spacing:.34em;color:#75838b;margin-bottom:14px}
 #private-splash h1{font:400 clamp(27px,4.3vw,43px)/1.3 "Noto Serif SC","Songti SC",serif;letter-spacing:.18em;text-indent:.18em;margin:0;color:#304253}
 #private-splash .private-splash-sub{font:12px/1.6 "Noto Serif SC","Songti SC",serif;letter-spacing:.16em;color:#687985;margin-top:12px}
@@ -56,8 +56,8 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
   <div class="private-splash-frame">
     <svg class="art" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="橙蓝晨昏天空下，两颗相依的苹果，周围有纸飞机、千纸鹤、飞机、战斗机、豹子与海棠花">
 <defs>
- <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9eb8cc"/><stop offset=".47" stop-color="#d8c7bb"/><stop offset=".78" stop-color="#f1c39e"/><stop offset="1" stop-color="#dce1df"/></linearGradient>
- <linearGradient id="haze" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d8e1e2" stop-opacity="0"/><stop offset=".5" stop-color="#fff0d9" stop-opacity=".8"/><stop offset="1" stop-color="#b9cad2" stop-opacity="0"/></linearGradient>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e99b6c"/><stop offset=".34" stop-color="#f3b77e"/><stop offset=".7" stop-color="#ee9866"/><stop offset="1" stop-color="#dcae98"/></linearGradient>
+ <linearGradient id="haze" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d8e1e2" stop-opacity="0"/><stop offset=".5" stop-color="#fff0d9" stop-opacity=".8"/><stop offset="1" stop-color="#9db9c9" stop-opacity="0"/></linearGradient>
  <radialGradient id="sun"><stop stop-color="#fff7e8"/><stop offset=".72" stop-color="#f4d2ad"/><stop offset="1" stop-color="#efc7a5" stop-opacity="0"/></radialGradient>
  <linearGradient id="redSkin" x1=".15" y1=".05" x2=".82" y2="1"><stop stop-color="#f4a08a"/><stop offset=".24" stop-color="#c95d50"/><stop offset=".58" stop-color="#a83e3d"/><stop offset="1" stop-color="#6d343d"/></linearGradient>
  <linearGradient id="greenSkin" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#d8d69a"/><stop offset=".28" stop-color="#9eaa70"/><stop offset=".72" stop-color="#74865e"/><stop offset="1" stop-color="#4e6658"/></linearGradient>
