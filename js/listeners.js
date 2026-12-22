@@ -229,40 +229,8 @@ if (target.classList.contains('delete-btn')) {
 
 
         function initHeaderAndSettingsListeners() {
-            // Bind the advanced feature entry points first so an unrelated settings-control
-            // error cannot prevent these tools from receiving their click handlers.
-            const _customRepliesEntry = document.getElementById('custom-replies-function');
-            if (_customRepliesEntry && !_customRepliesEntry.dataset.advancedEntryBound) {
-                _customRepliesEntry.dataset.advancedEntryBound = 'true';
-                _customRepliesEntry.addEventListener('click', () => {
-                    try {
-                        hideModal(DOMElements.advancedModal.modal);
-                        currentMajorTab = 'reply';
-                        currentSubTab = 'custom';
-                        _batchModeActive = false;
-                        _batchSelectedIndices.clear();
-                        _searchVisible = false;
-                        _searchQuery = '';
-                        _activeGroupFilter = null;
-                        document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.toggle('active', b.dataset.major === 'reply'));
-                        const listArea = document.getElementById('custom-replies-list');
-                        const annPanel = document.getElementById('announcement-panel');
-                        const subTabs = document.getElementById('cr-sub-tabs');
-                        const addBtn = document.getElementById('add-custom-reply');
-                        const batchToolbar = document.getElementById('batch-ops-toolbar');
-                        if (listArea) listArea.style.display = '';
-                        if (annPanel) annPanel.style.display = 'none';
-                        if (subTabs) subTabs.style.display = '';
-                        if (addBtn) addBtn.style.display = '';
-                        if (batchToolbar) batchToolbar.style.display = '';
-                        renderReplyLibrary();
-                        showModal(DOMElements.customRepliesModal.modal);
-                    } catch (error) {
-                        console.error('打开自定义回复失败:', error);
-                        showNotification('自定义回复暂时无法打开，请刷新后重试', 'error');
-                    }
-                });
-            }
+            // Initialize the full reply-library navigation before any unrelated settings bindings can fail.
+            try { initReplyLibraryListeners(); } catch (error) { console.error('初始化自定义回复入口失败:', error); }
 
             const _statsEntry = document.getElementById('stats-function');
             if (_statsEntry && !_statsEntry.dataset.advancedEntryBound) {
