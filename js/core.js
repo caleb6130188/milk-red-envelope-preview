@@ -343,6 +343,10 @@ const loadData = async () => {
             localforage.getItem(getStorageKey('customPokeGroups')),
             localforage.getItem(getStorageKey('customStatusGroups'))
         ]);
+        // 聊天记录读取失败必须进入保护分支，不能被 Promise.allSettled 转换成“无记录”。
+        if (results[1].status === 'rejected') {
+            throw new Error('读取聊天记录存储失败，已阻止空数据覆盖原存档', { cause: results[1].reason });
+        }
         const getVal = (index) => results[index].status === 'fulfilled' ? results[index].value : null;
 
         const savedSettings = getVal(0);
