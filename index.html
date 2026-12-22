@@ -179,6 +179,21 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
   var splash=document.getElementById('private-splash');
   var enter=document.getElementById('private-splash-enter');
   var status=document.getElementById('private-splash-status');
+  var DEFAULT_TOP='A LITTLE WORLD, JUST FOR US';
+  var DEFAULT_BOTTOM='无论天空如何变换，我们都在彼此身边';
+  window.applyPrivateSplashCopy=function(){
+    var top=document.querySelector('#private-splash .private-splash-eyebrow');
+    var bottom=document.querySelector('#private-splash .private-splash-sub');
+    try {
+      var saved=JSON.parse(localStorage.getItem('privateSplashCopy')||'{}');
+      if(top) top.textContent=typeof saved.top==='string'?saved.top:DEFAULT_TOP;
+      if(bottom) bottom.textContent=typeof saved.bottom==='string'?saved.bottom:DEFAULT_BOTTOM;
+    } catch(e) {
+      if(top) top.textContent=DEFAULT_TOP;
+      if(bottom) bottom.textContent=DEFAULT_BOTTOM;
+    }
+  };
+  window.applyPrivateSplashCopy();
   if(!splash||!enter)return;
   window.finishPrivateSplashBoot=function(error){
     enter.disabled=false;
@@ -2653,7 +2668,7 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
     <script src="js/features/red-envelope.js?v=20261219-23"></script>
     <script src="js/features/gift.js?v=20261219-06"></script>
     <script src="js/features/drawing.js?v=20261219-01"></script>
-    <script src="js/features/reply-library.js?v=20261219-20"></script>
+    <script src="js/features/reply-library.js?v=20261223-splash-copy"></script>
     <script src="js/features/word-cards.js?v=20261220-02"></script>
     <script src="js/features/theme-editor.js?v=20261219-20"></script>
     <script src="js/features/group-chat.js?v=20261219-20"></script>
