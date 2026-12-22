@@ -1,23 +1,23 @@
 function setupEventListeners() {
     // 每个模块独立初始化：一个模块的 DOM 缺失或脚本异常，不得阻断其余入口。
     const initializers = [
-        ['核心交互', initCoreListeners],
-        ['弹窗交互', initModalListeners],
-        ['聊天消息交互', initChatActionListeners],
-        ['高级功能入口与设置', initHeaderAndSettingsListeners],
-        ['数据管理', initDataManagementListeners],
-        ['扩展功能', initNewFeatureListeners],
-        ['新手引导', setupTutorialListeners],
-        ['心情手帐', initMoodListeners],
-        ['抉择', initDecisionModule],
-        ['重要日', initAnniversaryModule],
-        ['主题编辑器', initThemeEditor],
-        ['主题方案', initThemeSchemes],
-        ['组合菜单', initComboMenu]
+        ['核心交互', () => initCoreListeners()],
+        ['弹窗交互', () => initModalListeners()],
+        ['聊天消息交互', () => initChatActionListeners()],
+        ['高级功能入口与设置', () => initHeaderAndSettingsListeners()],
+        ['数据管理', () => initDataManagementListeners()],
+        ['扩展功能', () => initNewFeatureListeners()],
+        ['新手引导', () => setupTutorialListeners()],
+        ['心情手帐', () => initMoodListeners()],
+        ['抉择', () => initDecisionModule()],
+        ['重要日', () => initAnniversaryModule()],
+        ['主题编辑器', () => initThemeEditor()],
+        ['主题方案', () => initThemeSchemes()],
+        ['组合菜单', () => initComboMenu()]
     ];
     initializers.forEach(([name, initialize]) => {
         try {
-            if (typeof initialize === 'function') initialize();
+            initialize();
         } catch (error) {
             console.error(`[事件初始化] ${name}失败，其余模块继续初始化：`, error);
         }
