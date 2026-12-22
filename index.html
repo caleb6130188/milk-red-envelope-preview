@@ -184,10 +184,18 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
   window.applyPrivateSplashCopy=function(){
     var top=document.querySelector('#private-splash .private-splash-eyebrow');
     var bottom=document.querySelector('#private-splash .private-splash-sub');
+    function pick(list,fallback){
+      if(!Array.isArray(list)) list=[fallback];
+      list=list.filter(function(x){return typeof x==='string'&&x.trim().length>0;});
+      if(!list.length) list=[fallback];
+      return list[Math.floor(Math.random()*list.length)];
+    }
     try {
       var saved=JSON.parse(localStorage.getItem('privateSplashCopy')||'{}');
-      if(top) top.textContent=typeof saved.top==='string'?saved.top:DEFAULT_TOP;
-      if(bottom) bottom.textContent=typeof saved.bottom==='string'?saved.bottom:DEFAULT_BOTTOM;
+      var topList=Array.isArray(saved.topList)?saved.topList:(typeof saved.top==='string'?[saved.top]:[DEFAULT_TOP]);
+      var bottomList=Array.isArray(saved.bottomList)?saved.bottomList:(typeof saved.bottom==='string'?[saved.bottom]:[DEFAULT_BOTTOM]);
+      if(top) top.textContent=pick(topList,DEFAULT_TOP);
+      if(bottom) bottom.textContent=pick(bottomList,DEFAULT_BOTTOM);
     } catch(e) {
       if(top) top.textContent=DEFAULT_TOP;
       if(bottom) bottom.textContent=DEFAULT_BOTTOM;
