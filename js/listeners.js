@@ -229,6 +229,83 @@ if (target.classList.contains('delete-btn')) {
 
 
         function initHeaderAndSettingsListeners() {
+            // Bind the advanced feature entry points first so an unrelated settings-control
+            // error cannot prevent these tools from receiving their click handlers.
+            const _customRepliesEntry = document.getElementById('custom-replies-function');
+            if (_customRepliesEntry && !_customRepliesEntry.dataset.advancedEntryBound) {
+                _customRepliesEntry.dataset.advancedEntryBound = 'true';
+                _customRepliesEntry.addEventListener('click', () => {
+                    try {
+                        hideModal(DOMElements.advancedModal.modal);
+                        currentMajorTab = 'reply';
+                        currentSubTab = 'custom';
+                        _batchModeActive = false;
+                        _batchSelectedIndices.clear();
+                        _searchVisible = false;
+                        _searchQuery = '';
+                        _activeGroupFilter = null;
+                        document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.toggle('active', b.dataset.major === 'reply'));
+                        const listArea = document.getElementById('custom-replies-list');
+                        const annPanel = document.getElementById('announcement-panel');
+                        const subTabs = document.getElementById('cr-sub-tabs');
+                        const addBtn = document.getElementById('add-custom-reply');
+                        const batchToolbar = document.getElementById('batch-ops-toolbar');
+                        if (listArea) listArea.style.display = '';
+                        if (annPanel) annPanel.style.display = 'none';
+                        if (subTabs) subTabs.style.display = '';
+                        if (addBtn) addBtn.style.display = '';
+                        if (batchToolbar) batchToolbar.style.display = '';
+                        renderReplyLibrary();
+                        showModal(DOMElements.customRepliesModal.modal);
+                    } catch (error) {
+                        console.error('打开自定义回复失败:', error);
+                        showNotification('自定义回复暂时无法打开，请刷新后重试', 'error');
+                    }
+                });
+            }
+
+            const _statsEntry = document.getElementById('stats-function');
+            if (_statsEntry && !_statsEntry.dataset.advancedEntryBound) {
+                _statsEntry.dataset.advancedEntryBound = 'true';
+                _statsEntry.addEventListener('click', () => {
+                    try {
+                        hideModal(DOMElements.advancedModal.modal);
+                        renderStatsContent();
+                        showModal(DOMElements.statsModal.modal);
+                    } catch (error) {
+                        console.error('打开消息统计失败:', error);
+                        showNotification('消息统计暂时无法打开，请刷新后重试', 'error');
+                    }
+                });
+            }
+
+            const _musicEntry = document.getElementById('music-player-toggle');
+            if (_musicEntry && !_musicEntry.dataset.advancedEntryBound) {
+                _musicEntry.dataset.advancedEntryBound = 'true';
+                _musicEntry.addEventListener('click', () => {
+                    try {
+                        settings.musicPlayerEnabled = !settings.musicPlayerEnabled;
+                        throttledSaveData();
+                        const player = document.getElementById('player');
+                        const playlist = document.getElementById('playlist');
+                        const audio = document.getElementById('audio');
+                        if (settings.musicPlayerEnabled) {
+                            if (player) player.classList.add('visible');
+                            showNotification('音乐播放器已开启', 'success');
+                        } else {
+                            if (player) player.classList.remove('visible');
+                            if (playlist) playlist.classList.remove('active');
+                            if (audio) audio.pause();
+                            showNotification('音乐播放器已关闭', 'info');
+                        }
+                        hideModal(DOMElements.advancedModal.modal);
+                    } catch (error) {
+                        console.error('切换悬浮音乐播放器失败:', error);
+                        showNotification('音乐播放器暂时无法切换，请刷新后重试', 'error');
+                    }
+                });
+            }
+
 
             const openNameModal = (isPartner) => {
                 const modal = DOMElements.editModal;
@@ -1394,7 +1471,7 @@ if (_cancelEnvEl) _cancelEnvEl.addEventListener('click', () => {
                 toggleBatchFavoriteMode();
             });
 
-            initReplyLibraryListeners();
+            // Advanced entry points are bound at the beginning of this function.
 
 
             
@@ -1403,13 +1480,6 @@ if (_cancelEnvEl) _cancelEnvEl.addEventListener('click', () => {
             });
 
 
-            const _statsFuncEl = document.getElementById('stats-function');
-            if (_statsFuncEl) _statsFuncEl.addEventListener('click', () => {
-                hideModal(DOMElements.advancedModal.modal);
-                renderStatsContent();
-                showModal(DOMElements.statsModal.modal);
-            });
-
             const coinFunctionBtn = document.getElementById('coin-function');
             if (coinFunctionBtn) {
                 coinFunctionBtn.addEventListener('click', () => {
@@ -1417,24 +1487,6 @@ if (_cancelEnvEl) _cancelEnvEl.addEventListener('click', () => {
                     handleCoinToss();
                 });
             }
-            const musicToggle = document.getElementById('music-player-toggle');
-            musicToggle.addEventListener('click', () => {
-                settings.musicPlayerEnabled = !settings.musicPlayerEnabled;
-                throttledSaveData();
-
-                const player = document.getElementById('player');
-                if (settings.musicPlayerEnabled) {
-                    player.classList.add('visible');
-                    showNotification('音乐播放器已开启', 'success');
-                } else {
-                    player.classList.remove('visible');
-                    document.getElementById('playlist').classList.remove('active');
-                    const audio = document.getElementById('audio');
-                    if (audio) audio.pause();
-                    showNotification('音乐播放器已关闭', 'info');
-                }
-                hideModal(DOMElements.advancedModal.modal);
-            });
         }
     const annToggleBtn = document.getElementById('ann-toggle-btn');
     const annFormWrapper = document.getElementById('ann-form-wrapper');
