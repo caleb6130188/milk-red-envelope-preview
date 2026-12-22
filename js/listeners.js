@@ -1,3 +1,90 @@
+function initAnniversaryModule() {
+    const entry = document.getElementById('anniversary-function');
+    const modal = document.getElementById('anniversary-modal');
+    const close = document.getElementById('close-anniversary-modal');
+    const add = document.getElementById('open-ann-add-btn');
+    const editor = document.getElementById('ann-editor-slide');
+    const editorClose = document.getElementById('close-ann-editor');
+    const save = document.getElementById('save-ann-btn');
+    const list = document.getElementById('ann-list-container');
+
+    const renderList = () => {
+        if (!list) return;
+        const items = Array.isArray(anniversaries) ? anniversaries : [];
+        if (!items.length) {
+            list.innerHTML = '<div style="padding:28px 16px;text-align:center;color:var(--text-secondary);font-size:13px;">还没有重要日，点击下方按钮添加吧。</div>';
+            return;
+        }
+        list.innerHTML = items.map(item => {
+            const date = new Date(item.date + 'T00:00:00');
+            const today = new Date(); today.setHours(0,0,0,0);
+            const days = Math.round((today - date) / 86400000);
+            const countdown = item.type === 'countdown';
+            const remaining = Math.ceil((date - today) / 86400000);
+            const count = countdown ? remaining : Math.max(0, days);
+            const unit = countdown ? '天后' : '天';
+            return '<div class="ann-list-item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:8px 0;border:1px solid var(--border-color);border-radius:12px;">' +
+                '<div style="min-width:0;flex:1;"><div style="font-weight:600;color:var(--text-primary);">' + escapeHtml(String(item.name || '未命名')) + '</div>' +
+                '<div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">' + String(item.date || '') + ' · ' + (countdown ? '倒数日' : '纪念日') + '</div></div>' +
+                '<div style="text-align:right;white-space:nowrap;"><strong style="font-size:20px;color:var(--accent-color);">' + count + '</strong><div style="font-size:11px;color:var(--text-secondary);">' + unit + '</div></div>' +
+                '<button type="button" aria-label="删除" onclick="deleteAnniversaryItem(' + Number(item.id) + ')" style="border:0;background:transparent;color:var(--text-secondary);padding:6px;"><i class="fas fa-trash"></i></button></div>';
+        }).join('');
+    };
+
+    if (entry && !entry.dataset.anniversaryEntryBound) {
+        entry.dataset.anniversaryEntryBound = 'true';
+        entry.addEventListener('click', () => {
+            try {
+                hideModal(document.getElementById('advanced-modal'));
+                renderList();
+                if (editor) editor.classList.remove('active');
+                showModal(modal);
+            } catch (error) {
+                console.error('[重要日] 打开失败:', error);
+                showNotification('重要日暂时无法打开，请刷新后重试', 'error');
+            }
+        });
+    }
+    if (close && !close.dataset.anniversaryBound) {
+        close.dataset.anniversaryBound = 'true';
+        close.addEventListener('click', () => hideModal(modal));
+    }
+    if (add && !add.dataset.anniversaryBound) {
+        add.dataset.anniversaryBound = 'true';
+        add.addEventListener('click', () => {
+            const name = document.getElementById('ann-input-name');
+            const date = document.getElementById('ann-input-date');
+            if (name) name.value = '';
+            if (date) date.value = '';
+            if (editor) editor.classList.add('active');
+        });
+    }
+    if (editorClose && !editorClose.dataset.anniversaryBound) {
+        editorClose.dataset.anniversaryBound = 'true';
+        editorClose.addEventListener('click', () => editor && editor.classList.remove('active'));
+    }
+    if (save && !save.dataset.anniversaryBound) {
+        save.dataset.anniversaryBound = 'true';
+        save.addEventListener('click', () => {
+            const name = document.getElementById('ann-input-name');
+            const date = document.getElementById('ann-input-date');
+            const title = name && name.value.trim();
+            const day = date && date.value;
+            if (!title || !day) {
+                showNotification('请填写名称并选择日期', 'warning');
+                return;
+            }
+            if (!Array.isArray(anniversaries)) anniversaries = [];
+            anniversaries.push({ id: Date.now(), name: title, date: day, type: currentAnniversaryType || 'anniversary' });
+            throttledSaveData();
+            renderList();
+            if (editor) editor.classList.remove('active');
+            showNotification('重要日已保存', 'success');
+        });
+    }
+    window.renderAnniversariesList = renderList;
+}
+
 function setupEventListeners() {
     // 每个模块独立初始化：一个模块的 DOM 缺失或脚本异常，不得阻断其余入口。
     const initializers = [
