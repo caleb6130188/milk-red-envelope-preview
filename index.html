@@ -23,8 +23,162 @@
     <link rel="stylesheet" href="css/styles.css?v=20261221-status-random">
 
     <style id="css-live-preview-style"></style>
+<style id="private-splash-critical">
+html,body{min-height:100%;margin:0}
+#private-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;background:linear-gradient(155deg,#a9bfcd 0%,#d9c8bc 46%,#f0c49f 78%,#dce2df 100%);color:#304253;opacity:1;transition:opacity .8s ease,transform .8s ease;isolation:isolate}
+body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!important}
+#private-splash.leaving{opacity:0;transform:scale(1.015);pointer-events:none}
+#private-splash .private-splash-frame{position:relative;width:100%;height:100%;min-height:100svh;display:grid;place-items:center;overflow:hidden}
+#private-splash .art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#private-splash .private-splash-copy{position:absolute;left:0;right:0;bottom:max(8vh,42px);text-align:center;padding:0 18px;text-shadow:0 1px 18px rgba(247,244,237,.55)}
+#private-splash .private-splash-eyebrow{font:500 10px/1.4 Arial,sans-serif;letter-spacing:.34em;color:#75838b;margin-bottom:14px}
+#private-splash h1{font:400 clamp(27px,4.3vw,43px)/1.3 "Noto Serif SC","Songti SC",serif;letter-spacing:.18em;text-indent:.18em;margin:0;color:#304253}
+#private-splash .private-splash-sub{font:12px/1.6 "Noto Serif SC","Songti SC",serif;letter-spacing:.16em;color:#687985;margin-top:12px}
+#private-splash .private-splash-rule{width:46px;height:1px;background:linear-gradient(90deg,transparent,#d69b70,transparent);margin:18px auto 22px}
+#private-splash-enter{appearance:none;border:1px solid rgba(66,91,108,.32);background:rgba(248,247,243,.56);color:#43596a;border-radius:99px;padding:12px 27px;font:12px/1.2 Arial,sans-serif;letter-spacing:.16em;backdrop-filter:blur(9px);cursor:pointer;transition:background .25s,border-color .25s,opacity .25s}
+#private-splash-enter:disabled{opacity:.62;cursor:wait}
+#private-splash-enter:not(:disabled):active{transform:scale(.98)}
+#private-splash-status{min-height:16px;margin-top:13px;font:10px/1.5 Arial,sans-serif;letter-spacing:.12em;color:rgba(65,83,96,.68)}
+#private-splash .apple-red{transform-origin:440px 520px;animation:breathe 7s ease-in-out infinite}
+#private-splash .apple-green{transform-origin:635px 532px;animation:breathe 7s ease-in-out -2.4s infinite}
+#private-splash .flight{animation:drift 12s ease-in-out infinite}
+#private-splash .crane{animation:drift 10s ease-in-out -3s infinite}
+#private-splash .petal{animation:petal 9s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-7px)}}
+@keyframes petal{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(5px,10px) rotate(8deg)}}
+@media(max-width:650px){#private-splash .private-splash-copy{bottom:max(7vh,34px)}#private-splash .private-splash-eyebrow{font-size:8px;letter-spacing:.28em}#private-splash h1{font-size:clamp(24px,7vw,34px);letter-spacing:.12em;text-indent:.12em}#private-splash .private-splash-sub{font-size:10px;letter-spacing:.1em}#private-splash-enter{padding:11px 23px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){#private-splash *,#private-splash *:before,#private-splash *:after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
+<div id="private-splash" role="dialog" aria-modal="true" aria-label="专属开屏">
+  <div class="private-splash-frame">
+    <svg class="art" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="橙蓝晨昏天空下，两颗相依的苹果，周围有纸飞机、千纸鹤、飞机、战斗机、豹子与海棠花">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9eb8cc"/><stop offset=".47" stop-color="#d8c7bb"/><stop offset=".78" stop-color="#f1c39e"/><stop offset="1" stop-color="#dce1df"/></linearGradient>
+ <linearGradient id="haze" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d8e1e2" stop-opacity="0"/><stop offset=".5" stop-color="#fff0d9" stop-opacity=".8"/><stop offset="1" stop-color="#b9cad2" stop-opacity="0"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff7e8"/><stop offset=".72" stop-color="#f4d2ad"/><stop offset="1" stop-color="#efc7a5" stop-opacity="0"/></radialGradient>
+ <linearGradient id="redSkin" x1=".15" y1=".05" x2=".82" y2="1"><stop stop-color="#f4a08a"/><stop offset=".24" stop-color="#c95d50"/><stop offset=".58" stop-color="#a83e3d"/><stop offset="1" stop-color="#6d343d"/></linearGradient>
+ <linearGradient id="greenSkin" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#d8d69a"/><stop offset=".28" stop-color="#9eaa70"/><stop offset=".72" stop-color="#74865e"/><stop offset="1" stop-color="#4e6658"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#82977b"/><stop offset="1" stop-color="#3e6258"/></linearGradient>
+ <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d8d9d1" stop-opacity=".2"/><stop offset="1" stop-color="#8ea0a6" stop-opacity=".4"/></linearGradient>
+ <filter id="softShadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="17"/></filter>
+ <filter id="appleShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .045 0"/></filter>
+</defs>
+<rect width="1200" height="800" fill="url(#sky)"/>
+<circle cx="832" cy="446" r="185" fill="url(#sun)"/>
+<circle cx="832" cy="446" r="47" fill="#fff1d8" opacity=".88"/>
+<path d="M0 480 Q180 462 360 480T720 475T1200 472" fill="none" stroke="#fff4e5" stroke-width="1.2" opacity=".72"/>
+<path d="M0 493 Q260 482 510 494T1000 490T1200 492" fill="none" stroke="#8fa8b4" stroke-width="1" opacity=".35"/>
+<rect x="0" y="495" width="1200" height="305" fill="url(#ground)"/>
+<path d="M0 525 Q280 510 600 526T1200 518" fill="none" stroke="#f8eee0" stroke-width="1" opacity=".75"/>
+<ellipse cx="566" cy="640" rx="286" ry="28" fill="#526a75" opacity=".17" filter="url(#softShadow)"/>
+<!-- distant air traffic -->
+<g fill="#536a7c" opacity=".62">
+ <path d="M920 142l34-7 18-11 7 2-9 11 35 4-1 4-38 2-17 13-6-1 8-14-31 1z"/>
+ <path d="M1034 232l25-5 14-9 5 2-7 9 27 3-1 3-29 2-12 10-5-1 6-10-23 1z"/>
+</g>
+<!-- fighter jet silhouette -->
+<g transform="translate(245 205) scale(.72)" fill="#435b70" opacity=".58">
+ <path d="M0 0l42-7 29-29 7 1-14 29 44 4 2 6-46 5 16 29-7 2-30-29-42-7z"/>
+ <path d="M28 -3l-8-13 5-1 18 12M28 3L20 16l5 1 18-12" opacity=".6"/>
+</g>
+<!-- contrails -->
+<path d="M95 246Q285 168 440 186" fill="none" stroke="#f8eee5" stroke-width="1.2" opacity=".7"/>
+<path d="M790 258Q970 190 1100 205" fill="none" stroke="#f8eee5" stroke-width="1" opacity=".55"/>
+<!-- paper plane -->
+<g class="flight" transform="translate(175 260)" stroke="#f9f4ec" stroke-width="2" stroke-linejoin="round" fill="none">
+ <path d="M0 17L96 -20 55 49 43 28 0 17Z" fill="#f8eee3" fill-opacity=".72"/>
+ <path d="M43 28L96 -20M43 28L55 49"/>
+</g>
+<!-- origami crane -->
+<g class="crane" transform="translate(925 292)" fill="none" stroke="#f9f2e9" stroke-width="1.8" stroke-linejoin="round">
+ <path d="M0 9L27 -8 53 4 29 12 15 28 11 11 -11 23 0 9Z"/>
+ <path d="M27 -8L29 12 53 4M29 12L15 28M29 12L-11 23"/>
+ <path d="M53 4L67 -4" stroke-linecap="round"/>
+</g>
+<!-- begonia branch -->
+<g transform="translate(40 520)" fill="none" stroke="#9d786d" stroke-width="2" stroke-linecap="round">
+ <path d="M0 180Q48 92 88 0Q115 -42 155 -68"/>
+ <path d="M48 96Q14 75 8 48M74 43Q107 39 122 10M103 -15Q83 -43 82 -67"/>
+ <g fill="#e7a18f" stroke="#c77f78" stroke-width="1.1">
+  <path d="M5 47Q-12 20 7 13Q28 19 5 47Z"/><path d="M7 47Q32 30 39 48Q30 68 7 47Z"/>
+  <path d="M121 10Q104 -13 122 -25Q140 -15 121 10Z"/><path d="M121 10Q147 -2 151 17Q136 34 121 10Z"/>
+  <path d="M82 -66Q68 -90 87 -99Q104 -84 82 -66Z"/><path d="M82 -66Q105 -77 112 -59Q98 -43 82 -66Z"/>
+ </g>
+ <g fill="#f6d9b8" stroke="none"><circle cx="8" cy="43" r="3"/><circle cx="124" cy="10" r="3"/><circle cx="86" cy="-68" r="3"/></g>
+</g>
+<!-- drifting petals -->
+<g class="petal" fill="#e9a997" opacity=".8"><path d="M290 420q14-16 21 1q-10 13-21-1z"/><path d="M1020 378q11-14 18 1q-9 11-18-1z"/><path d="M760 520q12-14 18 1q-9 12-18-1z"/></g>
+<!-- leopard, restrained line-art companion -->
+<g transform="translate(1010 500)" stroke="#665c54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#b99b7f" opacity=".88">
+ <path d="M15 91Q7 70 18 49Q29 28 52 30Q72 31 79 50Q84 64 78 83L91 93 87 99 69 93 54 97 38 94 24 99 10 96Z"/>
+ <path d="M24 39L22 22 37 30 50 27 61 18 71 35" fill="#b99b7f"/>
+ <path d="M20 26L27 12 39 29M61 26L72 13 78 38" fill="none"/>
+ <path d="M17 96Q-1 103 -8 88Q-14 77 -6 70" fill="none" stroke-width="5"/>
+ <g fill="#695a4d" stroke="none"><circle cx="31" cy="48" r="3"/><circle cx="56" cy="45" r="3"/><circle cx="42" cy="62" r="3"/><circle cx="67" cy="67" r="3"/><circle cx="25" cy="78" r="3"/><circle cx="52" cy="86" r="3"/></g>
+</g>
+<!-- apple shadows -->
+<ellipse cx="485" cy="624" rx="122" ry="18" fill="#435764" opacity=".22" filter="url(#appleShadow)"/>
+<ellipse cx="665" cy="624" rx="100" ry="15" fill="#435764" opacity=".18" filter="url(#appleShadow)"/>
+<!-- red apple: sculptural, natural, no face -->
+<g class="apple-red">
+ <path d="M444 350C420 332 384 334 358 354C321 383 311 435 322 491C336 558 385 602 446 604C480 605 500 588 524 589C558 590 590 605 617 584C670 543 680 465 653 397C634 350 591 333 548 344C520 352 498 365 477 359C463 355 454 352 444 350Z" fill="url(#redSkin)" stroke="#8d4b49" stroke-width="1.6"/>
+ <path d="M477 359C471 341 475 322 492 305" fill="none" stroke="#665345" stroke-width="10" stroke-linecap="round"/>
+ <path d="M477 359C471 341 475 322 492 305" fill="none" stroke="#b18a68" stroke-width="4" stroke-linecap="round"/>
+ <path d="M490 319C516 286 555 287 574 305C553 330 520 339 490 319Z" fill="url(#leaf)" stroke="#526f61" stroke-width="1.5"/>
+ <path d="M494 318Q531 313 565 305" fill="none" stroke="#c5c5a0" stroke-width="1.2" opacity=".55"/>
+ <path d="M356 403Q373 369 408 361" fill="none" stroke="#ffd6ba" stroke-width="8" opacity=".24" stroke-linecap="round"/>
+ <path d="M374 389Q392 370 413 368" fill="none" stroke="#fff0d9" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+ <path d="M337 476Q343 542 393 571" fill="none" stroke="#f0a08c" stroke-width="2" opacity=".2"/>
+</g>
+<!-- green apple: slightly forward, but only a small overlap -->
+<g class="apple-green">
+ <path d="M647 405C625 389 595 392 574 409C545 433 539 475 549 524C560 574 596 605 645 607C671 608 687 595 707 596C733 598 758 608 780 589C819 555 826 494 807 447C790 409 757 393 724 401C703 406 685 418 670 414C660 411 653 407 647 405Z" fill="url(#greenSkin)" stroke="#60735d" stroke-width="1.5"/>
+ <path d="M668 414C663 397 668 380 681 367" fill="none" stroke="#675443" stroke-width="9" stroke-linecap="round"/>
+ <path d="M668 414C663 397 668 380 681 367" fill="none" stroke="#b08c69" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M680 381C703 352 738 355 755 372C736 394 707 399 680 381Z" fill="url(#leaf)" stroke="#536f60" stroke-width="1.4"/>
+ <path d="M684 381Q719 378 748 372" fill="none" stroke="#c5c5a0" stroke-width="1.1" opacity=".5"/>
+ <path d="M570 457Q585 421 611 417" fill="none" stroke="#e8e2b7" stroke-width="7" opacity=".2" stroke-linecap="round"/>
+ <path d="M588 444Q602 426 619 423" fill="none" stroke="#fff1d4" stroke-width="2.5" opacity=".4" stroke-linecap="round"/>
+</g>
+<!-- subtle reflection -->
+<path d="M330 630Q474 652 620 638Q708 654 803 634" fill="none" stroke="#f7eee1" stroke-width="2" opacity=".4"/>
+<rect width="1200" height="800" filter="url(#grain)" opacity=".22"/>
+</svg>
+    <div class="private-splash-copy">
+      <div class="private-splash-eyebrow">A LITTLE WORLD, JUST FOR US</div>
+      <h1>欢迎回来</h1>
+      <div class="private-splash-sub">无论天空如何变换，我们都在彼此身边</div>
+      <div class="private-splash-rule"></div>
+      <button id="private-splash-enter" type="button" disabled>正在整理我们的聊天记录…</button>
+      <div id="private-splash-status" aria-live="polite">请稍候，正在恢复刚才的世界</div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var splash=document.getElementById('private-splash');
+  var enter=document.getElementById('private-splash-enter');
+  var status=document.getElementById('private-splash-status');
+  if(!splash||!enter)return;
+  window.finishPrivateSplashBoot=function(error){
+    enter.disabled=false;
+    enter.textContent='进入我们的世界';
+    status.textContent=error?'已完成可用数据恢复，可以进入了':'聊天记录与设置已准备好';
+    splash.setAttribute('data-ready','true');
+  };
+  enter.addEventListener('click',function(){
+    if(enter.disabled)return;
+    document.body.classList.add('private-splash-entered');
+    splash.classList.add('leaving');
+    window.setTimeout(function(){splash.remove();},850);
+  });
+})();
+</script>
+
 <div id="splash-declaration">
     <div class="splash-letter">
         <header class="splash-letter-header">
