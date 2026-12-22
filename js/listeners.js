@@ -24,7 +24,7 @@ function initAnniversaryModule() {
             const count = countdown ? remaining : Math.max(0, days);
             const unit = countdown ? '天后' : '天';
             return '<div class="ann-list-item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:8px 0;border:1px solid var(--border-color);border-radius:12px;">' +
-                '<div style="min-width:0;flex:1;"><div style="font-weight:600;color:var(--text-primary);">' + String(item.name || '未命名').replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch])) + '</div>' +
+                '<div style="min-width:0;flex:1;"><div style="font-weight:600;color:var(--text-primary);">' + String(item.name || '未命名').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;') + '</div>' +
                 '<div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">' + String(item.date || '') + ' · ' + (countdown ? '倒数日' : '纪念日') + '</div></div>' +
                 '<div style="text-align:right;white-space:nowrap;"><strong style="font-size:20px;color:var(--accent-color);">' + count + '</strong><div style="font-size:11px;color:var(--text-secondary);">' + unit + '</div></div>' +
                 '<button type="button" aria-label="删除" onclick="deleteAnniversaryItem(' + Number(item.id) + ')" style="border:0;background:transparent;color:var(--text-secondary);padding:6px;"><i class="fas fa-trash"></i></button></div>';
