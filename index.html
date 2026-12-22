@@ -1852,7 +1852,7 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                     <i class="fas fa-magic"></i>实用工具
                 </div>
                 <div class="settings-item-list">
-                    <div class="settings-item" id="custom-replies-function">
+                    <div class="settings-item" id="custom-replies-function" onclick="window.openCustomRepliesPanel(event)">
                         <i class="fas fa-comment-dots"></i><span>自定义回复</span>
                     </div>
                     <div class="settings-item" id="music-player-toggle">
@@ -2691,6 +2691,38 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
     <script src="js/app.js?v=20261220-01"></script>
     <script>
     // 测试站设置入口：独立打开目标面板，避免旧监听器和关闭动画互相干扰。
+    // 自定义回复入口采用独立的内联直达处理，不依赖通用监听器初始化链。
+    window.openCustomRepliesPanel = function(event) {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        try {
+            const advanced = document.getElementById('advanced-modal');
+            const modal = document.getElementById('custom-replies-modal');
+            if (!modal) throw new Error('custom-replies-modal not found');
+            if (advanced && typeof window.hideModal === 'function') window.hideModal(advanced);
+            modal._hideTimeout && clearTimeout(modal._hideTimeout);
+            modal._hideTimeout = null;
+            modal.style.setProperty('display', 'flex', 'important');
+            modal.style.setProperty('z-index', '3005', 'important');
+            const content = modal.querySelector('.modal-content');
+            if (content) {
+                content.style.opacity = '1';
+                content.style.transform = 'translateY(0) scale(1)';
+            }
+            currentMajorTab = 'reply';
+            currentSubTab = 'custom';
+            if (typeof renderReplyLibrary === 'function') renderReplyLibrary();
+            else console.error('[自定义回复] renderReplyLibrary 函数未加载');
+            return false;
+        } catch (error) {
+            console.error('[自定义回复] 独立入口打开失败:', error);
+            if (typeof showNotification === 'function') showNotification('自定义回复暂时无法打开，请刷新后重试', 'error');
+            return false;
+        }
+    };
+
     window.openSettingsPanel = function(kind, event) {
         if (event) {
             event.preventDefault();
