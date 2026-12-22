@@ -34,7 +34,7 @@ function appendTab(){
 }
 if(typeof window.renderReplyLibrary==='function'&&!window.renderReplyLibrary.__splashCopyWrapped){
  const original=window.renderReplyLibrary;
- const wrapped=function(){original.apply(this,arguments);appendTab();if(typeof currentMajorTab!=='undefined'&&currentMajorTab==='atmosphere'&&currentSubTab==='splash-copy'){const tab=document.querySelector('#cr-sub-tabs [data-id="splash-copy"]');if(tab)tab.classList.add('active');renderPanel();}};
+ const wrapped=function(){if(typeof currentMajorTab!=='undefined'&&currentMajorTab==='atmosphere'&&currentSubTab==='intros')currentSubTab='splash-copy';original.apply(this,arguments);appendTab();if(typeof currentMajorTab!=='undefined'&&currentMajorTab==='atmosphere'&&currentSubTab==='splash-copy'){const tab=document.querySelector('#cr-sub-tabs [data-id="splash-copy"]');if(tab)tab.classList.add('active');renderPanel();}};
  wrapped.__splashCopyWrapped=true;window.renderReplyLibrary=wrapped;
 }
 window.renderSplashCopySettings=renderPanel;
