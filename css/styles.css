@@ -11903,3 +11903,53 @@
     filter: none !important;
     transform: none;
 }
+
+
+/* Corrected icon-only chat controls: cover direct input-area buttons too.
+   Keep the clickable hit area, but remove every visible button surface. */
+.header-actions > .action-btn,
+.input-area > .input-btn,
+.input-area .input-buttons > .input-btn {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: 0 !important;
+    border-color: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none;
+}
+.header-actions > .action-btn,
+.input-area > .input-btn,
+.input-area .input-buttons > .input-btn {
+    color: var(--text-secondary) !important;
+}
+.input-area #send-btn {
+    color: var(--accent-color) !important;
+}
+.header-actions > .action-btn:hover,
+.header-actions > .action-btn:active,
+.header-actions > .action-btn:focus,
+.input-area > .input-btn:hover,
+.input-area > .input-btn:active,
+.input-area > .input-btn:focus,
+.input-area .input-buttons > .input-btn:hover,
+.input-area .input-buttons > .input-btn:active,
+.input-area .input-buttons > .input-btn:focus {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    filter: none !important;
+    transform: none !important;
+}
+.header-actions > .action-btn::before,
+.header-actions > .action-btn::after,
+.input-area > .input-btn::before,
+.input-area > .input-btn::after,
+.input-area .input-buttons > .input-btn::before,
+.input-area .input-buttons > .input-btn::after {
+    background: transparent !important;
+    box-shadow: none !important;
+}
