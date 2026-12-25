@@ -11869,3 +11869,37 @@
     .input-btn { width: 36px; height: 36px; border-radius: 12px; font-size: 14px; }
     .input-buttons { gap: 5px; }
 }
+
+
+/* 2026-12: icon-only chat controls — remove every button surface */
+.header-actions .action-btn,
+.input-buttons .input-btn,
+.input-buttons .send-btn {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    outline-offset: 3px;
+    -webkit-tap-highlight-color: transparent;
+}
+.header-actions .action-btn,
+.input-buttons .input-btn {
+    color: var(--text-secondary);
+}
+.input-buttons .send-btn {
+    color: var(--accent-color);
+}
+.header-actions .action-btn:hover,
+.header-actions .action-btn:active,
+.header-actions .action-btn:focus-visible,
+.input-buttons .input-btn:hover,
+.input-buttons .input-btn:active,
+.input-buttons .input-btn:focus-visible,
+.input-buttons .send-btn:hover,
+.input-buttons .send-btn:active,
+.input-buttons .send-btn:focus-visible {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    filter: none !important;
+    transform: none;
+}
