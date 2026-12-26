@@ -436,8 +436,19 @@ function initThemeEditor() {
                 return;
             }
             if (!colors) return;
+            const root = document.documentElement;
             for (const [variable, color] of Object.entries(colors)) {
-                document.documentElement.style.setProperty(variable, color);
+                root.style.setProperty(variable, color);
+            }
+            // Keep RGB-based accent effects in sync when applying saved presets.
+            if (colors['--accent-color-rgb']) {
+                root.style.setProperty('--accent-color-rgb', colors['--accent-color-rgb']);
+            } else if (colors['--accent-color']) {
+                const hex = colors['--accent-color'].trim().replace('#', '');
+                if (/^[0-9a-fA-F]{6}$/.test(hex)) {
+                    root.style.setProperty('--accent-color-rgb',
+                        `${parseInt(hex.slice(0,2),16)},${parseInt(hex.slice(2,4),16)},${parseInt(hex.slice(4,6),16)}`);
+                }
             }
         }
         
@@ -458,6 +469,13 @@ function initThemeEditor() {
             for (const variable of Object.keys(themeExtraMappings)) {
                 const val = root.style.getPropertyValue(variable) || getComputedStyle(root).getPropertyValue(variable).trim();
                 if (val) newTheme.colors[variable] = val.trim();
+            }
+            if (newTheme.colors['--accent-color']) {
+                const hex = newTheme.colors['--accent-color'].replace('#','');
+                if (/^[0-9a-fA-F]{6}$/.test(hex)) {
+                    newTheme.colors['--accent-color-rgb'] =
+                        `${parseInt(hex.slice(0,2),16)},${parseInt(hex.slice(2,4),16)},${parseInt(hex.slice(4,6),16)}`;
+                }
             }
             customThemes.push(newTheme);
             settings.colorTheme = newTheme.id;
@@ -609,6 +627,13 @@ function populateThemeSelector() {
                 Object.entries(scheme.customColors).forEach(([v, c]) => {
                     root.style.setProperty(v, c);
                 });
+                if (!scheme.customColors['--accent-color-rgb'] && scheme.customColors['--accent-color']) {
+                    const hex = scheme.customColors['--accent-color'].trim().replace('#','');
+                    if (/^[0-9a-fA-F]{6}$/.test(hex)) {
+                        root.style.setProperty('--accent-color-rgb',
+                            `${parseInt(hex.slice(0,2),16)},${parseInt(hex.slice(2,4),16)},${parseInt(hex.slice(4,6),16)}`);
+                    }
+                }
             } else {
                 if (themeColorMappings) {
                     Object.keys(themeColorMappings).forEach(v => root.style.removeProperty(v));
