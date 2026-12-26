@@ -12089,3 +12089,17 @@
 /* Fix pseudo-element selector grouping for the bespoke icon set */
 :is(.action-btn > i,.input-btn > i,.collapsed-extra-btn > i,.cs-tab > i,.sidebar-btn > i,.fl-tab > i,.stats-nav-btn > i,.view-switch-btn > i,.calendar-nav-btn > i)::before{display:none!important;content:none!important;}
 :is(.action-btn > i,.input-btn > i,.collapsed-extra-btn > i,.cs-tab > i,.sidebar-btn > i,.fl-tab > i,.stats-nav-btn > i,.view-switch-btn > i,.calendar-nav-btn > i)::after{content:"";display:block!important;width:100%;height:100%;background:linear-gradient(135deg,#ff9a62 0%,#e98e91 48%,#648cda 100%);-webkit-mask:var(--between-icon) center/contain no-repeat;mask:var(--between-icon) center/contain no-repeat;}
+
+/* Final icon visibility fix: retain a non-zero em size for the SVG mask box. */
+:is(.action-btn > i,.input-btn > i,.collapsed-extra-btn > i,.cs-tab > i,.sidebar-btn > i,.fl-tab > i,.stats-nav-btn > i,.view-switch-btn > i,.calendar-nav-btn > i){
+  font-size:1em!important;
+  line-height:1!important;
+  width:1.2em!important;
+  height:1.2em!important;
+  min-width:1.2em!important;
+  flex:0 0 1.2em!important;
+  display:inline-block!important;
+  color:transparent!important;
+  position:relative!important;
+  vertical-align:middle!important;
+}
