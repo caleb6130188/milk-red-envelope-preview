@@ -1662,17 +1662,17 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                                     </div>
                                 </div>
                                 <div style="border-top:1px solid var(--border-color);padding-top:12px;">
-                                    <div style="font-size:13px;font-weight:600;margin-bottom:6px;">通话邀请音效</div>
-                                    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;">仅在收到通话邀请时播放，与普通消息提示音独立。</div>
+                                    <div style="font-size:13px;font-weight:600;margin-bottom:6px;">对方来电铃声（语音/视频）</div>
+                                    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;">对方发起语音或视频通话时持续响铃；接听、拒绝或超时后自动停止，与普通消息提示音独立。</div>
                                     <div style="display:flex;gap:6px;align-items:center;">
                                         <select id="sound-call-preset" style="flex:1;min-width:0;padding:8px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);">
-                                            <option value="mute">关闭此类音效</option><option value="tone_default">内置清晰提示音</option><option value="tone_soft">内置柔和音</option><option value="tone_low">内置低沉音</option><option value="tone_warm">内置温暖音</option><option value="tone_dark">内置深色音</option><option value="tone_haze">内置雾感音</option><option value="kakaotalk">KakaoTalk 音效</option>
+                                            <option value="mute">关闭此类音效</option><option value="tone_default">内置清晰铃声</option><option value="tone_soft">内置柔和铃声</option><option value="tone_low">内置低沉铃声</option><option value="tone_warm">内置温暖铃声</option><option value="tone_dark">内置沉稳铃声</option><option value="tone_haze">内置轻雾铃声</option><option value="kakaotalk">KakaoTalk 音效</option>
                                         </select>
                                         <button type="button" id="test-sound-call-btn" class="modal-btn modal-btn-secondary" style="padding:7px 10px;white-space:nowrap;">试听</button>
                                     </div>
                                     <div style="display:flex;gap:6px;margin-top:7px;">
-                                        <input id="sound-call-custom-url" type="url" placeholder="通话邀请音效 URL" style="flex:1;min-width:0;padding:8px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);">
-                                        <button type="button" id="upload-sound-call-btn" class="modal-btn modal-btn-secondary" title="上传音频"><i class="fas fa-upload"></i></button>
+                                        <input id="sound-call-custom-url" type="url" placeholder="自定义来电铃声 URL" style="flex:1;min-width:0;padding:8px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);">
+                                        <button type="button" id="upload-sound-call-btn" class="modal-btn modal-btn-secondary" title="上传铃声文件"><i class="fas fa-upload"></i></button>
                                         <input type="file" id="upload-sound-call-file" accept="audio/*" style="display:none;">
                                     </div>
                                 </div>
@@ -2666,7 +2666,7 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
 <div id="dg-editor-modal" style="display:none;"></div>
     <!-- == 核心层 == -->
     <script src="js/config.js?v=20261219-20"></script>
-    <script src="js/utils.js?v=20261220-05"></script>
+    <script src="js/utils.js?v=20261227-call-ringtone"></script>
     <script src="js/backup-engine.js?v=20261219-20"></script>
     <script src="js/state.js?v=20261219-20"></script>
     <script src="js/core.js?v=20261223-remove-old-splash-tab"></script>
@@ -2682,7 +2682,7 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
     <script src="js/features/word-cards.js?v=20261220-02"></script>
     <script src="js/features/theme-editor.js?v=20261226-toolbar-label"></script>
     <script src="js/features/group-chat.js?v=20261219-20"></script>
-    <script src="js/features/call.js?v=20261226-transparent-video-call"></script>
+    <script src="js/features/call.js?v=20261227-incoming-ringtone"></script>
 
     <!-- == 合并模块 == -->
     <script src="js/games.js?v=20261219-21"></script> 
