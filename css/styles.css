@@ -11921,13 +11921,16 @@
     box-shadow: none !important;
     outline: none;
 }
+/* All icon-only chat controls follow the color controls in Appearance. */
 .header-actions > .action-btn,
 .input-area > .input-btn,
-.input-area .input-buttons > .input-btn {
-    color: var(--text-secondary) !important;
+.input-area .input-buttons > .input-btn,
+#call-toolbar-btn {
+    color: var(--toolbar-btn-color, var(--text-secondary)) !important;
 }
-.input-area #send-btn {
-    color: var(--accent-color) !important;
+.input-area #send-btn,
+.input-area #send-btn > i {
+    color: var(--send-btn-icon-color, var(--text-secondary)) !important;
 }
 .header-actions > .action-btn:hover,
 .header-actions > .action-btn:active,
