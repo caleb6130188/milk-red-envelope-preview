@@ -116,6 +116,9 @@ function deduplicateContentArray(arr, baseSystemArray = []) {
 
         let _currentAudioContext = null;
         let _currentAudio = null;
+        let _callRingtoneTimer = null;
+        let _callRingtoneStopTimer = null;
+        let _callRingtoneActive = false;
 
         const stopCurrentSound = () => {
             try {
@@ -131,7 +134,40 @@ function deduplicateContentArray(arr, baseSystemArray = []) {
             } catch(e) {}
         };
 
-        const playSound = (type) => {
+        const stopCallRingtone = () => {
+            _callRingtoneActive = false;
+            if (_callRingtoneTimer) clearInterval(_callRingtoneTimer);
+            if (_callRingtoneStopTimer) clearTimeout(_callRingtoneStopTimer);
+            _callRingtoneTimer = null;
+            _callRingtoneStopTimer = null;
+            stopCurrentSound();
+        };
+
+        const startCallRingtone = () => {
+            stopCallRingtone();
+            if (!settings.soundEnabled || (settings.callSoundPreset || 'tone_default') === 'mute') return;
+            _callRingtoneActive = true;
+            const presetId = settings.callSoundPreset || 'tone_default';
+            const customUrl = String(settings.callCustomSoundUrl || '').trim();
+            const usesAudioFile = presetId === 'kakaotalk' || !!customUrl;
+            if (usesAudioFile) {
+                playSound('call', { loop: true });
+            } else {
+                playSound('call');
+                _callRingtoneTimer = setInterval(() => {
+                    if (_callRingtoneActive) playSound('call');
+                }, 1400);
+            }
+        };
+
+        const previewCallRingtone = () => {
+            startCallRingtone();
+            if (_callRingtoneActive) {
+                _callRingtoneStopTimer = setTimeout(stopCallRingtone, 4500);
+            }
+        };
+
+        const playSound = (type, options = {}) => {
             if (!settings.soundEnabled) return;
             stopCurrentSound();
             try {
@@ -149,6 +185,7 @@ function deduplicateContentArray(arr, baseSystemArray = []) {
                     : String(customUrl || '').trim();
                 if (resolvedCustomUrl) {
                     const audio = new Audio(resolvedCustomUrl);
+                    audio.loop = !!options.loop;
                     audio.volume = Math.min(1, Math.max(0, Number(settings.soundVolume ?? 0.15)));
                     _currentAudio = audio;
                     audio.play().catch(() => {});
@@ -243,6 +280,10 @@ function deduplicateContentArray(arr, baseSystemArray = []) {
                 });
             } catch (e) { console.warn("音频播放失败:", e); }
         };
+
+        window.startCallRingtone = startCallRingtone;
+        window.stopCallRingtone = stopCallRingtone;
+        window.previewCallRingtone = previewCallRingtone;
 
         const throttledSaveData = () => {
             if (typeof saveTimeout !== 'undefined') clearTimeout(saveTimeout);
