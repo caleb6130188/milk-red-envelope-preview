@@ -171,14 +171,21 @@ function deduplicateContentArray(arr, baseSystemArray = []) {
             if (!settings.soundEnabled) return;
             stopCurrentSound();
             try {
-                // 所有非通话事件统一使用普通消息音效；通话邀请单独使用来电音效。
+                // 原有四组自定义音效分别保留；语音/视频来电使用独立铃声设置。
+                const profileByType = {
+                    call: ['callCustomSoundUrl', 'callSoundPreset'],
+                    my_send: ['mySendCustomSoundUrl', 'mySendSoundPreset'],
+                    send: ['mySendCustomSoundUrl', 'mySendSoundPreset'],
+                    partner_message: ['partnerMessageCustomSoundUrl', 'partnerMessageSoundPreset'],
+                    message: ['partnerMessageCustomSoundUrl', 'partnerMessageSoundPreset'],
+                    my_poke: ['myPokeCustomSoundUrl', 'myPokeSoundPreset'],
+                    poke: ['myPokeCustomSoundUrl', 'myPokeSoundPreset'],
+                    partner_poke: ['partnerPokeCustomSoundUrl', 'partnerPokeSoundPreset']
+                };
+                const profile = profileByType[type] || ['messageCustomSoundUrl', 'messageSoundPreset'];
+                const customUrl = settings[profile[0]] || '';
+                const presetId = settings[profile[1]] || (type === 'call' ? 'tone_default' : 'tone_low');
                 const category = type === 'call' ? 'call' : 'message';
-                const customUrl = category === 'call'
-                    ? (settings.callCustomSoundUrl || '')
-                    : (settings.messageCustomSoundUrl || '');
-                const presetId = category === 'call'
-                    ? (settings.callSoundPreset || 'tone_default')
-                    : (settings.messageSoundPreset || 'tone_default');
                 if (presetId === 'mute') return;
                 const resolvedCustomUrl = presetId === 'kakaotalk'
                     ? 'https://image.uglycat.cc/jl5xf9.mp3'
