@@ -1112,12 +1112,13 @@
         }
 
         .meta-action-btn.favorited {
-            color: #ffc107 !important; 
+            color: var(--favorite-color, #ffc107) !important;
         }
         
 
         .timestamp {
             font-weight: 500;
+            color: var(--timestamp-color, var(--text-secondary));
             text-shadow: 0 1px 1px rgba(0,0,0,0.1);
         }
         .read-receipt {
