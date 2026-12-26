@@ -1246,6 +1246,17 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                 });
             };
 
+            const bindCustomUrlInput = (inputId, settingsKey) => {
+                const el = document.getElementById(inputId);
+                if (!el) return;
+                el.addEventListener('change', () => {
+                    const val = el.value.trim();
+                    if (val === '[本地文件（已上传）]' || val.startsWith('[本地文件:')) return;
+                    settings[settingsKey] = val;
+                    throttledSaveData();
+                });
+            };
+
             bindPresetSelect('sound-message-preset', 'messageSoundPreset');
             bindPresetSelect('sound-call-preset', 'callSoundPreset');
             bindCustomUrlInput('sound-message-custom-url', 'messageCustomSoundUrl');
@@ -1268,25 +1279,12 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
             const previewMessage=document.getElementById('test-sound-message-btn');
             const previewCall=document.getElementById('test-sound-call-btn');
             if(previewMessage)previewMessage.addEventListener('click',()=>playSound('message'));
-            if(previewCall)previewCall.addEventListener('click',()=>playSound('call'));
+            if(previewCall)previewCall.addEventListener('click',()=>previewCallRingtone());
 
             bindPresetSelect('sound-my-send-preset', 'mySendSoundPreset');
             bindPresetSelect('sound-partner-message-preset', 'partnerMessageSoundPreset');
             bindPresetSelect('sound-my-poke-preset', 'myPokeSoundPreset');
             bindPresetSelect('sound-partner-poke-preset', 'partnerPokeSoundPreset');
-
-            const bindCustomUrlInput = (inputId, settingsKey) => {
-                const el = document.getElementById(inputId);
-                if (!el) return;
-                el.addEventListener('change', () => {
-                    const val = el.value.trim();
-                    // 如果是本地文件占位文字，不覆盖 settings（保留 base64）
-                    if (val === '[本地文件（已上传）]') return;
-                    // 如果清空了，同时清除可能存在的 base64
-                    settings[settingsKey] = val;
-                    throttledSaveData();
-                });
-            };
 
             bindCustomUrlInput('sound-my-send-custom-url', 'mySendCustomSoundUrl');
             bindCustomUrlInput('sound-partner-message-custom-url', 'partnerMessageCustomSoundUrl');
