@@ -110,9 +110,9 @@ function applyAvatarShapeToDOM(type, shape) {
             '--message-received-bg':   '【对方气泡】背景色',
             '--message-received-text': '【对方气泡】文字色',
             '--toolbar-btn-bg':        '工具栏按钮背景（附件/拍照等）',
-            '--toolbar-btn-color':     '工具栏按钮图标色',
+            '--toolbar-btn-color':     '工具栏图标颜色（含视频通话）',
             '--send-btn-bg':        '发送按钮 背景色',
-            '--send-btn-icon-color':'发送按钮 图标色',
+            '--send-btn-icon-color':'发送图标颜色（纸飞机）',
             '--favorite-color':    '收藏星标颜色',
             '--timestamp-color':   '时间戳颜色',
         };

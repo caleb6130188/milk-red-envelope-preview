@@ -26,6 +26,7 @@
             --header-bg: #ffffff;
             --input-area-bg: #ffffff; 
             --send-btn-bg: var(--accent-color);
+            --send-btn-icon-color: var(--text-secondary);
             --shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
             --radius: 18px;
             --radius-sm: 14px;
@@ -12013,4 +12014,24 @@
     display: none !important;
     background: transparent !important;
     box-shadow: none !important;
+}
+
+
+/* Chat wallpaper controls: icon colors must follow the appearance editor,
+   not the accent color or browser/theme defaults. */
+#send-btn,
+#send-btn > i,
+#send-btn:hover,
+#send-btn:active,
+#send-btn:focus,
+#send-btn:focus-visible {
+    color: var(--send-btn-icon-color, var(--toolbar-btn-color, var(--text-secondary))) !important;
+}
+#call-toolbar-btn,
+#call-toolbar-btn > i,
+#call-toolbar-btn:hover,
+#call-toolbar-btn:active,
+#call-toolbar-btn:focus,
+#call-toolbar-btn:focus-visible {
+    color: var(--toolbar-btn-color, var(--text-secondary)) !important;
 }
