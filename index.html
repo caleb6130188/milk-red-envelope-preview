@@ -2819,19 +2819,24 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
     const nodes = [];
     if (root.matches && root.matches('i[class*="fa-"]')) nodes.push(root);
     if (root.querySelectorAll) nodes.push(...root.querySelectorAll('i[class*="fa-"]'));
+    let changed = false;
     nodes.forEach(old => {
       if (old.dataset.refinedIcon === '1') return;
       const key = [...old.classList].find(c => iconMap[c]);
       if (!key) return;
-      const svg = document.createElement('i');
-      svg.setAttribute('data-lucide', iconMap[key]);
-      svg.className = 'feature-icon-svg';
-      if (old.getAttribute('style')) svg.setAttribute('style', old.getAttribute('style'));
-      if (old.getAttribute('title')) svg.setAttribute('title', old.getAttribute('title'));
-      if (old.getAttribute('aria-label')) svg.setAttribute('aria-label', old.getAttribute('aria-label'));
-      old.replaceWith(svg);
+      const placeholder = document.createElement('i');
+      placeholder.setAttribute('data-lucide', iconMap[key]);
+      placeholder.className = 'feature-icon-svg';
+      if (old.getAttribute('style')) placeholder.setAttribute('style', old.getAttribute('style'));
+      if (old.getAttribute('title')) placeholder.setAttribute('title', old.getAttribute('title'));
+      if (old.getAttribute('aria-label')) placeholder.setAttribute('aria-label', old.getAttribute('aria-label'));
+      old.replaceWith(placeholder);
+      changed = true;
     });
-    window.lucide.createIcons({ attrs: { class: 'feature-icon-svg', 'stroke-width': 1.7, 'aria-hidden': 'true' } });
+    // Only rescan the document when this pass actually queued new icons.
+    if (changed) {
+      window.lucide.createIcons({ attrs: { class: 'feature-icon-svg', 'stroke-width': 1.7, 'aria-hidden': 'true' } });
+    }
   }
   function start() {
     convert(document);
