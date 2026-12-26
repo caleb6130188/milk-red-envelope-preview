@@ -164,6 +164,7 @@ function initThemeEditor() {
             const root = document.documentElement;
             const allVars = Object.keys(Object.assign({}, themeColorMappings || {}, themeExtraMappings || {}));
             allVars.forEach(v => root.style.removeProperty(v));
+            root.style.removeProperty('--accent-color-rgb');
             updateUI();
             populateThemeEditor();
             showNotification('已重置为当前主题默认色彩', 'success');
@@ -340,13 +341,24 @@ function initThemeEditor() {
                     input.addEventListener('input', (e) => {
                         const v = e.target.dataset.variable;
                         const val = e.target.value;
-                        document.documentElement.style.setProperty(v, val);
+                        const root = document.documentElement;
+                        root.style.setProperty(v, val);
                         swatch.style.background = val;
+
+                        // Persist every picker change immediately. Otherwise closing the
+                        // editor with its X button calls updateUI() and restores stale colors.
+                        if (!settings.customThemeColors || typeof settings.customThemeColors !== 'object') {
+                            settings.customThemeColors = {};
+                        }
+                        settings.customThemeColors[v] = val;
+
                         if (v === '--accent-color') {
                             const h = val.replace('#','');
-                            document.documentElement.style.setProperty('--accent-color-rgb',
-                                `${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)}`);
+                            const rgb = `${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)}`;
+                            root.style.setProperty('--accent-color-rgb', rgb);
+                            settings.customThemeColors['--accent-color-rgb'] = rgb;
                         }
+                        if (typeof throttledSaveData === 'function') throttledSaveData();
                     });
 
                     grid.appendChild(item);
@@ -418,9 +430,9 @@ function initThemeEditor() {
 
         function applyTheme(colors, isReset = false) {
             if (isReset) {
-                for (const variable of Object.keys(themeColorMappings)) {
-                    document.documentElement.style.removeProperty(variable);
-                }
+                const allVars = Object.keys(Object.assign({}, themeColorMappings || {}, themeExtraMappings || {}));
+                allVars.forEach(variable => document.documentElement.style.removeProperty(variable));
+                document.documentElement.style.removeProperty('--accent-color-rgb');
                 return;
             }
             if (!colors) return;
