@@ -341,11 +341,25 @@
 }
 .call-mini-hangup:hover{background:#ff5252;transform:scale(1.12);}
 
-#call-toolbar-btn{
-    background-color:var(--toolbar-btn-bg, var(--message-received-bg)) !important;
+#call-toolbar-btn,
+#call-toolbar-btn:hover,
+#call-toolbar-btn:active,
+#call-toolbar-btn:focus,
+#call-toolbar-btn:focus-visible{
+    appearance:none !important;
+    -webkit-appearance:none !important;
+    background:transparent !important;
+    background-color:transparent !important;
+    border:0 !important;
+    border-color:transparent !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    outline:none !important;
     color:var(--toolbar-btn-color, var(--text-secondary)) !important;
+    filter:none !important;
+    transform:none !important;
+    -webkit-tap-highlight-color:transparent !important;
 }
-#call-toolbar-btn:hover{color:var(--text-primary) !important;}
 body.bottom-collapse-mode #call-toolbar-btn{display:none !important;}
 
 html[data-theme="dark"][data-color-theme="black-white"]{
