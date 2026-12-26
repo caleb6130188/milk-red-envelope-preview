@@ -1112,12 +1112,13 @@
         }
 
         .meta-action-btn.favorited {
-            color: #ffc107 !important; 
+            color: var(--favorite-color, #ffc107) !important;
         }
         
 
         .timestamp {
             font-weight: 500;
+            color: var(--timestamp-color, var(--text-secondary));
             text-shadow: 0 1px 1px rgba(0,0,0,0.1);
         }
         .read-receipt {
@@ -11921,13 +11922,16 @@
     box-shadow: none !important;
     outline: none;
 }
+/* All icon-only chat controls follow the color controls in Appearance. */
 .header-actions > .action-btn,
 .input-area > .input-btn,
-.input-area .input-buttons > .input-btn {
-    color: var(--text-secondary) !important;
+.input-area .input-buttons > .input-btn,
+#call-toolbar-btn {
+    color: var(--toolbar-btn-color, var(--text-secondary)) !important;
 }
-.input-area #send-btn {
-    color: var(--accent-color) !important;
+.input-area #send-btn,
+.input-area #send-btn > i {
+    color: var(--send-btn-icon-color, var(--text-secondary)) !important;
 }
 .header-actions > .action-btn:hover,
 .header-actions > .action-btn:active,
