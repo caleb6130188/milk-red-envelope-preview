@@ -20,7 +20,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261226-appearance-colors-live">
+    <link rel="stylesheet" href="css/styles.css?v=20261226-refined-line-icons">
 
     <style id="css-live-preview-style"></style>
 <style id="private-splash-critical">
@@ -2780,5 +2780,70 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
     };
     </script>
 
+
+<!-- Refined outline icon system: replaces Font Awesome pictograms with a consistent Lucide line set. -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script id="refined-feature-icons">
+(function () {
+  const iconMap = {
+    'fa-archive':'archive','fa-arrow-down':'arrow-down','fa-arrow-left':'arrow-left','fa-arrow-right':'arrow-right','fa-arrow-up':'arrow-up',
+    'fa-arrows-alt-v':'arrow-up-down','fa-asterisk':'asterisk','fa-balance-scale':'scale','fa-bars':'menu','fa-bomb':'bomb',
+    'fa-book-open':'book-open','fa-broadcast-tower':'radio-tower','fa-calendar-alt':'calendar-days','fa-calendar-day':'calendar-days',
+    'fa-calendar-heart':'calendar-heart','fa-calendar-week':'calendar-range','fa-camera':'camera','fa-chart-bar':'chart-column',
+    'fa-chart-pie':'chart-pie','fa-check':'check','fa-check-circle':'circle-check','fa-check-double':'check-check',
+    'fa-chevron-left':'chevron-left','fa-chevron-right':'chevron-right','fa-chevron-up':'chevron-up','fa-circle':'circle',
+    'fa-clock':'clock','fa-cloud':'cloud','fa-cog':'settings','fa-comment':'message-circle','fa-comment-alt':'message-square',
+    'fa-comment-dots':'message-circle-more','fa-comment-slash':'message-square-off','fa-comments':'messages-square',
+    'fa-compress-alt':'minimize','fa-database':'database','fa-download':'download','fa-edit':'square-pen',
+    'fa-ellipsis-h':'ellipsis','fa-envelope':'mail','fa-envelope-open-text':'mail-open','fa-exclamation-circle':'circle-alert',
+    'fa-exclamation-triangle':'triangle-alert','fa-expand':'maximize','fa-expand-alt':'maximize-2','fa-expand-arrows-alt':'move',
+    'fa-eye':'eye','fa-eye-slash':'eye-off','fa-feather-alt':'feather','fa-file-export':'file-up','fa-file-import':'file-down',
+    'fa-folder':'folder','fa-folder-open':'folder-open','fa-font':'type','fa-ghost':'ghost','fa-gift':'gift',
+    'fa-hand-sparkles':'hand-heart','fa-heart':'heart','fa-hourglass-half':'hourglass','fa-id-badge':'badge-check',
+    'fa-image':'image','fa-images':'images','fa-inbox':'inbox','fa-info-circle':'info','fa-keyboard':'keyboard',
+    'fa-laugh-beam':'smile','fa-layer-group':'layers','fa-link':'link','fa-list-check':'list-check','fa-magic':'wand-sparkles',
+    'fa-minus':'minus','fa-minus-square':'square-minus','fa-moon':'moon','fa-music':'music','fa-newspaper':'newspaper',
+    'fa-paint-brush':'paintbrush','fa-paint-roller':'paint-roller','fa-palette':'palette','fa-paper-plane':'send',
+    'fa-pen':'pen','fa-pencil-alt':'pencil','fa-phone-slash':'phone-off','fa-play':'play','fa-plus':'plus',
+    'fa-portrait':'contact-round','fa-random':'shuffle','fa-recycle':'recycle','fa-redo':'redo','fa-redo-alt':'refresh-ccw',
+    'fa-reply':'reply','fa-satellite-dish':'radio-tower','fa-save':'save','fa-scroll':'scroll','fa-search':'search',
+    'fa-seedling':'sprout','fa-sliders-h':'sliders-horizontal','fa-smile':'smile','fa-sparkles':'sparkles','fa-square':'square',
+    'fa-star':'star','fa-star-and-crescent':'moon-star','fa-sticky-note':'notebook-pen','fa-sun':'sun','fa-swatchbook':'swatch-book',
+    'fa-sync-alt':'refresh-cw','fa-tag':'tag','fa-th-large':'layout-grid','fa-times':'x','fa-toggle-on':'toggle-right',
+    'fa-tools':'wrench','fa-trash':'trash','fa-trash-alt':'trash-2','fa-undo':'undo','fa-upload':'upload',
+    'fa-user':'user','fa-user-circle':'circle-user','fa-user-edit':'user-round-pen','fa-users':'users','fa-video':'video',
+    'fa-volume-up':'volume-2'
+  };
+  function convert(root) {
+    if (!window.lucide || !root) return;
+    const nodes = [];
+    if (root.matches && root.matches('i[class*="fa-"]')) nodes.push(root);
+    if (root.querySelectorAll) nodes.push(...root.querySelectorAll('i[class*="fa-"]'));
+    nodes.forEach(old => {
+      if (old.dataset.refinedIcon === '1') return;
+      const key = [...old.classList].find(c => iconMap[c]);
+      if (!key) return;
+      const svg = document.createElement('i');
+      svg.setAttribute('data-lucide', iconMap[key]);
+      svg.className = 'feature-icon-svg';
+      if (old.getAttribute('style')) svg.setAttribute('style', old.getAttribute('style'));
+      if (old.getAttribute('title')) svg.setAttribute('title', old.getAttribute('title'));
+      if (old.getAttribute('aria-label')) svg.setAttribute('aria-label', old.getAttribute('aria-label'));
+      old.replaceWith(svg);
+    });
+    window.lucide.createIcons({ attrs: { class: 'feature-icon-svg', 'stroke-width': 1.7, 'aria-hidden': 'true' } });
+  }
+  function start() {
+    convert(document);
+    const observer = new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(n => {
+      if (n.nodeType === 1) convert(n);
+    })));
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+  window.addEventListener('load', () => convert(document), { once: true });
+})();
+</script>
 </body>
 </html>
