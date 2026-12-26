@@ -12103,3 +12103,10 @@
   position:relative!important;
   vertical-align:middle!important;
 }
+
+/* Between Us palette refinement: true orange + clear sky blue, no pink/purple midpoint. */
+:is(.action-btn > i,.input-btn > i,.collapsed-extra-btn > i,.cs-tab > i,.sidebar-btn > i,.fl-tab > i,.stats-nav-btn > i,.view-switch-btn > i,.calendar-nav-btn > i)::after{
+  background:linear-gradient(115deg,#F28C45 0%,#F5A05B 42%,#6CA6D9 100%)!important;
+}
+/* Replace the settings gear with a clean, balanced outline. */
+:is(.action-btn > i.fa-cog,.input-btn > i.fa-cog,.collapsed-extra-btn > i.fa-cog,.cs-tab > i.fa-cog,.sidebar-btn > i.fa-cog,.fl-tab > i.fa-cog,.stats-nav-btn > i.fa-cog,.view-switch-btn > i.fa-cog,.calendar-nav-btn > i.fa-cog){--between-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%202h4l.6%202.5a7.8%207.8%200%200%201%201.7%201l2.4-1%202%203.5-1.8%201.8a8%208%200%200%201%200%202l1.8%201.8-2%203.5-2.4-1a7.8%207.8%200%200%201-1.7%201L14%2022h-4l-.6-2.5a7.8%207.8%200%200%201-1.7-1l-2.4%201-2-3.5%201.8-1.8a8%208%200%200%201%200-2L3.3%208.4l2-3.5%202.4%201a7.8%207.8%200%200%201%201.7-1L10%202Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E")!important;}
