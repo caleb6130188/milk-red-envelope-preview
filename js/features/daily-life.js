@@ -9,7 +9,6 @@
   const STORAGE_CARDS = 'partnerDailyLifeCardsV1';
   const STORAGE_EVENTS = 'partnerDailyLifeEventsV1';
   const STORAGE_SCHEDULE = 'partnerDailyLifeScheduleV1';
-  const STORAGE_DISABLED = 'partnerDailyLifeDisabledV1';
   const STORAGE_SETTINGS = 'partnerDailyLifeSettingsV1';
   const FESTIVALS = {
     '1-1': '元旦',
@@ -267,9 +266,8 @@
     if (changed) { await write(STORAGE_SCHEDULE, schedule); await write(STORAGE_EVENTS, events); }
   }
   async function tick() {
-    const now = Date.now() + 8 * 3600000;
-    // All persisted timestamps are UTC epoch values; the offset is used only for calendar calculations.
-    addFestivalIfNeeded(now - 8 * 3600000);
+    // All persisted timestamps are UTC epoch values; Beijing time is used only for calendar calculations.
+    addFestivalIfNeeded(Date.now());
     await runDueSchedule(Date.now());
   }
   async function init() {
@@ -280,11 +278,8 @@
     events = await read(STORAGE_EVENTS, events);
     autoSettings = { ...autoSettings, ...(await read(STORAGE_SETTINGS, {})) };
     renderAutoSettings();
-    const disabled = await read(STORAGE_DISABLED, false);
-    if (!disabled) {
-      await tick();
-      timer = setInterval(tick, 60000);
-    }
+    await tick();
+    timer = setInterval(tick, 60000);
     document.querySelectorAll('[data-daily-card-type]').forEach(btn => btn.addEventListener('click', () => {
       activeType = btn.dataset.dailyCardType;
       document.querySelectorAll('[data-daily-card-type]').forEach(x => x.classList.toggle('active', x === btn));
