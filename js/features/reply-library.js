@@ -186,7 +186,7 @@ function renderReplyLibraryRaf() {
 }
 
 function renderReplyLibrary() {
-    if (currentMajorTab === 'announcement' || currentMajorTab === 'dailyCards') return;
+    if (currentMajorTab === 'dailyCards') return;
     const list = document.getElementById('custom-replies-list');
     const titleEl = document.getElementById('cr-modal-title');
     if (!list) return;
@@ -2248,10 +2248,6 @@ function initReplyLibraryListeners() {
             btn.classList.add('active');
             currentMajorTab = btn.dataset.major;
 
-            if (currentMajorTab === 'announcement') {
-                if (typeof window.switchToAnnouncementPanel === 'function') window.switchToAnnouncementPanel();
-                return;
-            }
             if (currentMajorTab === 'dailyCards') {
                 const listArea = document.getElementById('custom-replies-list');
                 const dailyCardsPanel = document.getElementById('daily-cards-panel');
