@@ -181,14 +181,12 @@
     const tabs = document.getElementById('cr-sub-tabs');
     const toolbar = document.getElementById('cr-toolbar');
     const add = document.getElementById('add-custom-reply');
-    const dailyAdd = document.getElementById('daily-card-add-footer');
     const title = document.getElementById('cr-modal-title');
     if (panel) panel.style.display = 'block';
     if (list) list.style.display = 'none';
     if (tabs) tabs.style.display = 'none';
     if (toolbar) toolbar.style.display = 'none';
-    if (add) add.style.display = 'none';
-    if (dailyAdd) dailyAdd.style.display = 'flex';
+    if (add) add.style.display = '';
     if (title) title.textContent = '日常字卡';
     const bulk = document.getElementById('daily-card-bulk-input');
     if (bulk) bulk.value = '';
@@ -311,11 +309,6 @@
     }
     renderCardList();
     renderAutoSettings();
-    const dailyAddFooter = document.getElementById('daily-card-add-footer');
-    if (dailyAddFooter && !dailyAddFooter.dataset.bound) {
-      dailyAddFooter.dataset.bound = '1';
-      dailyAddFooter.addEventListener('click', () => openDailyCardAddModal());
-    }
     await tick();
     timer = setInterval(tick, 60000);
     document.querySelectorAll('[data-daily-card-type]').forEach(btn => btn.addEventListener('click', () => {
