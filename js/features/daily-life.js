@@ -62,7 +62,8 @@
   let cards = { mood: [], status: [], weather: [] };
   let events = [];
   let activeType = 'mood';
-  let autoSettings = { minHours: 2, maxHours: 8, minProbability: 65, maxProbability: 65 };
+  const DEFAULT_AUTO_SETTINGS = { minHours: 2, maxHours: 8, minProbability: 65, maxProbability: 65 };
+  let autoSettings = { mood: { ...DEFAULT_AUTO_SETTINGS }, status: { ...DEFAULT_AUTO_SETTINGS }, weather: { ...DEFAULT_AUTO_SETTINGS } };
   let initialized = false;
   let timer = null;
 
@@ -121,38 +122,29 @@
     if (!list) return;
     list.innerHTML = '';
     const rows = cards[activeType] || [];
-    if (!rows.length) {
-      list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-secondary);font-size:13px;">还没有字卡</div>';
-      return;
-    }
+    if (!rows.length) { list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-secondary);font-size:13px;">还没有字卡</div>'; return; }
     rows.forEach((item, index) => {
       const row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border-color);border-radius:11px;background:var(--secondary-bg);';
-      const label = document.createElement('div');
-      label.textContent = item.text;
-      label.style.cssText = 'flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--text-primary);' + (item.enabled ? '' : 'opacity:.45;text-decoration:line-through;');
-      const actions = document.createElement('div');
-      actions.style.cssText = 'display:flex;gap:4px;flex-shrink:0;';
-      const makeButton = (text, title, action) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.textContent = text; b.title = title;
-        b.style.cssText = 'border:1px solid var(--border-color);border-radius:7px;background:transparent;color:var(--text-secondary);padding:5px 7px;font-size:11px;';
-        b.addEventListener('click', action); return b;
-      };
-      actions.appendChild(makeButton(item.enabled ? '停用' : '启用', '启用或停用', async () => {
-        item.enabled = !item.enabled; await persistCards(); renderCardList();
-      }));
-      actions.appendChild(makeButton('编辑', '编辑字卡', async () => {
+      row.className = 'rl-card';
+      row.innerHTML = `<div class="daily-card-text" style="flex:1;min-width:0;\${item.enabled ? '' : 'opacity:0.4;text-decoration:line-through;'}"></div>
+        <div class="rl-card-actions">
+          <button class="rl-act-btn \${item.enabled ? '' : 'active'}" data-action="toggle" title="\${item.enabled ? '停用' : '启用'}">\${item.enabled ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>'}</button>
+          <button class="rl-act-btn" data-action="edit" title="编辑"><i class="fas fa-pen"></i></button>
+          <button class="rl-act-btn danger" data-action="delete" title="删除"><i class="fas fa-trash"></i></button>
+        </div>`;
+      row.querySelector('.daily-card-text').textContent = item.text;
+      row.querySelector('[data-action="toggle"]').onclick = async () => { item.enabled = !item.enabled; await persistCards(); renderCardList(); };
+      row.querySelector('[data-action="edit"]').onclick = async () => {
         const value = prompt('编辑字卡内容', item.text);
         if (value === null) return;
         if (!value.trim()) { notify('字卡内容不能为空', 'warning'); return; }
         item.text = value.trim(); await persistCards(); renderCardList();
-      }));
-      actions.appendChild(makeButton('删除', '删除字卡', async () => {
+      };
+      row.querySelector('[data-action="delete"]').onclick = async () => {
         if (!confirm('确定删除这条字卡吗？')) return;
         cards[activeType].splice(index, 1); await persistCards(); renderCardList();
-      }));
-      row.append(label, actions); list.appendChild(row);
+      };
+      list.appendChild(row);
     });
   }
   async function persistCards() { await write(STORAGE_CARDS, cards); }
@@ -242,21 +234,22 @@
     }
   }
   function nextRandom(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
-  function nextIntervalMs() { return nextRandom(autoSettings.minHours, autoSettings.maxHours) * 3600000; }
-  function currentRecordProbability() { return nextRandom(autoSettings.minProbability, autoSettings.maxProbability) / 100; }
+  function nextIntervalMs(typeKey) { const s = autoSettings[typeKey] || DEFAULT_AUTO_SETTINGS; return nextRandom(s.minHours, s.maxHours) * 3600000; }
+  function currentRecordProbability(typeKey) { const s = autoSettings[typeKey] || DEFAULT_AUTO_SETTINGS; return nextRandom(s.minProbability, s.maxProbability) / 100; }
   function renderAutoSettings() {
-    const map = [['daily-min-hours', 'minHours'], ['daily-max-hours', 'maxHours'], ['daily-min-probability', 'minProbability'], ['daily-max-probability', 'maxProbability']];
-    map.forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.value = autoSettings[key]; });
+    const s = autoSettings[activeType] || DEFAULT_AUTO_SETTINGS;
+    [['daily-min-hours','minHours'],['daily-max-hours','maxHours'],['daily-min-probability','minProbability'],['daily-max-probability','maxProbability']].forEach(([id,key]) => { const el=document.getElementById(id); if(el) el.value=s[key]; });
+    const title=document.getElementById('daily-auto-settings-title'); if(title) title.textContent=TYPES.find(t=>t.key===activeType).label+'自动记录设置';
   }
   function choosePeriod() { return ['凌晨', '上午', '中午', '下午', '晚上'][Math.floor(Math.random() * 5)]; }
   async function runDueSchedule(now) {
     let schedule = await read(STORAGE_SCHEDULE, {});
     let changed = false;
     for (const type of TYPES) {
-      if (!schedule[type.key]) schedule[type.key] = now + nextIntervalMs();
+      if (!schedule[type.key]) schedule[type.key] = now + nextIntervalMs(type.key);
       if (now < schedule[type.key]) continue;
       const enabled = (cards[type.key] || []).filter(c => c.enabled && c.text.trim());
-      if (enabled.length && Math.random() < currentRecordProbability()) {
+      if (enabled.length && Math.random() < currentRecordProbability(type.key)) {
         const selected = enabled[Math.floor(Math.random() * enabled.length)];
         // If the page was closed when a schedule became due, record now rather than
         // backdating an event into an already expired 36-hour cycle.
@@ -267,7 +260,7 @@
           changed = true;
         }
       }
-      schedule[type.key] = now + nextIntervalMs();
+      schedule[type.key] = now + nextIntervalMs(type.key);
       changed = true;
     }
     if (changed) { await write(STORAGE_SCHEDULE, schedule); await write(STORAGE_EVENTS, events); }
@@ -283,14 +276,18 @@
     initialized = true;
     cards = await read(STORAGE_CARDS, cards);
     events = await read(STORAGE_EVENTS, events);
-    autoSettings = { ...autoSettings, ...(await read(STORAGE_SETTINGS, {})) };
+    const savedSettings = await read(STORAGE_SETTINGS, null);
+    if (savedSettings) {
+      if (savedSettings.minHours !== undefined) autoSettings = { mood:{...DEFAULT_AUTO_SETTINGS,...savedSettings}, status:{...DEFAULT_AUTO_SETTINGS,...savedSettings}, weather:{...DEFAULT_AUTO_SETTINGS,...savedSettings} };
+      else autoSettings = { mood:{...DEFAULT_AUTO_SETTINGS,...(savedSettings.mood||{})}, status:{...DEFAULT_AUTO_SETTINGS,...(savedSettings.status||{})}, weather:{...DEFAULT_AUTO_SETTINGS,...(savedSettings.weather||{})} };
+    }
     renderAutoSettings();
     await tick();
     timer = setInterval(tick, 60000);
     document.querySelectorAll('[data-daily-card-type]').forEach(btn => btn.addEventListener('click', () => {
       activeType = btn.dataset.dailyCardType;
       document.querySelectorAll('[data-daily-card-type]').forEach(x => x.classList.toggle('active', x === btn));
-      renderCardList();
+      renderCardList(); renderAutoSettings();
     }));
     const settingsSave = document.getElementById('daily-settings-save');
     if (settingsSave) settingsSave.addEventListener('click', async () => {
@@ -301,12 +298,12 @@
           next.minProbability < 0 || next.maxProbability > 100 || next.minProbability > next.maxProbability) {
         notify('请检查设置范围：间隔为 1–168 小时，概率为 0–100%，且最小值不能大于最大值。', 'warning'); return;
       }
-      autoSettings = next;
+      autoSettings[activeType] = next;
       await write(STORAGE_SETTINGS, autoSettings);
       const schedule = await read(STORAGE_SCHEDULE, {});
-      for (const type of TYPES) schedule[type.key] = Date.now() + nextIntervalMs();
+      schedule[activeType] = Date.now() + nextIntervalMs(activeType);
       await write(STORAGE_SCHEDULE, schedule);
-      notify('自动记录设置已保存');
+      notify(TYPES.find(t=>t.key===activeType).label+'自动记录设置已保存');
     });
     const save = document.getElementById('daily-card-bulk-save');
     if (save) save.addEventListener('click', async () => {
