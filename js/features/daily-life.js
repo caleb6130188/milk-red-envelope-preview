@@ -117,6 +117,33 @@
   }
   function notify(msg, kind) { if (typeof showNotification === 'function') showNotification(msg, kind || 'success'); }
 
+  function openDailyCardAddModal() {
+    const type = activeType;
+    const label = TYPES.find(t => t.key === type).label;
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.48);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px);';
+    const panel = document.createElement('div');
+    panel.style.cssText = 'width:min(520px,100%);max-height:82vh;display:flex;flex-direction:column;background:var(--secondary-bg);border:1px solid var(--border-color);border-radius:20px;padding:18px;box-shadow:0 18px 55px rgba(0,0,0,.24);';
+    panel.innerHTML = '<div style="font-size:16px;font-weight:700;margin-bottom:6px;">新增' + label + '字卡</div>' +
+      '<div style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">每行一条，支持一次添加多条</div>' +
+      '<textarea id="daily-card-add-input" rows="10" placeholder="在此输入内容，每行一条…" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--border-color);border-radius:13px;background:var(--primary-bg);color:var(--text-primary);font-size:13px;line-height:1.6;resize:vertical;"></textarea>' +
+      '<div id="daily-card-add-count" style="font-size:11px;color:var(--text-secondary);margin-top:6px;">0 条</div>' +
+      '<div style="padding-top:14px;display:flex;gap:10px;"><button id="daily-card-add-cancel" style="flex:1;padding:12px;border:1.5px solid var(--border-color);border-radius:13px;background:none;color:var(--text-secondary);">取消</button><button id="daily-card-add-confirm" style="flex:2;padding:12px;border:0;border-radius:13px;background:var(--accent-color);color:#fff;font-weight:700;">添加</button></div>';
+    overlay.appendChild(panel); document.body.appendChild(overlay);
+    const input = panel.querySelector('#daily-card-add-input');
+    const count = panel.querySelector('#daily-card-add-count');
+    input.addEventListener('input', () => { count.textContent = input.value.split(String.fromCharCode(10)).filter(x => x.trim()).length + ' 条'; });
+    const close = () => overlay.remove();
+    panel.querySelector('#daily-card-add-cancel').onclick = close;
+    overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+    panel.querySelector('#daily-card-add-confirm').onclick = async () => {
+      const lines = input.value.split(String.fromCharCode(10)).map(x => x.trim()).filter(Boolean);
+      if (!lines.length) { notify('请输入字卡内容', 'warning'); return; }
+      cards[type] = cards[type] || [];
+      lines.forEach(text => cards[type].push({ id:'card-' + Date.now() + '-' + Math.random().toString(36).slice(2,8), text, enabled:true }));
+      await persistCards(); close(); renderCardList(); notify('已添加 ' + lines.length + ' 条字卡');
+    };
+  }
   function renderCardList() {
     const list = document.getElementById('daily-card-list');
     if (!list) return;
@@ -258,24 +285,15 @@
         if (at >= bounds.start && at < bounds.end) {
           events.push({ id: type.key + '-' + at + '-' + Math.random().toString(36).slice(2, 8), kind: 'entry', type: type.key, text: selected.text, at, recordDate: date, period: choosePeriod() });
           changed = true;
-        }
-      }
-      schedule[type.key] = now + nextIntervalMs(type.key);
-      changed = true;
-    }
-    if (changed) { await write(STORAGE_SCHEDULE, schedule); await write(STORAGE_EVENTS, events); }
-  }
-  async function tick() {
-    // All persisted timestamps are UTC epoch values; Beijing time is used only for calendar calculations.
-    addFestivalIfNeeded(Date.now());
-    await runDueSchedule(Date.now());
-  }
-  async function init() {
-    if (initialized || !window.localforage) return;
-    try { scopedKey(STORAGE_CARDS); } catch (_) { setTimeout(init, 250); return; }
-    initialized = true;
-    cards = await read(STORAGE_CARDS, cards);
-    events = await read(STORAGE_EVENTS, events);
+    const addButton = document.getElementById('add-custom-reply');
+    if (addButton && !addButton.dataset.dailyAddBound) {
+      addButton.dataset.dailyAddBound = '1';
+      addButton.addEventListener('click', event => {
+        const panel = document.getElementById('daily-cards-panel');
+        if (!panel || panel.style.display === 'none') return;
+        event.preventDefault(); event.stopImmediatePropagation(); openDailyCardAddModal();
+      }, true);
+    }t read(STORAGE_EVENTS, events);
     const savedSettings = await read(STORAGE_SETTINGS, null);
     if (savedSettings) {
       if (savedSettings.minHours !== undefined) autoSettings = { mood:{...DEFAULT_AUTO_SETTINGS,...savedSettings}, status:{...DEFAULT_AUTO_SETTINGS,...savedSettings}, weather:{...DEFAULT_AUTO_SETTINGS,...savedSettings} };
