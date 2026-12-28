@@ -332,16 +332,10 @@
       await write(STORAGE_SCHEDULE, schedule);
       notify(TYPES.find(t => t.key === activeType).label + '自动记录设置已保存');
     });
-    const addButton = document.getElementById('add-custom-reply');
-    if (addButton && !addButton.dataset.dailyAddBound) {
-      addButton.dataset.dailyAddBound = '1';
-      addButton.addEventListener('click', event => {
-        const panel = document.getElementById('daily-cards-panel');
-        if (!panel || panel.style.display === 'none' || !panel.offsetParent) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        openDailyCardAddModal();
-      }, true);
+    const addButton = document.getElementById('daily-card-add-button');
+    if (addButton && !addButton.dataset.bound) {
+      addButton.dataset.bound = '1';
+      addButton.addEventListener('click', () => openDailyCardAddModal());
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
