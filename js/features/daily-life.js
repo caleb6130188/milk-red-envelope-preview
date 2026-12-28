@@ -263,6 +263,33 @@
       list.appendChild(row);
     });
   }
+  window.deduplicateDailyLifeCardsAgainst = async function (existingTexts) {
+    const normalize = value => typeof normalizeStringStrict === 'function'
+      ? normalizeStringStrict(String(value || ''))
+      : String(value || '').trim().toLowerCase().replace(/\\s+/g, ' ');
+    const seen = new Set((existingTexts || []).map(normalize).filter(Boolean));
+    let removedCount = 0;
+    TYPES.forEach(type => {
+      const kept = [];
+      (cards[type.key] || []).forEach(card => {
+        const normalized = normalize(card && card.text);
+        if (!normalized || seen.has(normalized)) {
+          removedCount++;
+          return;
+        }
+        seen.add(normalized);
+        kept.push(card);
+      });
+      cards[type.key] = kept;
+    });
+    if (removedCount > 0) {
+      const saved = await persistCards();
+      if (!saved) throw new Error('日常字卡查重结果保存失败');
+      renderCardList();
+    }
+    return { removedCount };
+  };
+
   async function persistCards() {
     const ok = await writeStableData(STORAGE_CARDS_STABLE, cards);
     if (!ok) notify('字卡保存失败，请检查浏览器存储空间或隐私设置后重试。', 'error');
