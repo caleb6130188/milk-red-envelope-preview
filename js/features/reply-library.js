@@ -1743,12 +1743,11 @@ function _showImportUI(data) {
                         data.customStatusGroups.forEach(dg => {
                             if (!window.customStatusGroups.find(g => g.name === dg.name)) window.customStatusGroups.push(dg);
                         });
-                    
+                    }
                 });
             }
             throttledSaveData();
             if (typeof renderReplyLibrary === 'function') renderReplyLibrary();
-            if (typeof window.renderAnnStatusPool === 'function') window.renderAnnStatusPool();
             showNotification(`✓ 导入成功（${overwrite ? '覆盖' : '追加'}）${totalAdded > 0 ? `，共 ${totalAdded} 条` : ''}`, 'success', 3000);
         } catch (err) {
             console.error('字卡导入失败:', err);
