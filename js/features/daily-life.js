@@ -1,9 +1,8 @@
-/* Daily Life: independent partner timeline and three independent card libraries. */
+/* Daily Life: independent partner timeline with merged mood/status and separate weather libraries. */
 (function () {
   'use strict';
   const TYPES = [
-    { key: 'mood', label: '心情' },
-    { key: 'status', label: '状态' },
+    { key: 'mood', label: '心情与状态' },
     { key: 'weather', label: '天气' }
   ];
   const STORAGE_CARDS = 'partnerDailyLifeCardsV1';
@@ -59,11 +58,11 @@
     '12-25': '圣诞节',
     '12-31': '跨年夜'
   };
-  let cards = { mood: [], status: [], weather: [] };
+  let cards = { mood: [], weather: [] };
   let events = [];
   let activeType = 'mood';
   const DEFAULT_AUTO_SETTINGS = { minHours: 2, maxHours: 8, minProbability: 65, maxProbability: 65 };
-  let autoSettings = { mood: { ...DEFAULT_AUTO_SETTINGS }, status: { ...DEFAULT_AUTO_SETTINGS }, weather: { ...DEFAULT_AUTO_SETTINGS } };
+  let autoSettings = { mood: { ...DEFAULT_AUTO_SETTINGS }, weather: { ...DEFAULT_AUTO_SETTINGS } };
   let initialized = false;
   let timer = null;
 
@@ -261,7 +260,7 @@
     }
   }
   function nextRandom(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
-  function nextIntervalMs(typeKey) { const s = autoSettings[typeKey] || DEFAULT_AUTO_SETTINGS; return nextRandom(s.minHours, s.maxHours) * 3600000; }
+  function nextIntervalMs(typeKey) { const s = autoSettings[typeKey === 'status' ? 'mood' : typeKey] || DEFAULT_AUTO_SETTINGS; return nextRandom(s.minHours, s.maxHours) * 3600000; }
   function currentRecordProbability(typeKey) { const s = autoSettings[typeKey] || DEFAULT_AUTO_SETTINGS; return nextRandom(s.minProbability, s.maxProbability) / 100; }
   function renderAutoSettings() {
     const s = autoSettings[activeType] || DEFAULT_AUTO_SETTINGS;
@@ -297,15 +296,40 @@
   async function init() {
     if (initialized) return;
     initialized = true;
-    cards = await read(STORAGE_CARDS, { mood: [], status: [], weather: [] });
+    const savedCards = await read(STORAGE_CARDS, { mood: [], status: [], weather: [] });
+    // Migrate both former libraries into one shared mood/status library.
+    const mergedMoodCards = [...(savedCards.mood || []), ...(savedCards.status || [])];
+    const seenCardIds = new Set();
+    cards = {
+      mood: mergedMoodCards.filter(card => {
+        const id = card.id || card.text;
+        if (seenCardIds.has(id)) return false;
+        seenCardIds.add(id);
+        return true;
+      }),
+      weather: savedCards.weather || []
+    };
+    await write(STORAGE_CARDS, { mood: cards.mood, status: [], weather: cards.weather });
     events = await read(STORAGE_EVENTS, []);
+    events.forEach(event => { if (event.type === 'status') event.type = 'mood'; });
+    await write(STORAGE_EVENTS, events);
     const savedSettings = await read(STORAGE_SETTINGS, null);
     if (savedSettings) {
       if (savedSettings.minHours !== undefined) {
-        autoSettings = { mood: { ...DEFAULT_AUTO_SETTINGS, ...savedSettings }, status: { ...DEFAULT_AUTO_SETTINGS, ...savedSettings }, weather: { ...DEFAULT_AUTO_SETTINGS, ...savedSettings } };
+        autoSettings = { mood: { ...DEFAULT_AUTO_SETTINGS, ...savedSettings }, weather: { ...DEFAULT_AUTO_SETTINGS, ...savedSettings } };
       } else {
-        autoSettings = { mood: { ...DEFAULT_AUTO_SETTINGS, ...(savedSettings.mood || {}) }, status: { ...DEFAULT_AUTO_SETTINGS, ...(savedSettings.status || {}) }, weather: { ...DEFAULT_AUTO_SETTINGS, ...(savedSettings.weather || {}) } };
+        autoSettings = {
+          mood: { ...DEFAULT_AUTO_SETTINGS, ...(savedSettings.mood || savedSettings.status || {}) },
+          weather: { ...DEFAULT_AUTO_SETTINGS, ...(savedSettings.weather || {}) }
+        };
       }
+      await write(STORAGE_SETTINGS, autoSettings);
+    }
+    const savedSchedule = await read(STORAGE_SCHEDULE, {});
+    if (savedSchedule.status) {
+      savedSchedule.mood = savedSchedule.mood ? Math.min(savedSchedule.mood, savedSchedule.status) : savedSchedule.status;
+      delete savedSchedule.status;
+      await write(STORAGE_SCHEDULE, savedSchedule);
     }
     renderCardList();
     renderAutoSettings();
