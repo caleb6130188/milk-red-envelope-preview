@@ -2077,11 +2077,13 @@ function initReplyLibraryListeners() {
             const listArea = document.getElementById('custom-replies-list');
             const subTabs  = document.getElementById('cr-sub-tabs');
             const addBtn2  = document.getElementById('add-custom-reply');
+            const dailyAddFooter2 = document.getElementById('daily-card-add-footer');
             const batchTb  = document.getElementById('batch-ops-toolbar');
             if (dailyCardsPanel) dailyCardsPanel.style.display = 'none';
             if (listArea)  listArea.style.display = '';
             if (subTabs)   subTabs.style.display = '';
             if (addBtn2)   addBtn2.style.display = '';
+            if (dailyAddFooter2) dailyAddFooter2.style.display = 'none';
             if (batchTb)   batchTb.style.display = '';
             document.querySelectorAll('.sidebar-btn').forEach(b => {
                 b.classList.toggle('active', b.dataset.major === 'reply');
@@ -2102,11 +2104,13 @@ function initReplyLibraryListeners() {
                 const dailyCardsPanel = document.getElementById('daily-cards-panel');
                 const subTabs = document.getElementById('cr-sub-tabs');
                 const addBtn = document.getElementById('add-custom-reply');
+                const dailyAddFooter = document.getElementById('daily-card-add-footer');
                 const toolbar = document.getElementById('cr-toolbar');
                 if (listArea) listArea.style.display = 'none';
                 if (dailyCardsPanel) dailyCardsPanel.style.display = 'block';
                 if (subTabs) subTabs.style.display = 'none';
-                if (addBtn) { addBtn.style.display = ''; addBtn.innerHTML = '<i class="fas fa-plus"></i> 新增'; }
+                if (addBtn) addBtn.style.display = 'none';
+                if (dailyAddFooter) dailyAddFooter.style.display = 'flex';
                 if (toolbar) toolbar.style.display = 'none';
                 if (typeof window.openDailyCardsPanel === 'function') window.openDailyCardsPanel();
                 return;
@@ -2117,12 +2121,14 @@ function initReplyLibraryListeners() {
             const crToolbar = document.getElementById('cr-toolbar');
             const subTabs = document.getElementById('cr-sub-tabs');
             const addBtn = document.getElementById('add-custom-reply');
+            const dailyAddFooter = document.getElementById('daily-card-add-footer');
             const titleEl = document.getElementById('cr-modal-title');
             if (listArea) listArea.style.display = '';
             if (dailyCardsPanel) dailyCardsPanel.style.display = 'none';
             if (crToolbar) crToolbar.style.display = '';
             if (subTabs) subTabs.style.display = '';
             if (addBtn) addBtn.style.display = '';
+            if (dailyAddFooter) dailyAddFooter.style.display = 'none';
             if (titleEl) titleEl.textContent = '内容管理';
 
             _batchModeActive = false;
