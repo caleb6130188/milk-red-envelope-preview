@@ -12,7 +12,7 @@
   const STORAGE_DISABLED = 'partnerDailyLifeDisabledV1';
   const FESTIVALS = {
     '1-1': '元旦', '2-14': '情人节', '5-1': '劳动节', '5-4': '青年节',
-    '6-1': '儿童节', '10-1': '国庆节', '12-24': '平安夜', '12-25': '圣诞节',
+    '6-1': '儿童节', '10-1': '国庆节', '12-22': '冬至', '12-24': '平安夜', '12-25': '圣诞节',
     '12-31': '跨年夜'
   };
   let cards = { mood: [], status: [], weather: [] };
@@ -160,12 +160,15 @@
     events.push({ id: 'festival-' + key + '-' + name, kind: 'festival', text: name, at: now, recordDate: key });
     write(STORAGE_EVENTS, events);
     const chat = document.getElementById('chat-messages') || document.getElementById('messages-container');
-    if (chat && !document.getElementById('daily-life-festival-hint')) {
-      const hint = document.createElement('div');
-      hint.id = 'daily-life-festival-hint';
+    if (chat) {
+      let hint = document.getElementById('daily-life-festival-hint');
+      if (!hint) {
+        hint = document.createElement('div');
+        hint.id = 'daily-life-festival-hint';
+        hint.style.cssText = 'text-align:center;font-size:11px;color:var(--text-secondary);padding:6px 10px;';
+      }
       hint.textContent = '今天是' + name;
-      hint.style.cssText = 'text-align:center;font-size:11px;color:var(--text-secondary);padding:6px 10px;';
-      chat.prepend(hint);
+      if (hint.parentElement !== chat) chat.prepend(hint);
     }
   }
   function nextRandom(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
