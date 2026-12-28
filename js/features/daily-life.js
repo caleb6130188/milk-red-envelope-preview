@@ -206,13 +206,20 @@
     });
   }
   window.openPartnerDailyLife = function () {
-    renderTimeline();
     const modal = document.getElementById('partner-daily-life-modal');
-    if (modal) { modal.classList.remove('hidden'); modal.style.display = 'flex'; }
+    if (!modal) return;
+    renderTimeline();
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+    document.body.classList.add('partner-daily-life-open');
   };
   window.closePartnerDailyLife = function () {
     const modal = document.getElementById('partner-daily-life-modal');
-    if (modal) { modal.classList.add('hidden'); modal.style.display = 'none'; }
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+    document.body.classList.remove('partner-daily-life-open');
   };
 
   function addFestivalIfNeeded(now) {
