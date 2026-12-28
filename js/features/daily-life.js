@@ -186,7 +186,7 @@
     if (list) list.style.display = 'none';
     if (tabs) tabs.style.display = 'none';
     if (toolbar) toolbar.style.display = 'none';
-    if (add) add.style.display = 'none';
+    if (add) { add.style.display = ''; add.style.flex = '1'; add.innerHTML = '<i class="fas fa-plus"></i> 新增'; }
     if (title) title.textContent = '日常字卡';
     const bulk = document.getElementById('daily-card-bulk-input');
     if (bulk) bulk.value = '';
