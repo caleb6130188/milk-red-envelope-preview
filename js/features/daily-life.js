@@ -249,11 +249,12 @@
     for (const type of TYPES) {
       if (!schedule[type.key]) schedule[type.key] = now + nextIntervalMs();
       if (now < schedule[type.key]) continue;
-      const due = schedule[type.key];
       const enabled = (cards[type.key] || []).filter(c => c.enabled && c.text.trim());
       if (enabled.length && Math.random() < currentRecordProbability()) {
         const selected = enabled[Math.floor(Math.random() * enabled.length)];
-        const at = Math.min(due, now);
+        // If the page was closed when a schedule became due, record now rather than
+        // backdating an event into an already expired 36-hour cycle.
+        const at = now;
         const date = recordDate(at), bounds = cycleBounds(date);
         if (at >= bounds.start && at < bounds.end) {
           events.push({ id: type.key + '-' + at + '-' + Math.random().toString(36).slice(2, 8), kind: 'entry', type: type.key, text: selected.text, at, recordDate: date, period: choosePeriod() });
