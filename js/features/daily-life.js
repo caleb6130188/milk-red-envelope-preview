@@ -323,15 +323,17 @@
       await write(STORAGE_SCHEDULE, schedule);
       notify(TYPES.find(t=>t.key===activeType).label+'自动记录设置已保存');
     });
-    const save = document.getElementById('daily-card-bulk-save');
-    if (save) save.addEventListener('click', async () => {
-      const input = document.getElementById('daily-card-bulk-input');
-      const lines = (input?.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (!lines.length) { notify('请先输入字卡内容', 'warning'); return; }
-      cards[activeType] = cards[activeType] || [];
-      lines.forEach(text => cards[activeType].push({ id: 'card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8), text, enabled: true }));
-      await persistCards(); input.value = ''; renderCardList(); notify('已添加 ' + lines.length + ' 条字卡');
-    });
+    const addButton = document.getElementById('add-custom-reply');
+    if (addButton && !addButton.dataset.dailyAddBound) {
+      addButton.dataset.dailyAddBound = '1';
+      addButton.addEventListener('click', event => {
+        const panel = document.getElementById('daily-cards-panel');
+        if (!panel || panel.style.display === 'none' || !panel.offsetParent) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        openDailyCardAddModal();
+      }, true);
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();
