@@ -328,13 +328,14 @@
       }).format(new Date(ms));
     } catch (_) { return fmtTime(ms); }
   }
-  function formatPartnerTime(ms) {
-    try {
-      return new Intl.DateTimeFormat('zh-CN', {
-        timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-      }).format(new Date(ms));
-    } catch (_) { return fmtTime(ms); }
+  // Each partner entry gets one independent, uniformly random minute of the day.
+  // Store the result on the event so rerenders and history views never change it.
+  function randomPartnerTimeMinutes() { return Math.floor(Math.random() * 1440); }
+  function formatPartnerTime(minutes) {
+    const value = Number.isInteger(minutes) && minutes >= 0 && minutes < 1440
+      ? minutes : 0;
+    return String(Math.floor(value / 60)).padStart(2, '0') + ':' +
+      String(value % 60).padStart(2, '0');
   }
   function renderTimeline() {
     const root = document.getElementById('partner-daily-life-timeline');
@@ -405,7 +406,7 @@
             const local = document.createElement('div');
             local.textContent = '我 ' + formatLocalTime(ev.at);
             const partner = document.createElement('div');
-            partner.textContent = '对方 ' + formatPartnerTime(ev.at);
+            partner.textContent = '对方 ' + formatPartnerTime(ev.partnerTimeMinutes);
             times.append(local, partner);
             card.append(text, times);
             column.appendChild(card);
@@ -507,7 +508,8 @@
           const selected = enabled[Math.floor(Math.random() * enabled.length)];
           events.push({
             id: eventId, kind: 'entry', type: type.key, text: selected.text,
-            at: dueAt, recordDate: date, period: choosePeriod()
+            at: dueAt, recordDate: date, period: choosePeriod(),
+            partnerTimeMinutes: randomPartnerTimeMinutes()
           });
           existingIds.add(eventId);
           changed = true;
@@ -543,8 +545,18 @@
     };
     await writeStableData(STORAGE_CARDS_STABLE, { mood: cards.mood, weather: cards.weather });
     events = await readStableData(STORAGE_EVENTS_STABLE, STORAGE_EVENTS, []);
-    events.forEach(event => { if (event.type === 'status') event.type = 'mood'; });
-    await writeStableData(STORAGE_EVENTS_STABLE, events);
+    let migratedEvents = false;
+    events.forEach(event => {
+      if (event.type === 'status') { event.type = 'mood'; migratedEvents = true; }
+      // Assign legacy entries once, then persist the generated minute permanently.
+      if (event.kind === 'entry' &&
+          (!Number.isInteger(event.partnerTimeMinutes) ||
+           event.partnerTimeMinutes < 0 || event.partnerTimeMinutes >= 1440)) {
+        event.partnerTimeMinutes = randomPartnerTimeMinutes();
+        migratedEvents = true;
+      }
+    });
+    if (migratedEvents) await writeStableData(STORAGE_EVENTS_STABLE, events);
     const savedSettings = await readStableSettings();
     if (savedSettings) {
       if (savedSettings.minHours !== undefined) {
