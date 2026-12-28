@@ -1,4 +1,4 @@
-/* Daily Life: independent partner timeline with merged mood/status and separate weather libraries. */
+/* Daily Life: independent partner timeline and three independent card libraries. */
 (function () {
   'use strict';
   const TYPES = [
@@ -9,6 +9,10 @@
   const STORAGE_EVENTS = 'partnerDailyLifeEventsV1';
   const STORAGE_SCHEDULE = 'partnerDailyLifeScheduleV1';
   const STORAGE_SETTINGS = 'partnerDailyLifeSettingsV1';
+  const STORAGE_SETTINGS_STABLE = 'milk_partnerDailyLifeSettingsV2';
+  const STORAGE_CARDS_STABLE = 'milk_partnerDailyLifeCardsV2';
+  const STORAGE_EVENTS_STABLE = 'milk_partnerDailyLifeEventsV2';
+  const STORAGE_SCHEDULE_STABLE = 'milk_partnerDailyLifeScheduleV2';
   const FESTIVALS = {
     '1-1': '元旦',
     '1-5': '小寒',
@@ -111,8 +115,94 @@
     } catch (_) { return fallback; }
   }
   async function write(key, value) {
-    try { await localforage.setItem(scopedKey(key), value); }
-    catch (e) { console.warn('[DailyLife] save failed', e); }
+    try {
+      await localforage.setItem(scopedKey(key), value);
+      return true;
+    } catch (e) {
+      console.warn('[DailyLife] save failed', e);
+      return false;
+    }
+  }
+  // Persistent daily-life data must not depend on the active chat/session key.
+  async function readStableData(stableKey, legacyKey, fallback) {
+    try {
+      let value = await localforage.getItem(stableKey);
+      if (value != null) return value;
+
+      // Older builds stored daily-life data under a session-specific key.
+      // Search all matching legacy keys so a changed chat/session key does
+      // not strand cards that were saved in an earlier visit.
+      let legacyValues = [];
+      try {
+        const keys = await localforage.keys();
+        const matches = keys.filter(k => k === legacyKey || k.endsWith(legacyKey) || k.includes(legacyKey));
+        for (const key of matches) {
+          const item = await localforage.getItem(key);
+          if (item != null) legacyValues.push(item);
+        }
+      } catch (_) {}
+      if (!legacyValues.length) {
+        const item = await read(legacyKey, null);
+        if (item != null) legacyValues.push(item);
+      }
+
+      if (!legacyValues.length) return fallback;
+      if (legacyKey === STORAGE_CARDS) {
+        value = { mood: [], status: [], weather: [] };
+        for (const item of legacyValues) for (const type of ['mood','status','weather']) {
+          const existing = new Set(value[type].map(x => x.id || x.text));
+          (item[type] || []).forEach(card => {
+            const identity = card.id || card.text;
+            if (!existing.has(identity)) { value[type].push(card); existing.add(identity); }
+          });
+        }
+      } else if (legacyKey === STORAGE_EVENTS) {
+        const merged = new Map();
+        legacyValues.flat().forEach(event => { if (event && event.id) merged.set(event.id, event); });
+        value = Array.from(merged.values());
+      } else if (legacyKey === STORAGE_SCHEDULE) {
+        value = Object.assign({}, ...legacyValues);
+      } else {
+        value = legacyValues[legacyValues.length - 1];
+      }
+      await localforage.setItem(stableKey, value);
+      return value;
+    } catch (e) {
+      console.warn('[DailyLife] stable data read failed', stableKey, e);
+      return fallback;
+    }
+  }
+  async function writeStableData(stableKey, value) {
+    try {
+      await localforage.setItem(stableKey, value);
+      return true;
+    } catch (e) {
+      console.warn('[DailyLife] stable data save failed', stableKey, e);
+      return false;
+    }
+  }
+  // Auto-record settings must survive chat/session key changes and page reloads.
+  async function readStableSettings() {
+    try {
+      let value = await localforage.getItem(STORAGE_SETTINGS_STABLE);
+      if (value == null) {
+        value = await read(STORAGE_SETTINGS, null);
+        if (value != null) await localforage.setItem(STORAGE_SETTINGS_STABLE, value);
+      }
+      return value;
+    } catch (e) {
+      console.warn('[DailyLife] stable settings read failed', e);
+      return null;
+    }
+  }
+  async function writeStableSettings(value) {
+    try {
+      await localforage.setItem(STORAGE_SETTINGS_STABLE, value);
+      return true;
+    } catch (e) {
+      console.warn('[DailyLife] stable settings save failed', e);
+      return false;
+    }
   }
   function notify(msg, kind) { if (typeof showNotification === 'function') showNotification(msg, kind || 'success'); }
 
@@ -152,9 +242,9 @@
     rows.forEach((item, index) => {
       const row = document.createElement('div');
       row.className = 'rl-card';
-      row.innerHTML = `<div class="daily-card-text" style="flex:1;min-width:0;\${item.enabled ? '' : 'opacity:0.4;text-decoration:line-through;'}"></div>
+      row.innerHTML = `<div class="daily-card-text" style="flex:1;min-width:0;${item.enabled ? '' : 'opacity:0.4;text-decoration:line-through;'}"></div>
         <div class="rl-card-actions">
-          <button class="rl-act-btn \${item.enabled ? '' : 'active'}" data-action="toggle" title="\${item.enabled ? '停用' : '启用'}">\${item.enabled ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>'}</button>
+          <button class="rl-act-btn ${item.enabled ? '' : 'active'}" data-action="toggle" title="${item.enabled ? '停用' : '启用'}">${item.enabled ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>'}</button>
           <button class="rl-act-btn" data-action="edit" title="编辑"><i class="fas fa-pen"></i></button>
           <button class="rl-act-btn danger" data-action="delete" title="删除"><i class="fas fa-trash"></i></button>
         </div>`;
@@ -173,7 +263,11 @@
       list.appendChild(row);
     });
   }
-  async function persistCards() { await write(STORAGE_CARDS, cards); }
+  async function persistCards() {
+    const ok = await writeStableData(STORAGE_CARDS_STABLE, cards);
+    if (!ok) notify('字卡保存失败，请检查浏览器存储空间或隐私设置后重试。', 'error');
+    return ok;
+  }
   function showCardsPanel() {
     const panel = document.getElementById('daily-cards-panel');
     const list = document.getElementById('custom-replies-list');
@@ -227,15 +321,40 @@
     const modal = document.getElementById('partner-daily-life-modal');
     if (!modal) return;
     renderTimeline();
+    // Do not rely on the shared modal animation: mobile browsers may leave
+    // the backdrop visible after the animated content returns to opacity:0.
     modal.classList.remove('hidden');
-    modal.style.display = 'flex';
+    modal.style.setProperty('display', 'flex', 'important');
+    modal.style.setProperty('visibility', 'visible', 'important');
+    modal.style.setProperty('opacity', '1', 'important');
+    modal.style.setProperty('z-index', '10050', 'important');
+    modal.style.setProperty('backdrop-filter', 'none', 'important');
+    modal.style.setProperty('-webkit-backdrop-filter', 'none', 'important');
+    const panel = modal.querySelector('.modal-content');
+    if (panel) {
+      panel.style.setProperty('display', 'flex', 'important');
+      panel.style.setProperty('visibility', 'visible', 'important');
+      panel.style.setProperty('opacity', '1', 'important');
+      panel.style.setProperty('transform', 'none', 'important');
+      panel.style.setProperty('animation', 'none', 'important');
+      panel.style.setProperty('filter', 'none', 'important');
+    }
     document.body.classList.add('partner-daily-life-open');
   };
   window.closePartnerDailyLife = function () {
     const modal = document.getElementById('partner-daily-life-modal');
     if (modal) {
       modal.classList.add('hidden');
-      modal.style.display = 'none';
+      modal.style.setProperty('display', 'none', 'important');
+      modal.style.removeProperty('visibility');
+      modal.style.removeProperty('opacity');
+      modal.style.removeProperty('z-index');
+      modal.style.removeProperty('backdrop-filter');
+      modal.style.removeProperty('-webkit-backdrop-filter');
+      const panel = modal.querySelector('.modal-content');
+      if (panel) {
+        ['display','visibility','opacity','transform','animation','filter'].forEach(p => panel.style.removeProperty(p));
+      }
     }
     document.body.classList.remove('partner-daily-life-open');
   };
@@ -246,7 +365,7 @@
     const key = dateKey(now);
     if (events.some(e => e.kind === 'festival' && e.recordDate === key && e.text === name)) return;
     events.push({ id: 'festival-' + key + '-' + name, kind: 'festival', text: name, at: now, recordDate: key });
-    write(STORAGE_EVENTS, events);
+    writeStableData(STORAGE_EVENTS_STABLE, events);
     const chat = document.getElementById('chat-messages') || document.getElementById('messages-container');
     if (chat) {
       let hint = document.getElementById('daily-life-festival-hint');
@@ -260,8 +379,8 @@
     }
   }
   function nextRandom(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
-  function nextIntervalMs(typeKey) { const s = autoSettings[typeKey === 'status' ? 'mood' : typeKey] || DEFAULT_AUTO_SETTINGS; return nextRandom(s.minHours, s.maxHours) * 3600000; }
-  function currentRecordProbability(typeKey) { const s = autoSettings[typeKey] || DEFAULT_AUTO_SETTINGS; return nextRandom(s.minProbability, s.maxProbability) / 100; }
+  function nextIntervalMs(typeKey) { const s = autoSettings[typeKey] || DEFAULT_AUTO_SETTINGS; return nextRandom(s.minHours, s.maxHours) * 3600000; }
+  function currentRecordProbability(typeKey) { const s = autoSettings[typeKey === 'status' ? 'mood' : typeKey] || DEFAULT_AUTO_SETTINGS; return nextRandom(s.minProbability, s.maxProbability) / 100; }
   function renderAutoSettings() {
     const s = autoSettings[activeType] || DEFAULT_AUTO_SETTINGS;
     [['daily-min-hours','minHours'],['daily-max-hours','maxHours'],['daily-min-probability','minProbability'],['daily-max-probability','maxProbability']].forEach(([id,key]) => { const el=document.getElementById(id); if(el) el.value=s[key]; });
@@ -269,7 +388,7 @@
   }
   function choosePeriod() { return ['凌晨', '上午', '中午', '下午', '晚上'][Math.floor(Math.random() * 5)]; }
   async function runDueSchedule(now) {
-    const schedule = await read(STORAGE_SCHEDULE, {});
+    const schedule = await readStableData(STORAGE_SCHEDULE_STABLE, STORAGE_SCHEDULE, {});
     let changed = false;
     for (const type of TYPES) {
       if (!schedule[type.key]) schedule[type.key] = now + nextIntervalMs(type.key);
@@ -285,8 +404,8 @@
       }
       schedule[type.key] = now + nextIntervalMs(type.key);
     }
-    await write(STORAGE_SCHEDULE, schedule);
-    if (changed) await write(STORAGE_EVENTS, events);
+    await writeStableData(STORAGE_SCHEDULE_STABLE, schedule);
+    if (changed) await writeStableData(STORAGE_EVENTS_STABLE, events);
   }
   async function tick() {
     const now = Date.now();
@@ -296,24 +415,24 @@
   async function init() {
     if (initialized) return;
     initialized = true;
-    const savedCards = await read(STORAGE_CARDS, { mood: [], status: [], weather: [] });
-    // Migrate both former libraries into one shared mood/status library.
+    const savedCards = await readStableData(STORAGE_CARDS_STABLE, STORAGE_CARDS, { mood: [], status: [], weather: [] });
+    // Merge the former mood and status libraries into one shared library.
     const mergedMoodCards = [...(savedCards.mood || []), ...(savedCards.status || [])];
     const seenCardIds = new Set();
     cards = {
       mood: mergedMoodCards.filter(card => {
-        const id = card.id || card.text;
-        if (seenCardIds.has(id)) return false;
-        seenCardIds.add(id);
+        const identity = card.id || card.text;
+        if (seenCardIds.has(identity)) return false;
+        seenCardIds.add(identity);
         return true;
       }),
       weather: savedCards.weather || []
     };
-    await write(STORAGE_CARDS, { mood: cards.mood, status: [], weather: cards.weather });
-    events = await read(STORAGE_EVENTS, []);
+    await writeStableData(STORAGE_CARDS_STABLE, { mood: cards.mood, weather: cards.weather });
+    events = await readStableData(STORAGE_EVENTS_STABLE, STORAGE_EVENTS, []);
     events.forEach(event => { if (event.type === 'status') event.type = 'mood'; });
-    await write(STORAGE_EVENTS, events);
-    const savedSettings = await read(STORAGE_SETTINGS, null);
+    await writeStableData(STORAGE_EVENTS_STABLE, events);
+    const savedSettings = await readStableSettings();
     if (savedSettings) {
       if (savedSettings.minHours !== undefined) {
         autoSettings = { mood: { ...DEFAULT_AUTO_SETTINGS, ...savedSettings }, weather: { ...DEFAULT_AUTO_SETTINGS, ...savedSettings } };
@@ -323,13 +442,13 @@
           weather: { ...DEFAULT_AUTO_SETTINGS, ...(savedSettings.weather || {}) }
         };
       }
-      await write(STORAGE_SETTINGS, autoSettings);
+      await writeStableSettings(autoSettings);
     }
-    const savedSchedule = await read(STORAGE_SCHEDULE, {});
+    const savedSchedule = await readStableData(STORAGE_SCHEDULE_STABLE, STORAGE_SCHEDULE, {});
     if (savedSchedule.status) {
       savedSchedule.mood = savedSchedule.mood ? Math.min(savedSchedule.mood, savedSchedule.status) : savedSchedule.status;
       delete savedSchedule.status;
-      await write(STORAGE_SCHEDULE, savedSchedule);
+      await writeStableData(STORAGE_SCHEDULE_STABLE, savedSchedule);
     }
     renderCardList();
     renderAutoSettings();
@@ -341,20 +460,57 @@
       renderCardList();
       renderAutoSettings();
     }));
-    const settingsSave = document.getElementById('daily-settings-save');
-    if (settingsSave) settingsSave.addEventListener('click', async () => {
-      const val = id => Number(document.getElementById(id)?.value);
-      const next = { minHours: val('daily-min-hours'), maxHours: val('daily-max-hours'), minProbability: val('daily-min-probability'), maxProbability: val('daily-max-probability') };
+    let autoSettingsSaveTimer = null;
+    const readAutoSettingsInputs = () => {
+      const val = id => {
+        const el = document.getElementById(id);
+        return el && el.value.trim() !== '' ? Number(el.value) : NaN;
+      };
+      return { minHours: val('daily-min-hours'), maxHours: val('daily-max-hours'), minProbability: val('daily-min-probability'), maxProbability: val('daily-max-probability') };
+    };
+    const persistActiveAutoSettings = async (showNotice) => {
+      const next = readAutoSettingsInputs();
       if (![next.minHours, next.maxHours, next.minProbability, next.maxProbability].every(Number.isFinite) || next.minHours < 1 || next.maxHours > 168 || next.minHours > next.maxHours || next.minProbability < 0 || next.maxProbability > 100 || next.minProbability > next.maxProbability) {
-        notify('请检查设置范围：间隔为 1–168 小时，概率为 0–100%，且最小值不能大于最大值。', 'warning');
-        return;
+        if (showNotice) notify('请检查设置范围：间隔为 1–168 小时，概率为 0–100%，且最小值不能大于最大值。', 'warning');
+        return false;
       }
       autoSettings[activeType] = next;
-      await write(STORAGE_SETTINGS, autoSettings);
-      const schedule = await read(STORAGE_SCHEDULE, {});
+      const saved = await writeStableSettings(autoSettings);
+      if (!saved) {
+        if (showNotice) notify('设置保存失败，请检查浏览器存储空间或隐私设置后重试。', 'error');
+        return false;
+      }
+      const schedule = await readStableData(STORAGE_SCHEDULE_STABLE, STORAGE_SCHEDULE, {});
       schedule[activeType] = Date.now() + nextIntervalMs(activeType);
-      await write(STORAGE_SCHEDULE, schedule);
-      notify(TYPES.find(t => t.key === activeType).label + '自动记录设置已保存');
+      const scheduleSaved = await writeStableData(STORAGE_SCHEDULE_STABLE, schedule);
+      if (!scheduleSaved) {
+        if (showNotice) notify('设置已保存，但自动记录时间表保存失败。', 'warning');
+        return false;
+      }
+      if (showNotice) notify(TYPES.find(t => t.key === activeType).label + '自动记录设置已保存');
+      return true;
+    };
+    const autoSettingInputs = ['daily-min-hours','daily-max-hours','daily-min-probability','daily-max-probability']
+      .map(id => document.getElementById(id)).filter(Boolean);
+    autoSettingInputs.forEach(input => {
+      input.addEventListener('input', () => {
+        clearTimeout(autoSettingsSaveTimer);
+        autoSettingsSaveTimer = setTimeout(() => persistActiveAutoSettings(false), 450);
+      });
+      input.addEventListener('change', () => {
+        clearTimeout(autoSettingsSaveTimer);
+        persistActiveAutoSettings(false);
+      });
+    });
+    const settingsSave = document.getElementById('daily-settings-save');
+    if (settingsSave) settingsSave.addEventListener('click', async () => {
+      clearTimeout(autoSettingsSaveTimer);
+      await persistActiveAutoSettings(true);
+    });
+    window.addEventListener('pagehide', () => {
+      clearTimeout(autoSettingsSaveTimer);
+      // Best-effort final save in case the page is refreshed immediately after editing.
+      persistActiveAutoSettings(false);
     });
   }
   window.openDailyCardAddModal = openDailyCardAddModal;
