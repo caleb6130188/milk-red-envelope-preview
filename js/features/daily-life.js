@@ -92,11 +92,29 @@
     return String(p.m).padStart(2, '0') + '-' + String(p.day).padStart(2, '0') + ' ' +
       String(p.h).padStart(2, '0') + ':' + String(p.min).padStart(2, '0');
   }
-  async function read(key, fallback) {
-    try { const v = await localforage.getItem(key); return v == null ? fallback : v; }
-    catch (_) { return fallback; }
+  function scopedKey(key) {
+    if (typeof getStorageKey !== 'function') throw new Error('会话存储尚未初始化');
+    return getStorageKey(key);
   }
-  async function write(key, value) { try { await localforage.setItem(key, value); } catch (e) { console.warn('[DailyLife] save failed', e); } }
+  async function read(key, fallback) {
+    try {
+      const scoped = scopedKey(key);
+      let value = await localforage.getItem(scoped);
+      if (value == null) {
+        // Migrate data created by the first preview build from its unscoped keys.
+        value = await localforage.getItem(key);
+        if (value != null) {
+          await localforage.setItem(scoped, value);
+          await localforage.removeItem(key);
+        }
+      }
+      return value == null ? fallback : value;
+    } catch (_) { return fallback; }
+  }
+  async function write(key, value) {
+    try { await localforage.setItem(scopedKey(key), value); }
+    catch (e) { console.warn('[DailyLife] save failed', e); }
+  }
   function notify(msg, kind) { if (typeof showNotification === 'function') showNotification(msg, kind || 'success'); }
 
   function renderCardList() {
@@ -255,6 +273,7 @@
   }
   async function init() {
     if (initialized || !window.localforage) return;
+    try { scopedKey(STORAGE_CARDS); } catch (_) { setTimeout(init, 250); return; }
     initialized = true;
     cards = await read(STORAGE_CARDS, cards);
     events = await read(STORAGE_EVENTS, events);
