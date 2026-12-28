@@ -263,15 +263,14 @@
       list.appendChild(row);
     });
   }
-  window.deduplicateDailyLifeCardsAgainst = async function (existingTexts) {
+  window.deduplicateDailyLifeCardsAgainst = async function () {
     const normalize = value => typeof normalizeStringStrict === 'function'
       ? normalizeStringStrict(String(value || ''))
       : String(value || '').trim().toLowerCase().replace(/\\s+/g, ' ');
-    const seen = new Set((existingTexts || []).map(normalize).filter(Boolean));
     let removedCount = 0;
-    // 全局按顺序去重：普通字卡优先；日常字卡内部跨类别继续比较。
-    // 每组相同内容只跳过后续重复项，第一条始终保留。
+    // 每个日常字卡库使用独立 Set：心情与状态、天气互不比较。
     TYPES.forEach(type => {
+      const seen = new Set();
       const kept = [];
       (cards[type.key] || []).forEach(card => {
         const normalized = normalize(card && card.text);
