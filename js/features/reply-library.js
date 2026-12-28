@@ -1743,31 +1743,7 @@ function _showImportUI(data) {
                         data.customStatusGroups.forEach(dg => {
                             if (!window.customStatusGroups.find(g => g.name === dg.name)) window.customStatusGroups.push(dg);
                         });
-                    } else if (m.key === 'announcementConfig') {
-                        // 追加：合并 titles/notes，pool 去重追加
-                        let cur = {}; try { cur = JSON.parse(localStorage.getItem('dg_custom_data') || '{}'); } catch(e) {}
-                        if (_annCfg.customData) {
-                            cur.titles = [...new Set([...(cur.titles||[]), ...(_annCfg.customData.titles||[])])];
-                            cur.notes  = [...new Set([...(cur.notes||[]),  ...(_annCfg.customData.notes||[])])];
-                            localStorage.setItem('dg_custom_data', JSON.stringify(cur));
-                        }
-                        if (_annCfg.statusPool) {
-                            let pool = []; try { pool = JSON.parse(localStorage.getItem('dg_status_pool') || '[]'); } catch(e) {}
-                            const existStatuses = new Set(pool.map(p => p.status));
-                            _annCfg.statusPool.forEach(p => { if (!existStatuses.has(p.status)) pool.push(p); });
-                            localStorage.setItem('dg_status_pool', JSON.stringify(pool));
-                        }
-                    } else if (m.key === 'announcementText') {
-                        let cur = {}; try { cur = JSON.parse(localStorage.getItem('dg_custom_data') || '{}'); } catch(e) {}
-                        cur.titles = [...new Set([...(cur.titles||[]), ...(_annText.titles||[])])];
-                        cur.notes  = [...new Set([...(cur.notes||[]),  ...(_annText.notes||[])])];
-                        localStorage.setItem('dg_custom_data', JSON.stringify(cur));
-                    } else if (m.key === 'announcementStatusPool') {
-                        let pool = []; try { pool = JSON.parse(localStorage.getItem('dg_status_pool') || '[]'); } catch(e) {}
-                        const existStatuses = new Set(pool.map(p => p.status));
-                        _annPool.forEach(p => { if (!existStatuses.has(p.status)) pool.push(p); });
-                        localStorage.setItem('dg_status_pool', JSON.stringify(pool));
-                    }
+                    
                 });
             }
             throttledSaveData();
