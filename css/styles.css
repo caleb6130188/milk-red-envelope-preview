@@ -11960,3 +11960,22 @@ html body .red-envelope-card.red-envelope-card-open .red-envelope-icon svg {
 }
 .meta-action-btn.favorited { color:var(--favorite-color, #ffc107) !important; }
 .timestamp { color:var(--timestamp-color, var(--text-secondary)); }
+
+
+/* His daily timeline: isolate it from global modal animation/opacity rules. */
+#partner-daily-life-modal {
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+#partner-daily-life-modal:not(.hidden) {
+    display: flex !important;
+}
+#partner-daily-life-modal .modal-content {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    visibility: visible !important;
+    position: relative;
+    z-index: 2001 !important;
+}
