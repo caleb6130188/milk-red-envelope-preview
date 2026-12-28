@@ -1,0 +1,227 @@
+/* Daily Life: independent partner timeline and three independent card libraries. */
+(function () {
+  'use strict';
+  const TYPES = [
+    { key: 'mood', label: '心情' },
+    { key: 'status', label: '状态' },
+    { key: 'weather', label: '天气' }
+  ];
+  const STORAGE_CARDS = 'partnerDailyLifeCardsV1';
+  const STORAGE_EVENTS = 'partnerDailyLifeEventsV1';
+  const STORAGE_SCHEDULE = 'partnerDailyLifeScheduleV1';
+  const STORAGE_DISABLED = 'partnerDailyLifeDisabledV1';
+  const FESTIVALS = {
+    '1-1': '元旦', '2-14': '情人节', '5-1': '劳动节', '5-4': '青年节',
+    '6-1': '儿童节', '10-1': '国庆节', '12-24': '平安夜', '12-25': '圣诞节',
+    '12-31': '跨年夜'
+  };
+  let cards = { mood: [], status: [], weather: [] };
+  let events = [];
+  let activeType = 'mood';
+  let initialized = false;
+  let timer = null;
+
+  function beijingDate(ms) {
+    const d = new Date(ms + 8 * 60 * 60 * 1000);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, day: d.getUTCDate(), h: d.getUTCHours(), min: d.getUTCMinutes() };
+  }
+  function dateKey(ms) {
+    const p = beijingDate(ms);
+    return p.y + '-' + String(p.m).padStart(2, '0') + '-' + String(p.day).padStart(2, '0');
+  }
+  // A timestamp in an overlap belongs to the most recently opened record date.
+  function recordDate(ms) {
+    const p = beijingDate(ms);
+    const base = Date.UTC(p.y, p.m - 1, p.day);
+    const day = p.h >= 18 ? new Date(base + 86400000) : new Date(base);
+    return day.getUTCFullYear() + '-' + String(day.getUTCMonth() + 1).padStart(2, '0') + '-' + String(day.getUTCDate()).padStart(2, '0');
+  }
+  function cycleBounds(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    const start = Date.UTC(y, m - 1, d) - 6 * 3600000; // D-1 18:00 Beijing
+    return { start, end: start + 36 * 3600000 };
+  }
+  function fmtTime(ms) {
+    const p = beijingDate(ms);
+    return String(p.m).padStart(2, '0') + '-' + String(p.day).padStart(2, '0') + ' ' +
+      String(p.h).padStart(2, '0') + ':' + String(p.min).padStart(2, '0');
+  }
+  async function read(key, fallback) {
+    try { const v = await localforage.getItem(key); return v == null ? fallback : v; }
+    catch (_) { return fallback; }
+  }
+  async function write(key, value) { try { await localforage.setItem(key, value); } catch (e) { console.warn('[DailyLife] save failed', e); } }
+  function notify(msg, kind) { if (typeof showNotification === 'function') showNotification(msg, kind || 'success'); }
+
+  function renderCardList() {
+    const list = document.getElementById('daily-card-list');
+    if (!list) return;
+    list.innerHTML = '';
+    const rows = cards[activeType] || [];
+    if (!rows.length) {
+      list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-secondary);font-size:13px;">还没有字卡</div>';
+      return;
+    }
+    rows.forEach((item, index) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border-color);border-radius:11px;background:var(--secondary-bg);';
+      const label = document.createElement('div');
+      label.textContent = item.text;
+      label.style.cssText = 'flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--text-primary);' + (item.enabled ? '' : 'opacity:.45;text-decoration:line-through;');
+      const actions = document.createElement('div');
+      actions.style.cssText = 'display:flex;gap:4px;flex-shrink:0;';
+      const makeButton = (text, title, action) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = text; b.title = title;
+        b.style.cssText = 'border:1px solid var(--border-color);border-radius:7px;background:transparent;color:var(--text-secondary);padding:5px 7px;font-size:11px;';
+        b.addEventListener('click', action); return b;
+      };
+      actions.appendChild(makeButton(item.enabled ? '停用' : '启用', '启用或停用', async () => {
+        item.enabled = !item.enabled; await persistCards(); renderCardList();
+      }));
+      actions.appendChild(makeButton('编辑', '编辑字卡', async () => {
+        const value = prompt('编辑字卡内容', item.text);
+        if (value === null) return;
+        if (!value.trim()) { notify('字卡内容不能为空', 'warning'); return; }
+        item.text = value.trim(); await persistCards(); renderCardList();
+      }));
+      actions.appendChild(makeButton('删除', '删除字卡', async () => {
+        if (!confirm('确定删除这条字卡吗？')) return;
+        cards[activeType].splice(index, 1); await persistCards(); renderCardList();
+      }));
+      row.append(label, actions); list.appendChild(row);
+    });
+  }
+  async function persistCards() { await write(STORAGE_CARDS, cards); }
+  function showCardsPanel() {
+    const panel = document.getElementById('daily-cards-panel');
+    const list = document.getElementById('custom-replies-list');
+    const tabs = document.getElementById('cr-sub-tabs');
+    const toolbar = document.getElementById('cr-toolbar');
+    const add = document.getElementById('add-custom-reply');
+    const title = document.getElementById('cr-modal-title');
+    if (panel) panel.style.display = 'block';
+    if (list) list.style.display = 'none';
+    if (tabs) tabs.style.display = 'none';
+    if (toolbar) toolbar.style.display = 'none';
+    if (add) add.style.display = 'none';
+    if (title) title.textContent = '日常字卡';
+    const bulk = document.getElementById('daily-card-bulk-input');
+    if (bulk) bulk.value = '';
+    renderCardList();
+  }
+  window.openDailyCardsPanel = function () {
+    showCardsPanel();
+  };
+  function renderTimeline() {
+    const root = document.getElementById('partner-daily-life-timeline');
+    if (!root) return;
+    root.innerHTML = '';
+    const sorted = [...events].sort((a, b) => b.at - a.at);
+    if (!sorted.length) {
+      root.innerHTML = '<div style="padding:24px 8px;text-align:center;color:var(--text-secondary);font-size:13px;">暂时还没有日常记录</div>';
+      return;
+    }
+    let lastDate = '';
+    sorted.forEach(ev => {
+      if (ev.recordDate !== lastDate) {
+        lastDate = ev.recordDate;
+        const heading = document.createElement('div');
+        heading.textContent = lastDate;
+        heading.style.cssText = 'font-size:12px;font-weight:700;color:var(--text-secondary);padding:12px 0 7px;';
+        root.appendChild(heading);
+      }
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-color);';
+      const time = document.createElement('div');
+      time.textContent = fmtTime(ev.at);
+      time.style.cssText = 'width:76px;flex-shrink:0;font-size:11px;color:var(--text-secondary);';
+      const body = document.createElement('div');
+      body.style.cssText = 'font-size:13px;color:var(--text-primary);';
+      body.textContent = ev.kind === 'festival' ? ev.text : (TYPES.find(t => t.key === ev.type)?.label || '') + ' · ' + ev.text + (ev.period ? '  /  ' + ev.period : '');
+      row.append(time, body); root.appendChild(row);
+    });
+  }
+  window.openPartnerDailyLife = function () {
+    renderTimeline();
+    const modal = document.getElementById('partner-daily-life-modal');
+    if (modal) { modal.classList.remove('hidden'); modal.style.display = 'flex'; }
+  };
+  window.closePartnerDailyLife = function () {
+    const modal = document.getElementById('partner-daily-life-modal');
+    if (modal) { modal.classList.add('hidden'); modal.style.display = 'none'; }
+  };
+
+  function addFestivalIfNeeded(now) {
+    const p = beijingDate(now), name = FESTIVALS[p.m + '-' + p.day];
+    if (!name) return;
+    const key = dateKey(now);
+    if (events.some(e => e.kind === 'festival' && e.recordDate === key && e.text === name)) return;
+    events.push({ id: 'festival-' + key + '-' + name, kind: 'festival', text: name, at: now, recordDate: key });
+    write(STORAGE_EVENTS, events);
+    const chat = document.getElementById('chat-messages') || document.getElementById('messages-container');
+    if (chat && !document.getElementById('daily-life-festival-hint')) {
+      const hint = document.createElement('div');
+      hint.id = 'daily-life-festival-hint';
+      hint.textContent = '今天是' + name;
+      hint.style.cssText = 'text-align:center;font-size:11px;color:var(--text-secondary);padding:6px 10px;';
+      chat.prepend(hint);
+    }
+  }
+  function nextRandom(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+  function choosePeriod() { return ['凌晨', '上午', '中午', '下午', '晚上'][Math.floor(Math.random() * 5)]; }
+  async function runDueSchedule(now) {
+    let schedule = await read(STORAGE_SCHEDULE, {});
+    let changed = false;
+    for (const type of TYPES) {
+      if (!schedule[type.key]) schedule[type.key] = now + nextRandom(2, 8) * 3600000;
+      if (now < schedule[type.key]) continue;
+      const due = schedule[type.key];
+      const enabled = (cards[type.key] || []).filter(c => c.enabled && c.text.trim());
+      if (enabled.length && Math.random() < 0.65) {
+        const selected = enabled[Math.floor(Math.random() * enabled.length)];
+        const at = Math.min(due, now);
+        const date = recordDate(at), bounds = cycleBounds(date);
+        if (at >= bounds.start && at < bounds.end) {
+          events.push({ id: type.key + '-' + at + '-' + Math.random().toString(36).slice(2, 8), kind: 'entry', type: type.key, text: selected.text, at, recordDate: date, period: choosePeriod() });
+          changed = true;
+        }
+      }
+      schedule[type.key] = now + nextRandom(2, 8) * 3600000;
+      changed = true;
+    }
+    if (changed) { await write(STORAGE_SCHEDULE, schedule); if (events.length > 5000) events = events.slice(-5000); await write(STORAGE_EVENTS, events); }
+  }
+  async function tick() {
+    const now = Date.now() + 8 * 3600000;
+    // All persisted timestamps are UTC epoch values; the offset is used only for calendar calculations.
+    addFestivalIfNeeded(now - 8 * 3600000);
+    await runDueSchedule(Date.now());
+  }
+  async function init() {
+    if (initialized || !window.localforage) return;
+    initialized = true;
+    cards = await read(STORAGE_CARDS, cards);
+    events = await read(STORAGE_EVENTS, events);
+    const disabled = await read(STORAGE_DISABLED, false);
+    if (!disabled) {
+      await tick();
+      timer = setInterval(tick, 60000);
+    }
+    document.querySelectorAll('[data-daily-card-type]').forEach(btn => btn.addEventListener('click', () => {
+      activeType = btn.dataset.dailyCardType;
+      document.querySelectorAll('[data-daily-card-type]').forEach(x => x.classList.toggle('active', x === btn));
+      renderCardList();
+    }));
+    const save = document.getElementById('daily-card-bulk-save');
+    if (save) save.addEventListener('click', async () => {
+      const input = document.getElementById('daily-card-bulk-input');
+      const lines = (input?.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) { notify('请先输入字卡内容', 'warning'); return; }
+      cards[activeType] = cards[activeType] || [];
+      lines.forEach(text => cards[activeType].push({ id: 'card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8), text, enabled: true }));
+      await persistCards(); input.value = ''; renderCardList(); notify('已添加 ' + lines.length + ' 条字卡');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
+})();
