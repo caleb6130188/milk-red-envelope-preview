@@ -238,39 +238,6 @@ async function initMoodData() {
     if (savedTrash && Array.isArray(savedTrash)) { moodTrash = savedTrash; }
     window.moodData = moodData;
     window.moodTrash = moodTrash;
-    checkPartnerDailyMood();
-}
-function checkPartnerDailyMood() {
-    const today = new Date();
-    const dateStr = formatDateStr(today);
-    
-    if (!moodData[dateStr]) {
-        moodData[dateStr] = {};
-    }
-
-    if (!moodData[dateStr].partner && moodData[dateStr].partnerChecked === undefined) {
-        moodData[dateStr].partnerChecked = true;
-        if (Math.random() < 0.20) {
-            saveMoodData();
-            return;
-        }
-        const randomMood = getAllMoodOptions()[Math.floor(Math.random() * getAllMoodOptions().length)];
-        moodData[dateStr].partner = randomMood.key;
-        try {
-            const cReplies = (typeof customReplies !== 'undefined') ? customReplies : (window._customReplies || []);
-            const sourcePool = [...cReplies];
-            if (sourcePool.length > 0) {
-                const count = Math.floor(Math.random() * 3) + 1;
-                const chosen = [];
-                const shuffled = [...sourcePool].sort(() => Math.random() - 0.5);
-                for (let i = 0; i < Math.min(count, shuffled.length); i++) {
-                    chosen.push(shuffled[i]);
-                }
-                moodData[dateStr].partnerNote = chosen.join('　');
-            }
-        } catch(e) {  }
-        saveMoodData();
-    }
 }
 function saveMoodData() {
     localforage.setItem(getStorageKey('moodCalendar'), moodData);
