@@ -193,7 +193,7 @@
       schedule[type.key] = now + nextRandom(2, 8) * 3600000;
       changed = true;
     }
-    if (changed) { await write(STORAGE_SCHEDULE, schedule); if (events.length > 5000) events = events.slice(-5000); await write(STORAGE_EVENTS, events); }
+    if (changed) { await write(STORAGE_SCHEDULE, schedule); await write(STORAGE_EVENTS, events); }
   }
   async function tick() {
     const now = Date.now() + 8 * 3600000;
