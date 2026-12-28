@@ -332,11 +332,7 @@
       await write(STORAGE_SCHEDULE, schedule);
       notify(TYPES.find(t => t.key === activeType).label + '自动记录设置已保存');
     });
-    const addButton = document.getElementById('daily-card-add-button');
-    if (addButton && !addButton.dataset.bound) {
-      addButton.dataset.bound = '1';
-      addButton.addEventListener('click', () => openDailyCardAddModal());
-    }
   }
+  window.openDailyCardAddModal = openDailyCardAddModal;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();
