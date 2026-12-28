@@ -2106,7 +2106,7 @@ function initReplyLibraryListeners() {
                 if (listArea) listArea.style.display = 'none';
                 if (dailyCardsPanel) dailyCardsPanel.style.display = 'block';
                 if (subTabs) subTabs.style.display = 'none';
-                if (addBtn) addBtn.style.display = 'none';
+                if (addBtn) { addBtn.style.display = ''; addBtn.innerHTML = '<i class="fas fa-plus"></i> 新增'; }
                 if (toolbar) toolbar.style.display = 'none';
                 if (typeof window.openDailyCardsPanel === 'function') window.openDailyCardsPanel();
                 return;
