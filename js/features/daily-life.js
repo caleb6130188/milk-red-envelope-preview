@@ -353,6 +353,15 @@
       heading.textContent = date;
       heading.style.cssText = 'font-size:12px;font-weight:700;color:var(--text-secondary);padding:12px 0 9px;';
       root.appendChild(heading);
+      const columnsHeading = document.createElement('div');
+      columnsHeading.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:2px;';
+      ['心情与状态', '天气'].forEach(label => {
+        const cell = document.createElement('div');
+        cell.textContent = label;
+        cell.style.cssText = 'text-align:center;font-size:11px;font-weight:700;color:var(--text-secondary);padding:6px 3px;border-bottom:1px solid var(--border-color);';
+        columnsHeading.appendChild(cell);
+      });
+      root.appendChild(columnsHeading);
 
       dateEvents.filter(ev => ev.kind === 'festival').forEach(ev => {
         const festival = document.createElement('div');
