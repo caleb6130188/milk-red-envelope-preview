@@ -2183,6 +2183,11 @@ function initReplyLibraryListeners() {
     const addBtn = document.getElementById('add-custom-reply');
     if (addBtn) {
         addBtn.addEventListener('click', () => {
+            if (currentMajorTab === 'dailyCards') {
+                if (typeof window.openDailyCardAddModal === 'function') window.openDailyCardAddModal();
+                else showNotification('日常字卡添加窗口尚未就绪，请稍后重试', 'warning');
+                return;
+            }
             if (currentSubTab === 'stickers') {
                 document.getElementById('sticker-file-input')?.click(); return;
             }
