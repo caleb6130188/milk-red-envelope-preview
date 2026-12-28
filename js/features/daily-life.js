@@ -38,7 +38,7 @@
   }
   function cycleBounds(key) {
     const [y, m, d] = key.split('-').map(Number);
-    const start = Date.UTC(y, m - 1, d) - 6 * 3600000; // D-1 18:00 Beijing
+    const start = Date.UTC(y, m - 1, d) - 14 * 3600000; // D-1 18:00 Beijing
     return { start, end: start + 36 * 3600000 };
   }
   function fmtTime(ms) {
