@@ -947,7 +947,7 @@ function _batchToggleDisableStickers() {
     renderReplyLibrary();
 }
 
-function _runDedup() {
+async function _runDedup() {
     let totalRemoved = 0;
     const crDedup = deduplicateContentArray(customReplies, CONSTANTS.REPLY_MESSAGES);
     customReplies = crDedup.result; totalRemoved += crDedup.removedCount;
@@ -962,11 +962,35 @@ function _runDedup() {
     const preEmoji = customEmojis.length;
     customEmojis = [...new Set(customEmojis)];
     totalRemoved += (preEmoji - customEmojis.length);
+
+    let dailyDedupError = null;
+    if (typeof window.deduplicateDailyLifeCardsAgainst === 'function') {
+        try {
+            const existingTexts = [
+                ...customReplies, ...customPokes, ...customStatuses,
+                ...customMottos, ...customIntros
+            ];
+            const dailyResult = await window.deduplicateDailyLifeCardsAgainst(existingTexts);
+            totalRemoved += dailyResult.removedCount || 0;
+        } catch (error) {
+            dailyDedupError = error;
+            console.error('[ReplyLibrary] daily card dedup failed', error);
+        }
+    } else {
+        dailyDedupError = new Error('日常字卡模块尚未加载');
+    }
+
     if (totalRemoved > 0) {
         throttledSaveData(); renderReplyLibrary();
-        showNotification(`🧹 共清理了 ${totalRemoved} 条重复内容`, 'success');
+    }
+    if (dailyDedupError) {
+        showNotification(totalRemoved > 0
+            ? `普通字卡已查重，但日常字卡处理失败：${dailyDedupError.message}`
+            : `日常字卡查重失败：${dailyDedupError.message}`, 'error');
+    } else if (totalRemoved > 0) {
+        showNotification(`🧹 共清理了 ${totalRemoved} 条重复内容（含日常字卡）`, 'success');
     } else {
-        showNotification('✨ 没有重复内容', 'info');
+        showNotification('✨ 没有重复内容（已包含日常字卡）', 'info');
     }
 }
 
