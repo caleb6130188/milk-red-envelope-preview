@@ -2072,7 +2072,7 @@ function initReplyLibraryListeners() {
             _searchVisible = false;
             _searchQuery = '';
             _activeGroupFilter = null;
-            // 确保公告面板隐藏、列表区域显示
+            // 确保日常字卡面板隐藏、普通字卡列表显示
             const dailyCardsPanel = document.getElementById('daily-cards-panel');
             const listArea = document.getElementById('custom-replies-list');
             const subTabs  = document.getElementById('cr-sub-tabs');
