@@ -10,6 +10,7 @@
   const STORAGE_EVENTS = 'partnerDailyLifeEventsV1';
   const STORAGE_SCHEDULE = 'partnerDailyLifeScheduleV1';
   const STORAGE_DISABLED = 'partnerDailyLifeDisabledV1';
+  const STORAGE_SETTINGS = 'partnerDailyLifeSettingsV1';
   const FESTIVALS = {
     '1-1': '元旦',
     '1-5': '小寒',
@@ -62,6 +63,7 @@
   let cards = { mood: [], status: [], weather: [] };
   let events = [];
   let activeType = 'mood';
+  let autoSettings = { minHours: 2, maxHours: 8, minProbability: 65, maxProbability: 65 };
   let initialized = false;
   let timer = null;
 
@@ -216,16 +218,22 @@
     }
   }
   function nextRandom(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+  function nextIntervalMs() { return nextRandom(autoSettings.minHours, autoSettings.maxHours) * 3600000; }
+  function currentRecordProbability() { return nextRandom(autoSettings.minProbability, autoSettings.maxProbability) / 100; }
+  function renderAutoSettings() {
+    const map = [['daily-min-hours', 'minHours'], ['daily-max-hours', 'maxHours'], ['daily-min-probability', 'minProbability'], ['daily-max-probability', 'maxProbability']];
+    map.forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.value = autoSettings[key]; });
+  }
   function choosePeriod() { return ['凌晨', '上午', '中午', '下午', '晚上'][Math.floor(Math.random() * 5)]; }
   async function runDueSchedule(now) {
     let schedule = await read(STORAGE_SCHEDULE, {});
     let changed = false;
     for (const type of TYPES) {
-      if (!schedule[type.key]) schedule[type.key] = now + nextRandom(2, 8) * 3600000;
+      if (!schedule[type.key]) schedule[type.key] = now + nextIntervalMs();
       if (now < schedule[type.key]) continue;
       const due = schedule[type.key];
       const enabled = (cards[type.key] || []).filter(c => c.enabled && c.text.trim());
-      if (enabled.length && Math.random() < 0.65) {
+      if (enabled.length && Math.random() < currentRecordProbability()) {
         const selected = enabled[Math.floor(Math.random() * enabled.length)];
         const at = Math.min(due, now);
         const date = recordDate(at), bounds = cycleBounds(date);
@@ -234,7 +242,7 @@
           changed = true;
         }
       }
-      schedule[type.key] = now + nextRandom(2, 8) * 3600000;
+      schedule[type.key] = now + nextIntervalMs();
       changed = true;
     }
     if (changed) { await write(STORAGE_SCHEDULE, schedule); await write(STORAGE_EVENTS, events); }
@@ -250,6 +258,8 @@
     initialized = true;
     cards = await read(STORAGE_CARDS, cards);
     events = await read(STORAGE_EVENTS, events);
+    autoSettings = { ...autoSettings, ...(await read(STORAGE_SETTINGS, {})) };
+    renderAutoSettings();
     const disabled = await read(STORAGE_DISABLED, false);
     if (!disabled) {
       await tick();
@@ -260,6 +270,22 @@
       document.querySelectorAll('[data-daily-card-type]').forEach(x => x.classList.toggle('active', x === btn));
       renderCardList();
     }));
+    const settingsSave = document.getElementById('daily-settings-save');
+    if (settingsSave) settingsSave.addEventListener('click', async () => {
+      const val = id => Number(document.getElementById(id)?.value);
+      const next = { minHours: val('daily-min-hours'), maxHours: val('daily-max-hours'), minProbability: val('daily-min-probability'), maxProbability: val('daily-max-probability') };
+      if (![next.minHours, next.maxHours, next.minProbability, next.maxProbability].every(Number.isFinite) ||
+          next.minHours < 1 || next.maxHours > 168 || next.minHours > next.maxHours ||
+          next.minProbability < 0 || next.maxProbability > 100 || next.minProbability > next.maxProbability) {
+        notify('请检查设置范围：间隔为 1–168 小时，概率为 0–100%，且最小值不能大于最大值。', 'warning'); return;
+      }
+      autoSettings = next;
+      await write(STORAGE_SETTINGS, autoSettings);
+      const schedule = await read(STORAGE_SCHEDULE, {});
+      for (const type of TYPES) schedule[type.key] = Date.now() + nextIntervalMs();
+      await write(STORAGE_SCHEDULE, schedule);
+      notify('自动记录设置已保存');
+    });
     const save = document.getElementById('daily-card-bulk-save');
     if (save) save.addEventListener('click', async () => {
       const input = document.getElementById('daily-card-bulk-input');
