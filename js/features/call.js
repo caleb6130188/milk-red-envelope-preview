@@ -351,14 +351,9 @@
     background:transparent !important;
     background-color:transparent !important;
     border:0 !important;
-    border-color:transparent !important;
     border-radius:0 !important;
     box-shadow:none !important;
-    outline:none !important;
     color:var(--toolbar-btn-color, var(--text-secondary)) !important;
-    filter:none !important;
-    transform:none !important;
-    -webkit-tap-highlight-color:transparent !important;
 }
 body.bottom-collapse-mode #call-toolbar-btn{display:none !important;}
 
@@ -906,12 +901,7 @@ html:not([data-theme="dark"])[data-color-theme="black-white"] .message-sent{
             if (btn) btn.style.display = S.enabled ? '' : 'none';
             const collapsedCallBtn = document.getElementById('collapsed-call-btn');
             if (collapsedCallBtn) collapsedCallBtn.style.display = S.enabled ? '' : 'none';
-            if (!S.enabled) {
-                if (S.active) endCall();
-                clearTimeout(S.incomingTimer);
-                document.getElementById('call-incoming-overlay')?.classList.remove('visible');
-                if (typeof stopCallRingtone === 'function') stopCallRingtone();
-            }
+            if (!S.enabled && S.active) endCall();
             S.enabled ? scheduleRandomCall() : clearTimeout(S.randomCallTimer);
         });
 

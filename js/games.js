@@ -951,11 +951,23 @@ window._runMsgSearch = function() {
     }).join('') + (results.length > 100 ? `<div style="text-align:center;padding:10px;font-size:12px;color:var(--text-secondary);">仅显示前100条，共找到 ${results.length} 条</div>` : '');
 };
 
-let decisionOptions = ['选项 1', '选项 2'];
+let decisionOptions = ['', ''];
 let decisionChoiceMode = 'single';
 
 function initDecisionModule() {
     const entryBtn = document.getElementById('decision-function');
+    if (!document.documentElement.dataset.decisionMenuDelegated) {
+        document.addEventListener('click', event => {
+            const menuEntryBtn = event.target.closest('#decision-menu-open');
+            if (!menuEntryBtn) return;
+            const miniMenu = document.getElementById('red-envelope-mini-menu');
+            if (miniMenu) miniMenu.classList.remove('open');
+            const moreBtn = document.getElementById('red-envelope-menu-btn');
+            if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+            showModal(document.getElementById('decision-menu-modal'));
+        });
+        document.documentElement.dataset.decisionMenuDelegated = 'true';
+    }
     if (entryBtn && !entryBtn.dataset.choiceInitialized) {
         entryBtn.addEventListener('click', () => {
             hideModal(document.getElementById('advanced-modal'));
@@ -1013,7 +1025,7 @@ function openDecisionBuilder() {
         modal.querySelector('#decision-builder-cancel').addEventListener('click', () => hideModal(modal));
         modal.querySelector('#decision-builder-send').addEventListener('click', sendDecisionQuestion);
     }
-    decisionOptions = ['选项 1', '选项 2'];
+    decisionOptions = ['', ''];
     modal.querySelector('#decision-question').value = '';
     modal.querySelector('input[name="decision-mode"][value="single"]').checked = true;
     renderDecisionOptions();

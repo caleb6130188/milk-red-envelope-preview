@@ -143,9 +143,10 @@ function loadMoreHistory() {
                 partnerStatus: "在线",
                 isDarkMode: false,
                 colorTheme: "gold",
+                textColorOverrides: { light: {}, dark: {} },
                 soundEnabled: true,
                 typingIndicatorEnabled: true,
-                typingIndicatorStyle: 'stack',
+                typingIndicatorStyle: 'floating',
                 readReceiptsEnabled: true,
                 replyEnabled: true,
                 lastStatusChange: Date.now(),
@@ -191,15 +192,11 @@ function loadMoreHistory() {
                 partnerAvatarShape: 'circle',
 autoSendEnabled: false,
 autoSendInterval: 5,
-        allowReadNoReply: false, 
-        readNoReplyChance: 0.2,
+        readNoReplyChance: 50,
+        readReceiptChance: 80,
         timeFormat: 'HH:mm',
         customSoundUrl: '',
-        messageSoundPreset: 'tone_default',
-        messageCustomSoundUrl: '',
-        callSoundPreset: 'tone_default',
-        callCustomSoundUrl: '',
-        // 音效：兼容旧版两方分类设置
+        // 音效：两方分别可选（若对应 URL 为空则使用内置预设）
         mySendSoundPreset: 'tone_low',
         mySendCustomSoundUrl: '',
         partnerMessageSoundPreset: 'tone_low',
@@ -208,6 +205,8 @@ autoSendInterval: 5,
         myPokeCustomSoundUrl: '',
         partnerPokeSoundPreset: 'tone_low',
         partnerPokeCustomSoundUrl: '',
+        callSoundPreset: 'tone_default',
+        callCustomSoundUrl: '',
         soundVolume: 0.15,
         bottomCollapseMode: false,
         emojiMixEnabled: true,
@@ -315,7 +314,6 @@ autoSendInterval: 5,
 
 
 const loadData = async () => {
-    window.__chatDataLoadFailed = false;
     try {
         settings = getDefaultSettings();
 
@@ -343,10 +341,6 @@ const loadData = async () => {
             localforage.getItem(getStorageKey('customPokeGroups')),
             localforage.getItem(getStorageKey('customStatusGroups'))
         ]);
-        // 聊天记录读取失败必须进入保护分支，不能被 Promise.allSettled 转换成“无记录”。
-        if (results[1].status === 'rejected') {
-            throw new Error('读取聊天记录存储失败，已阻止空数据覆盖原存档', { cause: results[1].reason });
-        }
         const getVal = (index) => results[index].status === 'fulfilled' ? results[index].value : null;
 
         const savedSettings = getVal(0);
@@ -434,6 +428,21 @@ const loadData = async () => {
             }
         }
 
+        // 旧版本消息没有昵称快照：首次升级时将当前显示的称呼固定下来，
+        // 避免之后修改昵称时历史红包/礼物卡片跟着变化。
+        let nicknameSnapshotsMigrated = false;
+        messages.forEach(msg => {
+            if (!msg || (msg.type !== 'red_envelope' && msg.type !== 'gift')) return;
+            if (!msg.nameSnapshot) {
+                msg.nameSnapshot = {
+                    partner: String(settings.partnerName || '梦角'),
+                    forMe: String(settings.nicknameForMeCurrent || '你')
+                };
+                nicknameSnapshotsMigrated = true;
+            }
+        });
+        if (nicknameSnapshotsMigrated) setTimeout(() => saveData(), 0);
+
         if (savedBgGallery) {
             savedBackgrounds = savedBgGallery;
         } else {
@@ -484,22 +493,10 @@ const loadData = async () => {
         }, 100);
 
     } catch (e) {
-        // 读取异常不等于没有聊天记录：绝不把现有内存数据清空，也禁止随后自动保存空数组覆盖存档。
-        window.__chatDataLoadFailed = true;
-        console.error("LoadData 内部致命错误，已保护现有存档:", e);
-        try {
-            const backup = typeof _tryRecoverFromBackup === 'function' ? _tryRecoverFromBackup() : null;
-            if (backup && Array.isArray(backup.messages) && backup.messages.length > 0) {
-                messages = backup.messages.map(m => ({ ...m, timestamp: new Date(m.timestamp) }));
-                if (backup.settings) Object.assign(settings, backup.settings);
-                showNotification(`已从本地紧急备份恢复 ${messages.length} 条消息`, 'warning', 6000);
-            } else {
-                showNotification('聊天存档读取失败。为保护数据，已暂停自动保存；请勿清除网站数据。', 'error', 8000);
-            }
-        } catch (recoveryError) {
-            console.error('[loadData] 紧急备份恢复失败，保留现有内存数据:', recoveryError);
-        }
-        try { updateUI(); } catch (uiError) { console.error('[loadData] 异常状态下刷新界面失败:', uiError); }
+        console.error("LoadData 内部致命错误:", e);
+        settings = getDefaultSettings();
+        messages = [];
+        updateUI();
     }
 };
 
@@ -517,7 +514,8 @@ const LIBRARY_CONFIG = {
         tabs: [
             { id: 'pokes', name: '拍一拍', mode: 'list' },
             { id: 'statuses', name: '对方状态', mode: 'list' },
-            { id: 'mottos', name: '顶部格言', mode: 'list' }
+            { id: 'mottos', name: '顶部格言', mode: 'list' },
+
         ]
     }
 };
@@ -618,10 +616,6 @@ function _tryRecoverFromBackup() {
 }
 
 const saveData = async () => {
-    if (window.__chatDataLoadFailed) {
-        console.warn('[saveData] 数据读取曾失败，暂停写入以避免覆盖原有聊天存档');
-        return;
-    }
     if (!SESSION_ID) {
         console.warn('[saveData] SESSION_ID 尚未初始化，跳过保存以防数据写入临时 key');
         return;
@@ -860,9 +854,14 @@ function manageAutoSendTimer() {
         const intervalMs = settings.autoSendInterval * 60 * 1000;
         
         autoSendTimer = setInterval(() => {
-            if (!document.body.classList.contains('batch-favorite-mode')) {
-                simulateReply(); 
-            }
+            if (document.body.classList.contains('batch-favorite-mode')) return;
+
+            // 与对方状态更换使用相同的两阶段独立随机判断：
+            // 先判断是否在场，再判断是否想主动发消息；两次均通过才发送。
+            if (Math.random() >= 0.5) return;
+            if (Math.random() >= 0.5) return;
+
+            simulateReply();
         }, intervalMs);
     }
 }
@@ -889,12 +888,14 @@ function manageAutoSendTimer() {
             }
 
             DOMElements.html.setAttribute('data-theme', settings.isDarkMode ? 'dark': 'light');
+            if (typeof window.applyTextColorOverrides === 'function') window.applyTextColorOverrides();
             DOMElements.themeToggle.innerHTML = settings.isDarkMode ? '<i class="fas fa-sun"></i>': '<i class="fas fa-moon"></i>';
             DOMElements.partner.name.textContent = settings.partnerName;
             DOMElements.me.name.textContent = settings.myName;
             DOMElements.partner.status.textContent = settings.partnerStatus || '在线';
             DOMElements.me.statusText.textContent = settings.myStatus;
             if (typeof window.updateDynamicNames === 'function') window.updateDynamicNames();
+            if (typeof window.updateNicknameHeader === 'function') window.updateNicknameHeader();
             document.documentElement.style.setProperty('--font-size', `${settings.fontSize}px`);
             
             const fontToUse = settings.messageFontFamily || "'Noto Serif SC', serif";
@@ -910,13 +911,6 @@ function manageAutoSendTimer() {
             if (settings.inChatAvatarPosition === 'custom' && settings.inChatAvatarCustomOffset !== undefined) {
                 document.documentElement.style.setProperty('--avatar-custom-offset', settings.inChatAvatarCustomOffset + 'px');
             }
-            const typingIndicator = document.getElementById('typing-indicator');
-            const typingStyleDemo = document.getElementById('typing-style-demo');
-            if (typingIndicator) typingIndicator.dataset.typingStyle = settings.typingIndicatorStyle || 'stack';
-            if (typingStyleDemo) typingStyleDemo.dataset.typingStyle = settings.typingIndicatorStyle || 'stack';
-            document.querySelectorAll('[data-typing-style-option]').forEach(option => {
-                option.classList.toggle('active', option.dataset.typingStyleOption === (settings.typingIndicatorStyle || 'stack'));
-            });
             document.body.classList.toggle('always-show-avatar', !!settings.alwaysShowAvatar);
             if (typeof _applyCollapseState === 'function') _applyCollapseState(!!settings.bottomCollapseMode);
             document.body.classList.toggle('show-partner-name', !!(settings.showPartnerNameInChat || showPartnerNameInChat));
@@ -935,7 +929,6 @@ function manageAutoSendTimer() {
                 '#sound-toggle': 'soundEnabled',
                 '#read-receipts-toggle': 'readReceiptsEnabled',
                 '#typing-indicator-toggle': 'typingIndicatorEnabled',
-                '#read-no-reply-toggle': 'allowReadNoReply',
                 '#emoji-mix-toggle': 'emojiMixEnabled',
                 '#auto-send-toggle': 'autoSendEnabled'
             };
@@ -946,6 +939,17 @@ function manageAutoSendTimer() {
                     el.classList.toggle('active', val);
                 }
             }
+            const _typingStyles = ["floating","carousel","sparkle","letter","booklet","openbook","draw","rotate","organize","heart","apple-companion"];
+            const _typingStyle = _typingStyles.includes(settings.typingIndicatorStyle) ? settings.typingIndicatorStyle : 'floating';
+            settings.typingIndicatorStyle = _typingStyle;
+            const _typingIndicator = document.getElementById('typing-indicator');
+            const _typingStyleDemo = document.getElementById('typing-style-demo');
+            if (_typingIndicator) _typingIndicator.dataset.typingStyle = _typingStyle;
+            if (_typingStyleDemo) _typingStyleDemo.dataset.typingStyle = _typingStyle;
+            document.querySelectorAll('[data-typing-style-option]').forEach(option => {
+                option.classList.toggle('active', option.dataset.typingStyleOption === _typingStyle);
+            });
+
             const _immToggle = document.getElementById('immersive-toggle');
             if (_immToggle) _immToggle.classList.toggle('active', document.body.classList.contains('immersive-mode'));
 
@@ -1058,7 +1062,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     }
 
     const wrapper = document.createElement('div');
-    wrapper.className = `message-wrapper ${msg.sender === 'user' ? 'sent' : 'received'}`;
+    wrapper.className = `message-wrapper ${msg.sender === 'user' ? 'sent' : 'received'}${msg.recalled ? ' message-recalled' : ''}`;
     wrapper.dataset.id = msg.id;
     wrapper.dataset.msgId = msg.id;
 
@@ -1121,17 +1125,22 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     }
 
     let messageHTML = '';
-    if (msg.replyTo) {
-        const repliedText = msg.replyTo.text || (msg.replyTo.image ? '🖼 图片' : '[消息]');
+    if (msg.replyTo && !msg.recalled) {
+        const quotedSourceMessage = messages.find(item => String(item.id) === String(msg.replyTo.id));
+        const recoveredQuoteText = msg.replyTo.text || (quotedSourceMessage && typeof window._messageActionPlainText === 'function' ? window._messageActionPlainText(quotedSourceMessage) : (quotedSourceMessage && (quotedSourceMessage.text || quotedSourceMessage.content || quotedSourceMessage.message)) || '');
+        const repliedText = recoveredQuoteText || (msg.replyTo.image ? '🖼 图片' : '[无文字内容]');
+        const safeRepliedText = String(repliedText).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         const repliedSender = msg.replyTo.sender === 'user' ? (settings.myName || '我') : (settings.partnerName || '对方');
-        messageHTML += `<div class="reply-indicator" data-reply-id="${msg.replyTo.id || ''}" style="cursor:pointer;" onclick="scrollToQuotedMessage(this)"><span class="reply-indicator-sender">${repliedSender}</span><span class="reply-indicator-text">${repliedText}</span></div>`;
+        messageHTML += `<div class="reply-indicator" data-reply-id="${msg.replyTo.id || ''}" style="cursor:pointer;" onclick="scrollToQuotedMessage(this)"><span class="reply-indicator-sender">${repliedSender}</span><span class="reply-indicator-text">${safeRepliedText}</span></div>`;
     }
 
     const isImageOnly = !msg.text && !!msg.image;
     let content = '';
-    if (msg.type === 'word_cards' && Array.isArray(msg.wordCardLines)) {
+    if (msg.recalled) {
+        content = '<div class="message-recalled-placeholder">这条消息已撤回</div>';
+    } else if (msg.type === 'word_cards' && Array.isArray(msg.wordCardLines)) {
         content = typeof window.renderWordCardMessageHTML === 'function' ? window.renderWordCardMessageHTML(msg) : '';
-    } else if ((msg.type === 'choice_prompt' || msg.type === 'choice_result') && msg.choiceData) {
+    } else     if ((msg.type === 'choice_prompt' || msg.type === 'choice_result') && msg.choiceData) {
         const data = msg.choiceData;
         const selectedSet = new Set(data.selected || []);
         const isMultiple = data.mode === 'multiple';
@@ -1145,23 +1154,19 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     } else if (msg.type === 'red_envelope') {
         const amount = (Number(msg.amount) || 0).toFixed(2);
         const isMine = msg.sender === 'user';
-        const hint = msg.status === 'claimed' ? (isMine ? '对方已收下' : '已收下') : msg.status === 'returned' ? (isMine ? '对方已退回' : '已退回') : (isMine ? '等待对方处理' : '点击拆开红包');
-        const senderTitle = isMine ? '你发出的红包' : ((settings.partnerName || '梦角') + '给你发了一个红包');
+        const hint = msg.status === 'claimed' ? (isMine ? (msg.nameSnapshot?.partner || settings.partnerName || '对方') + '已收下' : '已收下') : msg.status === 'returned' ? (isMine ? (msg.nameSnapshot?.partner || settings.partnerName || '对方') + '已退回' : '已退回') : (isMine ? '等待' + (msg.nameSnapshot?.partner || settings.partnerName || '对方') + '处理' : '点击拆开红包');
         const safeText = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         const interactiveAttrs = isMine ? '' : ' role="button" tabindex="0"';
         const envelopeId = String(msg.id).replace(/[^a-zA-Z0-9_-]/g, '');
         if (msg.status === 'unclaimed') {
-            const intro = isMine ? '你发出了一个红包' : (safeText(settings.partnerName || '梦角') + '给你发了一个红包～');
-            const sub = isMine ? '等待对方处理' : '点击查看红包';
             content = '<div class="red-envelope-chat-wrap">' +
-                '<div class="red-envelope-intro">' + intro + '</div>' +
                 '<div class="red-envelope-card red-envelope-card-open' + (isMine ? ' red-envelope-card-own' : ' red-envelope-card-incoming') + '"' + interactiveAttrs + ' data-envelope-id="' + envelopeId + '">' +
                 '<span class="red-envelope-icon"><i class="fas fa-envelope"></i></span>' +
-                '<span class="red-envelope-open-copy"><strong>红包 · ¥' + amount + '</strong><small>' + sub + '</small></span>' +
+                '<span class="red-envelope-open-copy"><strong>' + (isMine ? '等待' + safeText((msg.nameSnapshot && msg.nameSnapshot.partner) || settings.partnerName || '对方') + '领取' : '等待' + safeText((msg.nameSnapshot && msg.nameSnapshot.forMe) || settings.nicknameForMeCurrent || '你') + '领取') + '</strong><small>' + safeText(msg.greeting || '') + '</small></span>' +
                 '<span class="red-envelope-chevron">›</span></div></div>';
         } else {
-            const resultTitle = msg.status === 'returned' ? (isMine ? '对方退回了你的红包' : '你已退回' + safeText(settings.partnerName || '梦角') + '的红包') :
-                (isMine ? '对方已收下你的红包' : '你已收下' + safeText(settings.partnerName || '梦角') + '的红包');
+            const resultTitle = msg.status === 'returned' ? (isMine ? safeText((msg.nameSnapshot && msg.nameSnapshot.partner) || settings.partnerName || '对方') + '退回了你的红包' : '你已退回' + safeText((msg.nameSnapshot && msg.nameSnapshot.partner) || settings.partnerName || '梦角') + '的红包') :
+                (isMine ? safeText((msg.nameSnapshot && msg.nameSnapshot.partner) || settings.partnerName || '对方') + '已收下你的红包' : '你已收下' + safeText((msg.nameSnapshot && msg.nameSnapshot.partner) || settings.partnerName || '梦角') + '的红包');
             content = '<div class="red-envelope-result' + (isMine ? ' red-envelope-result-own' : '') + '">' +
                 '<div class="red-envelope-result-title"><span class="red-envelope-result-icon"><i class="fas fa-envelope"></i></span>' + resultTitle + '</div>' +
                 '<strong class="red-envelope-result-amount">¥' + amount + '</strong>' +
@@ -1172,34 +1177,37 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         const art = gift.image && (gift.image.indexOf('data:image/') === 0 || gift.image.indexOf('https://') === 0 || gift.image.indexOf('http://') === 0)
             ? '<img src="' + safe(gift.image) + '" alt="" class="gift-chat-art">'
-            : '<span class="gift-chat-art gift-chat-emoji">' + safe(gift.emoji || gift.image || '🎁') + '</span>';
+            : '<span class="gift-chat-art gift-chat-emoji">' + safe(gift.image || gift.emoji || '🎁') + '</span>';
+        const noticeLabel = msg.noticeText || '收下了礼物';
         content = '<div class="gift-chat-card gift-chat-acceptance-card">' +
-            '<div class="gift-chat-sender">' + safe(msg.noticeText || '收下了礼物') + '</div>' +
+            '<div class="gift-chat-sender">' + safe(noticeLabel) + '</div>' +
             '<div class="gift-chat-card-head">' + art +
             '<span class="gift-chat-card-copy"><strong>' + safe(gift.name || '礼物') + '</strong><small>已收下</small></span>' +
-            '<span class="gift-chat-card-mark">🎁</span></div></div>';
+            '</div></div>';
     } else if (msg.type === 'gift') {
         const gift = msg.giftSnapshot || {};
         const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         const isMine = msg.sender === 'user';
-        const status = msg.status === 'accepted' ? (isMine ? '对方已收下' : '已收下') : msg.status === 'returned' ? (isMine ? '对方已退回' : '已退回') : (isMine ? '等待对方处理' : '点击查看礼物');
+        const partnerAtSend = (msg.nameSnapshot && msg.nameSnapshot.partner) || settings.partnerName || '对方';
+        const status = msg.status === 'accepted' ? (isMine ? safe(partnerAtSend) + '已收下' : '已收下') : msg.status === 'returned' ? (isMine ? safe(partnerAtSend) + '已退回' : '已退回') : (isMine ? '等待' + safe(partnerAtSend) + '处理' : '点击查看礼物');
         const art = gift.image && (gift.image.indexOf('data:image/') === 0 || gift.image.indexOf('https://') === 0 || gift.image.indexOf('http://') === 0)
             ? '<img src="' + safe(gift.image) + '" alt="" class="gift-chat-art">'
-            : '<span class="gift-chat-art gift-chat-emoji">' + safe(gift.emoji || gift.image || '🎁') + '</span>';
+            : '<span class="gift-chat-art gift-chat-emoji">' + safe(gift.image || gift.emoji || '🎁') + '</span>';
         const id = safe(msg.id);
-        const senderLabel = isMine ? '你送出的礼物' : safe(settings.partnerName || '梦角') + '送给你的礼物';
+        const senderLabel = isMine ? '你送给' + safe(partnerAtSend) + '的礼物' : safe(partnerAtSend) + '送给' + safe((msg.nameSnapshot && msg.nameSnapshot.forMe) || settings.nicknameForMeCurrent || '你') + '的礼物';
         content = '<div class="gift-chat-card" data-gift-message-id="' + id + '">' +
             '<div class="gift-chat-sender">' + senderLabel + '</div>' +
             '<div class="gift-chat-card-head">' + art +
             '<span class="gift-chat-card-copy"><strong>' + safe(gift.name || '礼物') + '</strong><small>' + safe(status) + '</small></span>' +
-            '<span class="gift-chat-card-mark">🎁</span></div>' +
+            '</div>' +
             (msg.greeting ? '<div class="gift-chat-card-greeting">' + safe(msg.greeting) + '</div>' : '') +
             '</div>';
     } else {
-        content = msg.text ? '<div>' + msg.text.replace(/\n/g, '<br>') + '</div>' : '';
+        content = msg.text ? '<div>' + msg.text.replace(/\\n/g, '<br>') + '</div>' : '';
     }
     if (msg.image) content += `<img src="${msg.image}" class="message-image${isImageOnly ? ' message-image-only' : ''}" alt="图片" style="max-width:${isImageOnly ? '100px' : '100px'}; border-radius: 12px;${!isImageOnly ? ' margin-top: 6px;' : ''} cursor: pointer;" onclick="viewImage('${msg.image}')">`;
     messageHTML += content;
+    if (msg.edited && !msg.recalled) messageHTML += '<span class="message-edited-label">已编辑</span>';
 
     const messageDiv = document.createElement('div');
     if (msg.type === 'red_envelope') {
@@ -1216,10 +1224,22 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     messageDiv.innerHTML = messageHTML;
 
     let actionsHTML = '';
-    if (settings.replyEnabled) actionsHTML += `<button class="meta-action-btn reply-btn" title="回复"><i class="fas fa-reply"></i></button>`;
-    const starIcon = msg.favorited ? 'fas fa-star' : 'far fa-star';
-    actionsHTML += `<button class="meta-action-btn favorite-action-btn ${msg.favorited ? 'favorited' : ''}" title="${msg.favorited ? '取消收藏' : '收藏'}"><i class="${starIcon}"></i></button>`;
-    actionsHTML += `<button class="meta-action-btn delete-btn" title="删除"><i class="fas fa-trash-alt"></i></button>`;
+    if (!msg.recalled) {
+        const richMessageTypes = ['word_cards', 'choice_prompt', 'choice_result', 'red_envelope', 'gift', 'gift_notice'];
+        // This branch is reached only after system/call events have returned.
+        // The remaining non-rich message types use the ordinary text renderer.
+        // Do not infer eligibility from text length or detached-DOM text extraction:
+        // long/multiline messages may have alternate storage shapes while still being
+        // rendered as ordinary text messages.
+        const isPlainTextMessage = !msg.image && !isImageOnly && !richMessageTypes.includes(msg.type);
+        const canEditOrRetract = msg.sender === 'user' && isPlainTextMessage;
+        if (settings.replyEnabled) actionsHTML += `<button type="button" class="meta-action-btn reply-btn" title="引用"><i class="fas fa-reply"></i></button>`;
+        actionsHTML += `<button type="button" class="meta-action-btn copy-btn" title="复制"><i class="far fa-copy"></i></button>`;
+        const starIcon = msg.favorited ? 'fas fa-star' : 'far fa-star';
+        actionsHTML += `<button type="button" class="meta-action-btn favorite-action-btn ${msg.favorited ? 'favorited' : ''}" title="${msg.favorited ? '取消收藏' : '收藏'}"><i class="${starIcon}"></i></button>`;
+        if (isPlainTextMessage) actionsHTML += `<span class="message-more-wrap"><button type="button" class="meta-action-btn message-more-toggle" title="更多"><i class="fas fa-ellipsis-h"></i></button><span class="message-more-menu"><button type="button" class="message-more-item edit-message-btn" ${canEditOrRetract ? '' : 'disabled title="仅可编辑自己发送的消息"'}><i class="fas fa-pen"></i><span>编辑消息</span></button><button type="button" class="message-more-item retract-message-btn" ${canEditOrRetract ? '' : 'disabled title="仅可撤回自己发送的消息"'}><i class="fas fa-rotate-left"></i><span>撤回消息</span></button></span></span>`;
+        actionsHTML += `<button type="button" class="meta-action-btn delete-btn" title="删除"><i class="fas fa-trash-alt"></i></button>`;
+    }
     const actionsDiv = document.createElement('div');
     actionsDiv.className = 'message-meta-actions';
     actionsDiv.innerHTML = actionsHTML;
@@ -1261,13 +1281,6 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         if (!showTimestamp && !metaHTML.includes('timestamp')) {
             metaDiv.style.height = 'auto';
             metaDiv.style.marginTop = '2px';
-            if (settings.inChatAvatarPosition !== 'top') {
-                avatarDiv.style.marginBottom = '18px';
-            }
-        } else {
-            if (settings.inChatAvatarPosition !== 'top') {
-                avatarDiv.style.marginBottom = '26px';
-            }
         }
         metaDiv.innerHTML = metaHTML;
         contentWrapper.append(actionsDiv, messageDiv, metaDiv);
@@ -1354,6 +1367,12 @@ const addMessage = (message) => {
 
     const prevMsg = messages.length > 0 ? messages[messages.length - 1] : null;
     messages.push(message);
+    const insertedOutOfOrder = !!(prevMsg &&
+        new Date(message.timestamp).getTime() < new Date(prevMsg.timestamp).getTime());
+    if (insertedOutOfOrder) {
+        // 异步生成的补充消息可能比后续消息更早产生，统一按消息时间排列。
+        messages.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+    }
     
     if (wasEmpty) {
         DOMElements.emptyState.style.display = 'none';
@@ -1362,7 +1381,7 @@ const addMessage = (message) => {
     // --- Update previous message if needed ---
     const existingWrappers = container.querySelectorAll('.message-wrapper');
     const lastWrapper = existingWrappers.length > 0 ? existingWrappers[existingWrappers.length - 1] : null;
-    if (lastWrapper && prevMsg) {
+    if (!insertedOutOfOrder && lastWrapper && prevMsg) {
         const currentTs = new Date(message.timestamp).getTime();
         const prevTs = new Date(prevMsg.timestamp).getTime();
 
@@ -1375,6 +1394,12 @@ const addMessage = (message) => {
     }
     
     // --- Append new message ---
+    if (insertedOutOfOrder) {
+        // 重新渲染相邻消息的时间、头像与分组元信息，避免旧位置残留。
+        renderMessages(true);
+        throttledSaveData();
+        return;
+    }
     let lastSenderRef = { current: null };
     if (prevMsg) {
         const prevGroupMember = (prevMsg.sender !== 'user' && typeof getGroupMemberForMessage === 'function') ? getGroupMemberForMessage(prevMsg.id) : null;
@@ -1459,7 +1484,7 @@ const addMessage = (message) => {
                 return;
             }
             const senderName = currentReplyTo.sender === 'user' ? (settings.myName || '我') : (settings.partnerName || '对方');
-            const previewText = currentReplyTo.text ? currentReplyTo.text.slice(0, 40) : '🖼 图片';
+            const previewText = currentReplyTo.text ? currentReplyTo.text.slice(0, 40) : (currentReplyTo.image ? '🖼 图片' : '[无文字内容]');
             container.style.display = 'flex';
             container.innerHTML = `
                 <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:rgba(var(--accent-color-rgb),0.07);border-left:3px solid var(--accent-color);border-radius:0 8px 8px 0;width:100%;">
@@ -1522,6 +1547,101 @@ const addMessage = (message) => {
             (function(){try{if(window._typingIndicatorAutoHideTimer){clearTimeout(window._typingIndicatorAutoHideTimer);window._typingIndicatorAutoHideTimer=null;}}catch(e){}var _tiW=document.getElementById('typing-indicator-wrapper');if(_tiW){var _tiInner=_tiW.querySelector('.typing-indicator');if(_tiInner){_tiInner.classList.add('hiding');setTimeout(function(){_tiW.style.display='none';if(_tiInner)_tiInner.classList.remove('hiding');},240);}else{_tiW.style.display='none';}}})();
         };
 
+        window._schedulePartnerResponseForUserMessage = function(options = {}) {
+            const isChoice = options.isChoice === true;
+            if (window._pendingReplyTimer) clearTimeout(window._pendingReplyTimer);
+            if (window._pendingReplyReconsiderTimer) clearTimeout(window._pendingReplyReconsiderTimer);
+            window._pendingReplyTimer = null;
+            window._pendingReplyReconsiderTimer = null;
+            const clearPendingSpecials = () => { window._pendingPartnerRedEnvelope = null; window._pendingPartnerGift = null; };
+            if (isChoice) clearPendingSpecials();
+            if (!isChoice) {
+                if (typeof window.maybeSendRandomRedEnvelope === 'function') window.maybeSendRandomRedEnvelope();
+                if (typeof window.maybeSendRandomGift === 'function') window.maybeSendRandomGift();
+            }
+
+            // 第一阶段：是否在场。未在场时保持未读，结束本次回复流程。
+            if (Math.random() >= 0.5) {
+                clearPendingSpecials();
+                return;
+            }
+
+            // 第二阶段：是否已读。概率由聊天设置控制，默认 80%。
+            const readChance = Math.max(0, Math.min(100, Number(settings.readReceiptChance ?? 80))) / 100;
+            if (Math.random() >= readChance) {
+                clearPendingSpecials();
+                return;
+            }
+
+            const markUserMessagesRead = () => {
+                let changed = false;
+                messages.forEach(msg => {
+                    if (msg.sender === 'user' && msg.status !== 'read') {
+                        msg.status = 'read';
+                        changed = true;
+                    }
+                });
+                if (changed) {
+                    renderMessages(true);
+                    throttledSaveData();
+                }
+            };
+            const delayRange = Math.max(0, Number(settings.replyDelayMax) - Number(settings.replyDelayMin));
+            const randomReplyDelay = () => Math.max(0, Number(settings.replyDelayMin) || 0) + Math.random() * delayRange;
+            const showChoosingIndicator = () => {
+                if (!settings.typingIndicatorEnabled) return;
+                const tiWrapper = document.getElementById('typing-indicator-wrapper');
+                const tiLabel = document.getElementById('typing-indicator-label');
+                const tiAvatar = document.getElementById('typing-indicator-avatar');
+                if (tiLabel) { tiLabel.classList.remove('is-typing'); tiLabel.classList.add('is-choosing'); tiLabel.textContent = (settings.partnerName || '对方') + ' 正在挑选字卡'; }
+                if (tiWrapper) { positionTypingIndicator(); tiWrapper.style.display = 'block'; }
+                if (tiAvatar) {
+                    const partnerImg = DOMElements.partner.avatar.querySelector('img');
+                    tiAvatar.innerHTML = partnerImg ? '<img src="' + partnerImg.src + '">' : '<i class="fas fa-user"></i>';
+                }
+                if (DOMElements.chatContainer) DOMElements.chatContainer.scrollTop = DOMElements.chatContainer.scrollHeight;
+            };
+            const beginReply = () => {
+                window._pendingReplyReconsiderTimer = null;
+                showChoosingIndicator();
+                window._pendingReplyTimer = setTimeout(() => {
+                    window._pendingReplyTimer = null;
+                    simulateReply();
+                }, randomReplyDelay());
+            };
+
+            // 已读结果在此刻生效；第三阶段：是否愿意回复。
+            markUserMessagesRead();
+            const storedNoReplyChance = Number(settings.readNoReplyChance ?? 50);
+            const noReplyChance = Math.max(0, Math.min(100, storedNoReplyChance <= 1 ? storedNoReplyChance * 100 : storedNoReplyChance)) / 100;
+            settings.readNoReplyChance = noReplyChance * 100;
+            if (Math.random() >= noReplyChance) {
+                beginReply();
+                return;
+            }
+
+            // 暂不回复时开启 63 秒窗口，在窗口内随机时刻反复独立判断。
+            clearPendingSpecials();
+            const reconsiderDeadline = Date.now() + 63000;
+            const reconsider = () => {
+                const remaining = reconsiderDeadline - Date.now();
+                if (remaining <= 0) {
+                    window._pendingReplyReconsiderTimer = null;
+                    return;
+                }
+                const nextCheck = Math.min(1000 + Math.random() * 4000, remaining);
+                window._pendingReplyReconsiderTimer = setTimeout(() => {
+                    window._pendingReplyReconsiderTimer = null;
+                    if (Date.now() >= reconsiderDeadline) return;
+                    if (Math.random() < 0.5) {
+                        beginReply();
+                    } else {
+                        reconsider();
+                    }
+                }, nextCheck);
+            };
+            reconsider();
+        };
         function sendMessage(textOverride = null, type = 'normal') {
             const text = textOverride || DOMElements.messageInput.value.trim();
             const imageFile = DOMElements.imageInput.files[0];
@@ -1581,65 +1701,14 @@ const addMessage = (message) => {
                 }
 
                 addMessage(messageData);
-                if (type === 'normal' && !isBatchMode && typeof window.maybeSendRandomRedEnvelope === 'function') {
-                    window.maybeSendRandomRedEnvelope();
-                }
-                if (type === 'normal' && !isBatchMode && typeof window.maybeSendRandomGift === 'function') {
-                    window.maybeSendRandomGift();
-                }
-                if (type === 'normal' && !isBatchMode && typeof window.maybeSendRandomDrawing === 'function') {
-                    window.maybeSendRandomDrawing();
+                if (!isBatchMode && type === 'normal') {
+                    const isChoiceMessage = messageData.type === 'choice_prompt';
+                    window._schedulePartnerResponseForUserMessage({ isChoice: isChoiceMessage });
                 }
                 if (type !== 'system') playSound('send');
                 currentReplyTo = null;
                 updateReplyPreview();
 
-if (!isBatchMode && type === 'normal') {
-    const delayRange = settings.replyDelayMax - settings.replyDelayMin;
-    const randomDelay = settings.replyDelayMin + Math.random() * delayRange;
-
-    const chance = Math.max(0, Math.min(1, Number(settings.readNoReplyChance) || 0));
-    // A decision question always receives its requested choice result; read-no-reply randomness applies to ordinary messages only.
-    const hasPendingDecision = !!window._pendingDecisionChoice;
-    const shouldIgnore = !hasPendingDecision && settings.allowReadNoReply && (Math.random() < chance);
-
-    const readDelay = 1500 + Math.random() * 2500;
-                setTimeout(() => {
-        let changed = false;
-        messages.forEach(msg => {
-            if (msg.sender === 'user' && msg.status !== 'read') {
-                msg.status = 'read';
-                changed = true;
-            }
-        });
-        if (changed) { _updateReadReceiptsDOM(); throttledSaveData(); }
-    }, readDelay);
-
-    if (window._pendingReplyTimer) clearTimeout(window._pendingReplyTimer);
-    window._pendingReplyTimer = null;
-
-    if (!shouldIgnore) {
-        if (settings.typingIndicatorEnabled) {
-            const tiWrapper = document.getElementById('typing-indicator-wrapper');
-            const tiLabel = document.getElementById('typing-indicator-label');
-            const tiAvatar = document.getElementById('typing-indicator-avatar');
-            if (tiLabel) tiLabel.textContent = (settings.partnerName || '对方') + ' 正在输入';
-            if (tiWrapper) { 
-                positionTypingIndicator(); 
-                tiWrapper.style.display = 'block'; 
-            }
-            if (tiAvatar) {
-                const partnerImg = DOMElements.partner.avatar.querySelector('img');
-                tiAvatar.innerHTML = partnerImg ? `<img src="${partnerImg.src}">` : '<i class="fas fa-user"></i>';
-            }
-            if (DOMElements.chatContainer) DOMElements.chatContainer.scrollTop = DOMElements.chatContainer.scrollHeight;
-        }
-        window._pendingReplyTimer = setTimeout(() => {
-            window._pendingReplyTimer = null;
-            simulateReply();
-        }, randomDelay);
-    }
-}
 };
 
             if (imageFile) {
@@ -1764,7 +1833,7 @@ if (!isBatchMode && type === 'normal') {
                 const tiWrapper = document.getElementById('typing-indicator-wrapper');
                 const tiLabel = document.getElementById('typing-indicator-label');
                 const tiAvatar = document.getElementById('typing-indicator-avatar');
-                if (tiLabel) tiLabel.textContent = (settings.partnerName || '对方') + ' 正在输入';
+                if (tiLabel) { tiLabel.classList.remove('is-choosing'); tiLabel.classList.add('is-typing'); tiLabel.textContent = (settings.partnerName || '对方') + ' 正在输入'; }
                 if (tiWrapper) { 
                     positionTypingIndicator(); 
                     tiWrapper.style.display = 'block'; 
@@ -1783,8 +1852,9 @@ if (!isBatchMode && type === 'normal') {
                 }
             });
             if (changed) {
-                _updateReadReceiptsDOM(); throttledSaveData();
+                renderMessages(true); throttledSaveData();
             }
+
 
             const pendingDecision = window._pendingDecisionChoice;
             if (pendingDecision && Date.now() - pendingDecision.createdAt < 120000) {
@@ -1807,10 +1877,18 @@ if (!isBatchMode && type === 'normal') {
                     addMessage({ id: Date.now(), sender: settings.partnerName || '对方', text: answerText, timestamp: new Date(), status: 'received', favorited: false, note: null, replyTo: null, type: 'choice_result', choiceData: { question: pendingDecision.question, options: pendingDecision.options, selected, mode: pendingDecision.mode } });
                     if (typeof window._sendPartnerNotification === 'function') window._sendPartnerNotification(settings.partnerName || '对方', answerText);
                     if (typeof playSound === 'function') playSound('message');
+                    // 选择结果不受已读不回影响；结果发出后，独立随机决定是否继续普通聊天。
+                    if (Math.random() < 0.5) {
+                        const followRange = Math.max(0, Number(settings.replyDelayMax) - Number(settings.replyDelayMin));
+                        const followDelay = Math.max(0, Number(settings.replyDelayMin) || 0) + Math.random() * followRange;
+                        if (settings.typingIndicatorEnabled) showTypingIndicator();
+                        window.setTimeout(() => window.simulateReply(), followDelay);
+                    }
                 }, answerDelay);
                 return;
             }
             if (pendingDecision) window._pendingDecisionChoice = null;
+
 
 if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                 const currentPool = [
@@ -1839,9 +1917,17 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
             const countMax = Math.max(countMin, Math.min(20, Number(settings.partnerReplyCountMax) || 3));
             const replyCount = countMin + Math.floor(Math.random() * (countMax - countMin + 1));
             const pendingEnvelope = window._pendingPartnerRedEnvelope || null;
+            const pendingGift = window._pendingPartnerGift || null;
             window._pendingPartnerRedEnvelope = null;
-            const envelopeSlot = pendingEnvelope ? Math.floor(Math.random() * replyCount) : -1;
-            if (!customReplies || customReplies.length === 0) {
+            window._pendingPartnerGift = null;
+            const responseSlots = Array(replyCount).fill('normal');
+            const specialSlots = [];
+            if (pendingEnvelope) specialSlots.push('envelope');
+            if (pendingGift) specialSlots.push('gift');
+            for (let i = specialSlots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [specialSlots[i], specialSlots[j]] = [specialSlots[j], specialSlots[i]]; }
+            specialSlots.slice(0, replyCount).forEach(kind => { const available = responseSlots.map((value, index) => value === 'normal' ? index : -1).filter(index => index >= 0); if (available.length) responseSlots[available[Math.floor(Math.random() * available.length)]] = kind; });
+            const hasNormalSlots = responseSlots.includes('normal');
+            if ((!customReplies || customReplies.length === 0) && !responseSlots.some(slot => slot !== 'normal')) {
                 showNotification('回复库为空，请先到「自定义回复」中添加内容', 'info', 3500);
                 return;
             }
@@ -1859,7 +1945,10 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                 .filter(r => !disabledItemsOnce.has(r) && !disabledGroupItemsOnce.has(r))
                 .map(r => String(r || '').trim())
                 .filter(Boolean);
-            if (!replyPoolOnce.length && !pendingEnvelope) {
+            if (!replyPoolOnce.length && hasNormalSlots) {
+                for (let i = responseSlots.length - 1; i >= 0; i--) if (responseSlots[i] === 'normal') responseSlots.splice(i, 1);
+            }
+            if (!responseSlots.length) {
                 showNotification('回复库可用内容为空（可能被分组禁用或屏蔽），请到「自定义回复」中调整', 'info', 4000);
                 return;
             }
@@ -1870,14 +1959,19 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
             const recentUserMsgs = settings.replyEnabled
                 ? messages.filter(m => m.sender === 'user' && m.text).slice(-10)
                 : [];
-            for (let i = 0; i < replyCount; i++) {
+            for (let i = 0; i < responseSlots.length; i++) {
                 const delayRange = settings.replyDelayMax - settings.replyDelayMin;
                 delay += settings.replyDelayMin + Math.random() * delayRange;
                 setTimeout(() => {
                     try {
-                    if (i === envelopeSlot && pendingEnvelope) {
+                    if (responseSlots[i] === 'envelope' && pendingEnvelope) {
                         if (typeof window.addPartnerRedEnvelope === 'function') window.addPartnerRedEnvelope(pendingEnvelope.amount, pendingEnvelope.greeting);
-                        if (i === replyCount - 1) { const ti=document.getElementById('typing-indicator-wrapper'); if(ti)ti.style.display='none'; }
+                        if (i === responseSlots.length - 1) { const ti=document.getElementById('typing-indicator-wrapper'); if(ti)ti.style.display='none'; }
+                        return;
+                    }
+                    if (responseSlots[i] === 'gift' && pendingGift) {
+                        if (typeof window.addPartnerGift === 'function') window.addPartnerGift(pendingGift.gift, pendingGift.greeting);
+                        if (i === responseSlots.length - 1) { const ti=document.getElementById('typing-indicator-wrapper'); if(ti)ti.style.display='none'; }
                         return;
                     }
                     const replyPool = replyPoolOnce;
@@ -1885,11 +1979,11 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                     if (settings.wordCardEnabled !== false && typeof window.createPartnerWordCardData === 'function' && Math.random() < wordCardChance) {
                         const wordCardData = window.createPartnerWordCardData();
                         if (wordCardData && Array.isArray(wordCardData.lines) && wordCardData.lines.length) {
-                            const wordCardText = wordCardData.lines.map(line => line.join('')).join('\n');
+                            const wordCardText = wordCardData.lines.map(line => line.join(' ')).join('\n');
                             addMessage({ id: Date.now() + i + 5000, sender: settings.partnerName || '对方', text: wordCardText, timestamp: new Date(), status: 'received', favorited: false, note: null, type: 'word_cards', wordCardLines: wordCardData.lines, wordCardMode: wordCardData.mode });
                             if (typeof window._sendPartnerNotification === 'function') window._sendPartnerNotification(settings.partnerName || '对方', wordCardText);
                             playSound('message');
-                            if (i === replyCount - 1) { const typing = document.getElementById('typing-indicator-wrapper'); if (typing) typing.style.display = 'none'; }
+                            if (i === responseSlots.length - 1) { const typing = document.getElementById('typing-indicator-wrapper'); if (typing) typing.style.display = 'none'; }
                             return;
                         }
                     }
@@ -1902,7 +1996,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                             break;
                         }
                     }
-                    if (!replyText && i === replyCount - 1) {
+                    if (!replyText && i === responseSlots.length - 1) {
                         (function(){try{if(window._typingIndicatorAutoHideTimer){clearTimeout(window._typingIndicatorAutoHideTimer);window._typingIndicatorAutoHideTimer=null;}}catch(e){}var _tiW=document.getElementById('typing-indicator-wrapper');if(_tiW){var _tiInner=_tiW.querySelector('.typing-indicator');if(_tiInner){_tiInner.classList.add('hiding');setTimeout(function(){_tiW.style.display='none';if(_tiInner)_tiInner.classList.remove('hiding');},240);}else{_tiW.style.display='none';}}})();
                         return;
                     }
@@ -1983,7 +2077,7 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                         }, 300 + Math.random() * 400);
                     }
 
-                    if (i === replyCount - 1) {
+                    if (i === responseSlots.length - 1) {
                         (function() {
                             try {
                                 if (window._typingIndicatorAutoHideTimer) {

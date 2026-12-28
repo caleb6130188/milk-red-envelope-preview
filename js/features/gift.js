@@ -16,7 +16,7 @@
   function imageMarkup(gift, cls) {
     if (gift.image && /^data:image\//i.test(gift.image)) return '<img class="' + cls + '" src="' + esc(gift.image) + '" alt="">';
     if (gift.image && /^https?:\/\//i.test(gift.image)) return '<img class="' + cls + '" src="' + esc(gift.image) + '" alt="">';
-    return '<span class="' + cls + ' gift-emoji">' + esc(gift.emoji || gift.image || '🎁') + '</span>';
+    return '<span class="' + cls + ' gift-emoji">' + esc(gift.image || gift.emoji || '🎁') + '</span>';
   }
   function ensureModal(id, html) {
     let el = document.getElementById(id);
@@ -29,6 +29,7 @@
     return {
       id: 'gift_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9),
       sender: sender,
+      nameSnapshot: { partner: partnerName(), forMe: String(settings.nicknameForMeCurrent || '你') },
       type: 'gift',
       text: '',
       giftId: gift.id,
@@ -62,6 +63,7 @@
     const msg = makeMessage('user', gift, greeting, 'pending');
     if (typeof addMessage === 'function') addMessage(msg);
     scheduleOutgoing(msg);
+    if (typeof window._schedulePartnerResponseForUserMessage === 'function') window._schedulePartnerResponseForUserMessage();
     if (typeof playSound === 'function') playSound('send');
     closeModal('gift-send-modal');
     closeModal('gift-center-modal');
@@ -73,14 +75,17 @@
     const greetings = cards().map(x => String(x || '').trim()).filter(Boolean);
     if (!pool.length || !greetings.length) return;
     if (Math.random() * 100 >= Math.max(0, Math.min(100, setting('giftChance')))) return;
-    const gift = rand(pool), greeting = rand(greetings);
-    window.setTimeout(() => {
-      const msg = makeMessage(null, gift, greeting, 'pending');
-      if (typeof addMessage === 'function') addMessage(msg);
-      save();
-      if (typeof playSound === 'function') playSound('message');
-      if (typeof showNotification === 'function') showNotification('收到一份新礼物', 'success', 2200);
-    }, 500);
+    const chosen = rand(pool);
+    const snapshot = { id: chosen.id, name: chosen.name, description: chosen.description || '', category: chosen.category || '', emoji: chosen.emoji || '🎁', image: chosen.image || '' };
+    window._pendingPartnerGift = { gift: snapshot, greeting: rand(greetings), createdAt: Date.now() };
+  };
+  window.addPartnerGift = function (gift, greeting) {
+    if (!gift) return;
+    const msg = makeMessage(null, gift, greeting, 'pending');
+    if (typeof addMessage === 'function') addMessage(msg);
+    save();
+    if (typeof playSound === 'function') playSound('message');
+    if (typeof showNotification === 'function') showNotification('收到一份新礼物', 'success', 2200);
   };
   function resolveDueOutgoing() {
     (Array.isArray(messages) ? messages : []).forEach(msg => {
@@ -106,7 +111,7 @@
       type: 'gift_notice',
       text: '',
       giftSnapshot: { id: gift.id || original.giftId || '', name: gift.name || '礼物', emoji: gift.emoji || '🎁', image: gift.image || '' },
-      noticeText: accepter === 'user' ? '你收下了礼物' : (partnerName() + '收下了礼物'),
+      noticeText: accepter === 'user' ? (String(settings.nicknameForMeCurrent || '你') + '收下了礼物') : (partnerName() + '收下了礼物'),
       timestamp: new Date(),
       favorited: false,
       replyTo: null
@@ -139,22 +144,15 @@
       '<div class="gift-decision-item"><span id="gift-decision-art"></span><div><strong id="gift-decision-name"></strong><small id="gift-decision-desc"></small></div></div>' +
       '<p id="gift-decision-greeting" class="gift-decision-greeting"></p><div class="gift-actions"><button type="button" data-return>退回礼物</button><button type="button" data-accept>收下礼物</button></div></div>');
     const el = document.getElementById('gift-decision-modal');
+    // 弹窗可能在此前已经创建过，因此每次打开时都确保按钮绑定到当前礼物。
+    const returnButton = el.querySelector('[data-return]');
+    const acceptButton = el.querySelector('[data-accept]');
+    if (returnButton) returnButton.onclick = () => settleIncoming('returned');
+    if (acceptButton) acceptButton.onclick = () => settleIncoming('accepted');
     el.querySelector('#gift-decision-art').innerHTML = imageMarkup(gift, 'gift-art');
     el.querySelector('#gift-decision-name').textContent = gift.name || '礼物';
     el.querySelector('#gift-decision-desc').textContent = gift.description || '';
     el.querySelector('#gift-decision-greeting').textContent = msg.greeting || '';
-    // Bind actions directly whenever the decision dialog is opened. This also
-    // works for gift messages that were already stored before the fix.
-    const acceptButton = el.querySelector('[data-accept]');
-    const returnButton = el.querySelector('[data-return]');
-    if (acceptButton) acceptButton.onclick = function (event) {
-      event.preventDefault();
-      settleIncoming('accepted');
-    };
-    if (returnButton) returnButton.onclick = function (event) {
-      event.preventDefault();
-      settleIncoming('returned');
-    };
     openModal('gift-decision-modal');
   }
   function renderCenter(tab) {
@@ -319,17 +317,6 @@
     if(tab) renderCenter(tab.dataset.tab);
     const managerTab=e.target.closest && e.target.closest('[data-manager-tab]');
     if(managerTab) renderManager(managerTab.dataset.managerTab);
-  });
-  document.addEventListener('click', e => {
-    const accept = e.target.closest && e.target.closest('#gift-decision-modal [data-accept]');
-    const giveBack = e.target.closest && e.target.closest('#gift-decision-modal [data-return]');
-    if (accept) {
-      e.preventDefault();
-      settleIncoming('accepted');
-    } else if (giveBack) {
-      e.preventDefault();
-      settleIncoming('returned');
-    }
   });
   document.addEventListener('click', e => {
     const card=e.target.closest && e.target.closest('[data-gift-message-id]');

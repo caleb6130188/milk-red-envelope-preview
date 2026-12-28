@@ -1,202 +1,120 @@
-function initAnniversaryModule() {
-    const entry = document.getElementById('anniversary-function');
-    const modal = document.getElementById('anniversary-modal');
-    const close = document.getElementById('close-anniversary-modal');
-    const add = document.getElementById('open-ann-add-btn');
-    const editor = document.getElementById('ann-editor-slide');
-    const editorClose = document.getElementById('close-ann-editor');
-    const save = document.getElementById('save-ann-btn');
-    const list = document.getElementById('ann-list-container');
-
-    const renderList = () => {
-        if (!list) return;
-        const items = Array.isArray(anniversaries) ? anniversaries : [];
-        if (!items.length) {
-            list.innerHTML = '<div style="padding:28px 16px;text-align:center;color:var(--text-secondary);font-size:13px;">还没有重要日，点击下方按钮添加吧。</div>';
-            return;
-        }
-        list.innerHTML = items.map(item => {
-            const date = new Date(item.date + 'T00:00:00');
-            const today = new Date(); today.setHours(0,0,0,0);
-            const days = Math.round((today - date) / 86400000);
-            const countdown = item.type === 'countdown';
-            const remaining = Math.ceil((date - today) / 86400000);
-            const count = countdown ? remaining : Math.max(0, days);
-            const unit = countdown ? '天后' : '天';
-            return '<div class="ann-list-item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:8px 0;border:1px solid var(--border-color);border-radius:12px;">' +
-                '<div style="min-width:0;flex:1;"><div style="font-weight:600;color:var(--text-primary);">' + String(item.name || '未命名').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;') + '</div>' +
-                '<div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">' + String(item.date || '') + ' · ' + (countdown ? '倒数日' : '纪念日') + '</div></div>' +
-                '<div style="text-align:right;white-space:nowrap;"><strong style="font-size:20px;color:var(--accent-color);">' + count + '</strong><div style="font-size:11px;color:var(--text-secondary);">' + unit + '</div></div>' +
-                '<button type="button" aria-label="删除" onclick="deleteAnniversaryItem(' + Number(item.id) + ')" style="border:0;background:transparent;color:var(--text-secondary);padding:6px;"><i class="fas fa-trash"></i></button></div>';
-        }).join('');
-    };
-
-    if (entry && !entry.dataset.anniversaryEntryBound) {
-        entry.dataset.anniversaryEntryBound = 'true';
-        entry.addEventListener('click', () => {
-            try {
-                hideModal(document.getElementById('advanced-modal'));
-                renderList();
-                if (editor) editor.classList.remove('active');
-                showModal(modal);
-            } catch (error) {
-                console.error('[重要日] 打开失败:', error);
-                showNotification('重要日暂时无法打开，请刷新后重试', 'error');
-            }
-        });
-    }
-    if (close && !close.dataset.anniversaryBound) {
-        close.dataset.anniversaryBound = 'true';
-        close.addEventListener('click', () => hideModal(modal));
-    }
-    if (add && !add.dataset.anniversaryBound) {
-        add.dataset.anniversaryBound = 'true';
-        add.addEventListener('click', () => {
-            const name = document.getElementById('ann-input-name');
-            const date = document.getElementById('ann-input-date');
-            if (name) name.value = '';
-            if (date) date.value = '';
-            if (editor) editor.classList.add('active');
-        });
-    }
-    if (editorClose && !editorClose.dataset.anniversaryBound) {
-        editorClose.dataset.anniversaryBound = 'true';
-        editorClose.addEventListener('click', () => editor && editor.classList.remove('active'));
-    }
-    if (save && !save.dataset.anniversaryBound) {
-        save.dataset.anniversaryBound = 'true';
-        save.addEventListener('click', () => {
-            const name = document.getElementById('ann-input-name');
-            const date = document.getElementById('ann-input-date');
-            const title = name && name.value.trim();
-            const day = date && date.value;
-            if (!title || !day) {
-                showNotification('请填写名称并选择日期', 'warning');
-                return;
-            }
-            if (!Array.isArray(anniversaries)) anniversaries = [];
-            anniversaries.push({ id: Date.now(), name: title, date: day, type: currentAnniversaryType || 'anniversary' });
-            throttledSaveData();
-            renderList();
-            if (editor) editor.classList.remove('active');
-            showNotification('重要日已保存', 'success');
-        });
-    }
-    window.renderAnniversariesList = renderList;
-}
-
 function setupEventListeners() {
-    // 每个模块独立初始化：一个模块的 DOM 缺失或脚本异常，不得阻断其余入口。
-    const initializers = [
-        ['核心交互', () => initCoreListeners()],
-        ['弹窗交互', () => initModalListeners()],
-        ['聊天消息交互', () => initChatActionListeners()],
-        ['高级功能入口与设置', () => initHeaderAndSettingsListeners()],
-        ['数据管理', () => initDataManagementListeners()],
-        ['扩展功能', () => initNewFeatureListeners()],
-        ['新手引导', () => setupTutorialListeners()],
-        ['心情手帐', () => initMoodListeners()],
-        ['抉择', () => initDecisionModule()],
-        ['重要日', () => initAnniversaryModule()],
-        ['主题编辑器', () => initThemeEditor()],
-        ['主题方案', () => initThemeSchemes()],
-        ['组合菜单', () => initComboMenu()]
-    ];
-    initializers.forEach(([name, initialize]) => {
-        try {
-            initialize();
-        } catch (error) {
-            console.error(`[事件初始化] ${name}失败，其余模块继续初始化：`, error);
-        }
-    });
+    try {
+        initCoreListeners();
+        if (typeof initNicknameSettings === 'function') initNicknameSettings();
+        initModalListeners();
+        initChatActionListeners();
+        initHeaderAndSettingsListeners();
+        initDataManagementListeners();
+        initNewFeatureListeners();
+        setupTutorialListeners();
+        initMoodListeners();
+        initDecisionModule(); 
+        initAnniversaryModule(); 
+        initThemeEditor(); 
+        initThemeSchemes();
+        
+        initComboMenu(); 
+        
+    } catch (e) {
+        console.error("事件绑定过程中发生错误:", e);
+    }
 }
+
+function _messageActionPlainText(message, wrapper = null) {
+    if (!message) return '';
+    if (message.type === 'word_cards' && Array.isArray(message.wordCardLines)) return message.wordCardLines.map(line => typeof line === 'string' ? line : (line && (line.text || line.word)) || '').join(' ');
+    if ((message.type === 'choice_prompt' || message.type === 'choice_result') && message.choiceData) return [message.choiceData.question, ...(message.choiceData.options || []), ...(message.choiceData.selected || [])].filter(Boolean).join('\n');
+    if (message.type === 'red_envelope') return [message.greeting, Number(message.amount) ? '¥' + Number(message.amount).toFixed(2) : ''].filter(Boolean).join('\n');
+    if (message.type === 'gift' || message.type === 'gift_notice') return [message.noticeText, message.giftSnapshot && message.giftSnapshot.name, message.greeting].filter(Boolean).join('\n');
+    const candidates = [message.text, message.caption, message.content, message.message];
+    for (const candidate of candidates) {
+        if (typeof candidate !== 'string' || !candidate.trim()) continue;
+        // Plain message strings are source text, not HTML. Keep symbol-only kaomoji intact
+        // (for example <3, <(￣︶￣)>, and (╥﹏╥)) instead of stripping them as tags.
+        const rawText = candidate.replace(/<br\s*\/?\s*>/gi, '\n');
+        if (!/<\/?[a-z][^>]*>/i.test(rawText)) {
+            const decoder = document.createElement('textarea');
+            decoder.innerHTML = rawText;
+            const literalValue = (decoder.value || rawText).replace(/\u00a0/g, ' ').trim();
+            if (literalValue) return literalValue;
+        }
+        const holder = document.createElement('div');
+        holder.innerHTML = candidate;
+        const value = (holder.innerText || holder.textContent || '').replace(/\u00a0/g, ' ').trim();
+        if (value) return value;
+    }
+    if (wrapper) {
+        const bubble = wrapper.querySelector('.message');
+        if (bubble) {
+            const imageLabels = Array.from(bubble.querySelectorAll('img[alt], img[title]'))
+                .map(img => img.getAttribute('alt') || img.getAttribute('title') || '').filter(Boolean);
+            const value = [bubble.innerText || bubble.textContent || '', ...imageLabels].join(' ').replace(/\u00a0/g, ' ').trim();
+            if (value) return value;
+        }
+    }
+    return '';
+}
+window._messageActionPlainText = _messageActionPlainText;
+function _copyMessageText(text) {
+    if (!text) { showNotification('这条消息没有可复制的文字', 'info'); return; }
+    const fallback = () => { const area = document.createElement('textarea'); area.value = text; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0'; document.body.appendChild(area); area.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} area.remove(); showNotification(ok ? '已复制' : '复制失败，请长按文字复制', ok ? 'success' : 'error'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showNotification('已复制', 'success')).catch(fallback); else fallback();
+}
+function _escapeEditedMessageText(text) { return String(text).replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch])); }
 
 function initChatActionListeners() {
-            DOMElements.chatContainer.addEventListener('click', (e) => {
-
-                if (isBatchFavoriteMode) {
-                    const wrapper = e.target.closest('.message-wrapper');
-                    if (wrapper && !e.target.closest('.message-meta-actions')) {
-                        const messageId = Number(wrapper.dataset.id);
-                        const index = selectedMessages.indexOf(messageId);
-
-                        if (index > -1) {
-                            selectedMessages.splice(index, 1);
-                            wrapper.classList.remove('selected');
-                        } else {
-                            selectedMessages.push(messageId);
-                            wrapper.classList.add('selected');
-                        }
-
-                        const confirmBtn = document.getElementById('confirm-batch-favorite');
-                        if (confirmBtn) {
-                            confirmBtn.textContent = `确认收藏 (${selectedMessages.length})`;
-                        }
-                        return;
-                    }
-                }
-
-                const favoriteBtn = e.target.closest('.favorite-action-btn'); 
-                if (favoriteBtn) {
-                    const wrapper = e.target.closest('.message-wrapper');
-                    const messageId = Number(wrapper.dataset.id);
-                    const message = messages.find(m => m.id === messageId);
-                    
-                    if (message) {
-                        message.favorited = !message.favorited;
-                        
-                        showNotification(message.favorited ? '已收藏': '已取消收藏', 'success', 1500);
-                        playSound('favorite');
-                        
-                        throttledSaveData();
-                        
-                        renderMessages(true);
-                    }
-                    return;
-                }
-
-                const target = e.target.closest('.meta-action-btn');
-                if (!target) return;
-                
-                const wrapper = e.target.closest('.message-wrapper');
-                if (!wrapper) return; 
-                
-                const messageId = Number(wrapper.dataset.id);
-                const message = messages.find(m => m.id === messageId);
-                if (!message) return;
-
-if (target.classList.contains('delete-btn')) {
-    if (confirm('确定要删除这条消息吗？')) {
-        const index = messages.findIndex(m => m.id === messageId);
-        if (index > -1) {
-            const savedScrollTop = DOMElements.chatContainer.scrollTop;
-            messages.splice(index, 1); 
-            throttledSaveData(); 
-            renderMessages(true);
-            requestAnimationFrame(() => {
-                DOMElements.chatContainer.scrollTop = savedScrollTop;
-            });
-            showNotification('消息已删除', 'success');
+    DOMElements.chatContainer.addEventListener('click', (e) => {
+        const wrapper = e.target.closest('.message-wrapper');
+        if (wrapper && wrapper.classList.contains('message-recalled')) return;
+        if (isBatchFavoriteMode && wrapper && !e.target.closest('.message-meta-actions')) {
+            const messageId = wrapper.dataset.msgId || wrapper.dataset.id;
+            const index = selectedMessages.findIndex(id => String(id) === String(messageId));
+            if (index > -1) { selectedMessages.splice(index, 1); wrapper.classList.remove('selected'); }
+            else { selectedMessages.push(messageId); wrapper.classList.add('selected'); }
+            const confirmBtn = document.getElementById('confirm-batch-favorite');
+            if (confirmBtn) confirmBtn.textContent = `确认收藏 (${selectedMessages.length})`;
+            return;
         }
-    }
-    return;
-}
-                if (target.classList.contains('reply-btn')) {
-                    currentReplyTo = {
-                        id: message.id,
-                        sender: message.sender,
-                        text: message.text
-                    };
-                    updateReplyPreview();
-                    DOMElements.messageInput.focus();
-                    const targetMessageElement = DOMElements.chatContainer.querySelector(`[data-id="${message.id}"]`);
-                    if (targetMessageElement) targetMessageElement.scrollIntoView({
-                        behavior: 'smooth', block: 'center'
-                    });
-                    return;
-                } 
-                throttledSaveData();
-            });
+        const action = e.target.closest('.meta-action-btn, .message-more-item');
+        if (action && wrapper) {
+            const messageId = wrapper.dataset.msgId || wrapper.dataset.id;
+            const message = messages.find(m => String(m.id) === String(messageId));
+            if (!message) return;
+            if (action.classList.contains('message-more-toggle')) { action.closest('.message-more-wrap').classList.toggle('menu-open'); return; }
+            if (action.classList.contains('favorite-action-btn')) { message.favorited = !message.favorited; showNotification(message.favorited ? '已收藏' : '已取消收藏', 'success', 1500); playSound('favorite'); throttledSaveData(); renderMessages(true); return; }
+            if (action.classList.contains('copy-btn')) { _copyMessageText(_messageActionPlainText(message, wrapper)); wrapper.classList.remove('actions-visible'); return; }
+            if (action.classList.contains('edit-message-btn')) {
+                if (message.sender !== 'user' || message.image || (message.type && message.type !== 'text' && message.type !== 'normal') || message.recalled) return;
+                const nextText = window.prompt('编辑消息内容：', _messageActionPlainText(message));
+                if (nextText === null) return;
+                if (!nextText.trim()) { showNotification('消息内容不能为空', 'warning'); return; }
+                message.text = _escapeEditedMessageText(nextText.trim()); message.edited = true; message.editedAt = Date.now();
+                throttledSaveData(); renderMessages(true); return;
+            }
+            if (action.classList.contains('retract-message-btn')) {
+                if (message.sender !== 'user' || message.image || (message.type && message.type !== 'text') || message.recalled) return;
+                if (!window.confirm('确定要撤回这条消息吗？')) return;
+                if (!window.confirm('撤回后，原消息内容将不再显示。确定继续撤回吗？')) return;
+                message.recalled = true; message.recalledAt = Date.now(); message.text = ''; message.image = null;
+                throttledSaveData(); renderMessages(true); return;
+            }
+            if (action.classList.contains('delete-btn')) {
+                if (confirm('确定要删除这条消息吗？')) { const index = messages.findIndex(m => String(m.id) === String(messageId)); if (index > -1) { const savedScrollTop = DOMElements.chatContainer.scrollTop; messages.splice(index, 1); throttledSaveData(); renderMessages(true); requestAnimationFrame(() => { DOMElements.chatContainer.scrollTop = savedScrollTop; }); showNotification('消息已删除', 'success'); } }
+                return;
+            }
+            if (action.classList.contains('reply-btn')) { const quoteText = _messageActionPlainText(message, wrapper); currentReplyTo = { id: message.id, sender: message.sender, text: quoteText, image: !quoteText && !!message.image }; updateReplyPreview(); DOMElements.messageInput.focus(); const targetMessageElement = DOMElements.chatContainer.querySelector(`[data-msg-id="${message.id}"]`); if (targetMessageElement) targetMessageElement.scrollIntoView({ behavior: 'smooth', block: 'center' }); wrapper.classList.remove('actions-visible'); return; }
+            return;
+        }
+        if (wrapper) {
+            if (e.target.closest('a, button, input, textarea, select, [role="button"]')) return;
+            const wasVisible = wrapper.classList.contains('actions-visible');
+            DOMElements.chatContainer.querySelectorAll('.message-wrapper.actions-visible').forEach(el => { el.classList.remove('actions-visible'); el.querySelectorAll('.message-more-wrap.menu-open').forEach(menu => menu.classList.remove('menu-open')); });
+            if (!wasVisible) wrapper.classList.add('actions-visible');
+        } else {
+            DOMElements.chatContainer.querySelectorAll('.message-wrapper.actions-visible').forEach(el => { el.classList.remove('actions-visible'); el.querySelectorAll('.message-more-wrap.menu-open').forEach(menu => menu.classList.remove('menu-open')); });
+        }
+    });
 
             DOMElements.batchPreview.addEventListener('click', (e) => {
                 const removeBtn = e.target.closest('.batch-preview-remove');
@@ -320,51 +238,6 @@ if (target.classList.contains('delete-btn')) {
 
 
         function initHeaderAndSettingsListeners() {
-            // Initialize the full reply-library navigation before any unrelated settings bindings can fail.
-            try { initReplyLibraryListeners(); } catch (error) { console.error('初始化自定义回复入口失败:', error); }
-
-            const _statsEntry = document.getElementById('stats-function');
-            if (_statsEntry && !_statsEntry.dataset.advancedEntryBound) {
-                _statsEntry.dataset.advancedEntryBound = 'true';
-                _statsEntry.addEventListener('click', () => {
-                    try {
-                        hideModal(DOMElements.advancedModal.modal);
-                        renderStatsContent();
-                        showModal(DOMElements.statsModal.modal);
-                    } catch (error) {
-                        console.error('打开消息统计失败:', error);
-                        showNotification('消息统计暂时无法打开，请刷新后重试', 'error');
-                    }
-                });
-            }
-
-            const _musicEntry = document.getElementById('music-player-toggle');
-            if (_musicEntry && !_musicEntry.dataset.advancedEntryBound) {
-                _musicEntry.dataset.advancedEntryBound = 'true';
-                _musicEntry.addEventListener('click', () => {
-                    try {
-                        settings.musicPlayerEnabled = !settings.musicPlayerEnabled;
-                        throttledSaveData();
-                        const player = document.getElementById('player');
-                        const playlist = document.getElementById('playlist');
-                        const audio = document.getElementById('audio');
-                        if (settings.musicPlayerEnabled) {
-                            if (player) player.classList.add('visible');
-                            showNotification('音乐播放器已开启', 'success');
-                        } else {
-                            if (player) player.classList.remove('visible');
-                            if (playlist) playlist.classList.remove('active');
-                            if (audio) audio.pause();
-                            showNotification('音乐播放器已关闭', 'info');
-                        }
-                        hideModal(DOMElements.advancedModal.modal);
-                    } catch (error) {
-                        console.error('切换悬浮音乐播放器失败:', error);
-                        showNotification('音乐播放器暂时无法切换，请刷新后重试', 'error');
-                    }
-                });
-            }
-
 
             const openNameModal = (isPartner) => {
                 const modal = DOMElements.editModal;
@@ -563,19 +436,37 @@ window.setReadReceiptStyle = function(style) {
 const _chatSettingsEl = document.getElementById('chat-settings');
 if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
     hideModal(DOMElements.settingsModal.modal);
+    // 先打开面板，再同步各项设置；单个设置初始化异常不应阻止面板显示。
+    showModal(DOMElements.chatModal.modal);
     
     const toggleSyncMap = {
         '#reply-toggle': { prop: 'replyEnabled', name: '引用回复' },
         '#sound-toggle': { prop: 'soundEnabled', name: '音效' },
         '#read-receipts-toggle': { prop: 'readReceiptsEnabled', name: '已读回执' },
         '#typing-indicator-toggle': { prop: 'typingIndicatorEnabled', name: '正在输入' },
-        '#read-no-reply-toggle': { prop: 'allowReadNoReply', name: '已读不回' },
+        
         '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情消息' }
     };
     for (const [selector, { prop }] of Object.entries(toggleSyncMap)) {
         const el = document.querySelector(selector);
         const val = prop === 'emojiMixEnabled' ? (settings[prop] !== false) : !!settings[prop];
         if (el) el.classList.toggle('active', val);
+    }
+    const noReplyChanceSlider = document.getElementById('read-no-reply-chance-slider');
+    const noReplyChanceValue = document.getElementById('read-no-reply-chance-value');
+    if (noReplyChanceSlider) {
+        const storedChance = Number(settings.readNoReplyChance ?? 50);
+        const chance = Math.max(0, Math.min(100, storedChance <= 1 ? storedChance * 100 : storedChance));
+        settings.readNoReplyChance = chance;
+        noReplyChanceSlider.value = chance;
+        if (noReplyChanceValue) noReplyChanceValue.textContent = chance + '%';
+    }
+    const readChanceSlider = document.getElementById('read-receipt-chance-slider');
+    const readChanceValue = document.getElementById('read-receipt-chance-value');
+    if (readChanceSlider) {
+        const chance = Math.max(0, Math.min(100, Number(settings.readReceiptChance ?? 80)));
+        readChanceSlider.value = chance;
+        if (readChanceValue) readChanceValue.textContent = chance + '%';
     }
     const svSlider = document.getElementById('sound-volume-slider');
     const svVal = document.getElementById('sound-volume-value');
@@ -601,8 +492,6 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
         }
     };
 
-    setSelect('sound-message-preset', settings.messageSoundPreset || 'tone_default');
-    setSoundUrlInput('sound-message-custom-url', settings.messageCustomSoundUrl || '');
     setSelect('sound-call-preset', settings.callSoundPreset || 'tone_default');
     setSoundUrlInput('sound-call-custom-url', settings.callCustomSoundUrl || '');
 
@@ -617,20 +506,9 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
 
     setSelect('sound-partner-poke-preset', settings.partnerPokeSoundPreset || 'tone_low');
     setSoundUrlInput('sound-partner-poke-custom-url', (settings.partnerPokeCustomSoundUrl || '').trim() || legacyCustom);
-    document.querySelectorAll('.time-fmt-opt').forEach(opt => {
-        opt.classList.toggle('active', opt.dataset.fmt === (settings.timeFormat || 'HH:mm'));
-    });
-    const autoToggle = document.getElementById('auto-send-toggle');
-    if (autoToggle) autoToggle.classList.toggle('active', !!settings.autoSendEnabled);
-    updateAutoSendUI();
-    updateDelayUI();
+    if (typeof window.syncChatSettingsUI === 'function') window.syncChatSettingsUI();
     const immToggle = document.getElementById('immersive-toggle');
     if (immToggle) immToggle.classList.toggle('active', document.body.classList.contains('immersive-mode'));
-    const rrStyle = settings.readReceiptStyle || 'icon';
-    const rrIconBtn = document.getElementById('rr-style-icon');
-    const rrTextBtn = document.getElementById('rr-style-text');
-    if (rrIconBtn) { rrIconBtn.className = rrStyle === 'icon' ? 'modal-btn modal-btn-primary' : 'modal-btn modal-btn-secondary'; rrIconBtn.style.cssText = 'padding:5px 12px;font-size:12px;'; }
-    if (rrTextBtn) { rrTextBtn.className = rrStyle === 'text' ? 'modal-btn modal-btn-primary' : 'modal-btn modal-btn-secondary'; rrTextBtn.style.cssText = 'padding:5px 12px;font-size:12px;'; }
     
     showModal(DOMElements.chatModal.modal);
     setupAvatarFrameSettings();
@@ -1160,13 +1038,18 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
             };
 
             function updateDelayUI() {
-                minDelaySlider.value = settings.replyDelayMin;
-                const minSec = settings.replyDelayMin / 1000;
+                if (!minDelaySlider || !minDelayValue || !maxDelaySlider || !maxDelayValue) return;
+                const minValue = Number(settings.replyDelayMin);
+                const maxValue = Number(settings.replyDelayMax);
+                const safeMin = Number.isFinite(minValue) ? minValue : 3000;
+                const safeMax = Number.isFinite(maxValue) ? maxValue : 7000;
+                minDelaySlider.value = String(safeMin);
+                const minSec = safeMin / 1000;
                 minDelayValue.textContent = minSec >= 60 ? `${(minSec/60).toFixed(1)}分钟` : `${minSec.toFixed(0)}s`;
-                maxDelaySlider.value = settings.replyDelayMax;
-                const maxSec = settings.replyDelayMax / 1000;
+                maxDelaySlider.min = String(safeMin);
+                maxDelaySlider.value = String(safeMax);
+                const maxSec = safeMax / 1000;
                 maxDelayValue.textContent = maxSec >= 60 ? `${(maxSec/60).toFixed(1)}分钟` : `${maxSec.toFixed(0)}s`;
-                maxDelaySlider.min = settings.replyDelayMin; 
             }
             updateDelayUI();
 
@@ -1200,7 +1083,7 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                 },
                 '#typing-indicator-toggle': {
                     prop: 'typingIndicatorEnabled', name: '正在输入'},
-                    '#read-no-reply-toggle': { prop: 'allowReadNoReply', name: '已读不回' },
+                    
                     '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情混入消息' }
 };
 
@@ -1222,6 +1105,36 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                     if (prop !== 'soundEnabled') renderMessages(true);
                     showNotification(`${name}已${settings[prop] ? '开启': '关闭'}`, 'success');
                 });
+            }
+
+            const noReplyChanceSlider = document.getElementById('read-no-reply-chance-slider');
+            const noReplyChanceValue = document.getElementById('read-no-reply-chance-value');
+            if (noReplyChanceSlider) {
+                const storedChance = Number(settings.readNoReplyChance ?? 50);
+                const initialChance = Math.max(0, Math.min(100, storedChance <= 1 ? storedChance * 100 : storedChance));
+                settings.readNoReplyChance = initialChance;
+                noReplyChanceSlider.value = initialChance;
+                if (noReplyChanceValue) noReplyChanceValue.textContent = initialChance + '%';
+                noReplyChanceSlider.addEventListener('input', (e) => {
+                    const chance = Math.max(0, Math.min(100, Number(e.target.value)));
+                    settings.readNoReplyChance = chance;
+                    if (noReplyChanceValue) noReplyChanceValue.textContent = chance + '%';
+                });
+                noReplyChanceSlider.addEventListener('change', throttledSaveData);
+            }
+
+            const readChanceSlider = document.getElementById('read-receipt-chance-slider');
+            const readChanceValue = document.getElementById('read-receipt-chance-value');
+            if (readChanceSlider) {
+                const initialChance = Math.max(0, Math.min(100, Number(settings.readReceiptChance ?? 80)));
+                readChanceSlider.value = initialChance;
+                if (readChanceValue) readChanceValue.textContent = initialChance + '%';
+                readChanceSlider.addEventListener('input', (e) => {
+                    const chance = Math.max(0, Math.min(100, Number(e.target.value)));
+                    settings.readReceiptChance = chance;
+                    if (readChanceValue) readChanceValue.textContent = chance + '%';
+                });
+                readChanceSlider.addEventListener('change', throttledSaveData);
             }
 
             const soundVolSlider = document.getElementById('sound-volume-slider');
@@ -1246,50 +1159,30 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                 });
             };
 
+            bindPresetSelect('sound-my-send-preset', 'mySendSoundPreset');
+            bindPresetSelect('sound-partner-message-preset', 'partnerMessageSoundPreset');
+            bindPresetSelect('sound-my-poke-preset', 'myPokeSoundPreset');
+            bindPresetSelect('sound-partner-poke-preset', 'partnerPokeSoundPreset');
+            bindPresetSelect('sound-call-preset', 'callSoundPreset');
+
             const bindCustomUrlInput = (inputId, settingsKey) => {
                 const el = document.getElementById(inputId);
                 if (!el) return;
                 el.addEventListener('change', () => {
                     const val = el.value.trim();
-                    if (val === '[本地文件（已上传）]' || val.startsWith('[本地文件:')) return;
+                    // 如果是本地文件占位文字，不覆盖 settings（保留 base64）
+                    if (val === '[本地文件（已上传）]') return;
+                    // 如果清空了，同时清除可能存在的 base64
                     settings[settingsKey] = val;
                     throttledSaveData();
                 });
             };
 
-            bindPresetSelect('sound-message-preset', 'messageSoundPreset');
-            bindPresetSelect('sound-call-preset', 'callSoundPreset');
-            bindCustomUrlInput('sound-message-custom-url', 'messageCustomSoundUrl');
-            bindCustomUrlInput('sound-call-custom-url', 'callCustomSoundUrl');
-            const bindUnifiedUpload = (btnId, fileId, inputId, key) => {
-                const btn=document.getElementById(btnId), file=document.getElementById(fileId), input=document.getElementById(inputId);
-                if(!btn||!file)return;
-                btn.addEventListener('click',()=>file.click());
-                file.addEventListener('change',()=>{
-                    const f=file.files&&file.files[0]; if(!f)return;
-                    if(!/^audio\//i.test(f.type) && !/\.(mp3|wav|ogg|m4a|aac)$/i.test(f.name)){showNotification('请选择音频文件','warning');file.value='';return;}
-                    if(f.size>8*1024*1024){showNotification('音频文件不能超过8MB','warning');file.value='';return;}
-                    const reader=new FileReader();
-                    reader.onload=e=>{settings[key]=String(e.target.result||'');if(input)input.value='[本地文件: '+f.name+']';throttledSaveData();showNotification('音频已保存','success');};
-                    reader.readAsDataURL(f);file.value='';
-                });
-            };
-            bindUnifiedUpload('upload-sound-message-btn','upload-sound-message-file','sound-message-custom-url','messageCustomSoundUrl');
-            bindUnifiedUpload('upload-sound-call-btn','upload-sound-call-file','sound-call-custom-url','callCustomSoundUrl');
-            const previewMessage=document.getElementById('test-sound-message-btn');
-            const previewCall=document.getElementById('test-sound-call-btn');
-            if(previewMessage)previewMessage.addEventListener('click',()=>playSound('message'));
-            if(previewCall)previewCall.addEventListener('click',()=>previewCallRingtone());
-
-            bindPresetSelect('sound-my-send-preset', 'mySendSoundPreset');
-            bindPresetSelect('sound-partner-message-preset', 'partnerMessageSoundPreset');
-            bindPresetSelect('sound-my-poke-preset', 'myPokeSoundPreset');
-            bindPresetSelect('sound-partner-poke-preset', 'partnerPokeSoundPreset');
-
             bindCustomUrlInput('sound-my-send-custom-url', 'mySendCustomSoundUrl');
             bindCustomUrlInput('sound-partner-message-custom-url', 'partnerMessageCustomSoundUrl');
             bindCustomUrlInput('sound-my-poke-custom-url', 'myPokeCustomSoundUrl');
             bindCustomUrlInput('sound-partner-poke-custom-url', 'partnerPokeCustomSoundUrl');
+            bindCustomUrlInput('sound-call-custom-url', 'callCustomSoundUrl');
 
             // 本地音频文件上传
             const bindAudioUpload = (btnId, fileInputId, urlInputId, settingsKey, presetSelectId) => {
@@ -1323,6 +1216,39 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
             bindAudioUpload('upload-sound-my-poke-btn', 'upload-sound-my-poke-file', 'sound-my-poke-custom-url', 'myPokeCustomSoundUrl', 'sound-my-poke-preset');
             bindAudioUpload('upload-sound-partner-poke-btn', 'upload-sound-partner-poke-file', 'sound-partner-poke-custom-url', 'partnerPokeCustomSoundUrl', 'sound-partner-poke-preset');
 
+            // 来电铃声独立上传：限制音频格式及 8MB 大小，不影响原有四组上传机制。
+            const callUploadBtn = document.getElementById('upload-sound-call-btn');
+            const callUploadFile = document.getElementById('upload-sound-call-file');
+            const callUploadInput = document.getElementById('sound-call-custom-url');
+            if (callUploadBtn && callUploadFile) {
+                callUploadBtn.addEventListener('click', () => callUploadFile.click());
+                callUploadFile.addEventListener('change', () => {
+                    const file = callUploadFile.files && callUploadFile.files[0];
+                    if (!file) return;
+                    const validAudio = String(file.type || '').toLowerCase().startsWith('audio/')
+                        || /[.](mp3|wav|ogg|m4a|aac)$/i.test(file.name);
+                    if (!validAudio) {
+                        showNotification('请选择音频文件', 'warning');
+                        callUploadFile.value = '';
+                        return;
+                    }
+                    if (file.size > 8 * 1024 * 1024) {
+                        showNotification('音频文件不能超过8MB', 'warning');
+                        callUploadFile.value = '';
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        settings.callCustomSoundUrl = String(e.target.result || '');
+                        if (callUploadInput) callUploadInput.value = '[本地文件（已上传）]';
+                        throttledSaveData();
+                        showNotification('来电铃声已保存', 'success');
+                    };
+                    reader.readAsDataURL(file);
+                    callUploadFile.value = '';
+                });
+            }
+
             const btnMySend = document.getElementById('test-sound-my-send-btn');
             if (btnMySend) btnMySend.addEventListener('click', () => playSound('my_send'));
 
@@ -1334,6 +1260,9 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
 
             const btnPartnerPoke = document.getElementById('test-sound-partner-poke-btn');
             if (btnPartnerPoke) btnPartnerPoke.addEventListener('click', () => playSound('partner_poke'));
+
+            const btnCallRingtone = document.getElementById('test-sound-call-btn');
+            if (btnCallRingtone) btnCallRingtone.addEventListener('click', () => previewCallRingtone());
 
             document.querySelectorAll('.time-fmt-opt').forEach(opt => {
                 opt.classList.toggle('active', opt.dataset.fmt === (settings.timeFormat || 'HH:mm'));
@@ -1351,6 +1280,8 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
             const _appearanceEl = document.getElementById('appearance-settings');
             if (_appearanceEl) _appearanceEl.addEventListener('click', () => {
                 hideModal(DOMElements.settingsModal.modal);
+                // 先显示外观面板，后续图库或主题初始化失败也不会让入口看起来失效。
+                showModal(DOMElements.appearanceModal.modal);
                 window.hideAppearancePanel && window.hideAppearancePanel();
                 renderBackgroundGallery();
                 renderThemeSchemesList();
@@ -1423,36 +1354,62 @@ const autoSendSlider = document.getElementById('auto-send-slider');
 const autoSendValue = document.getElementById('auto-send-value');
 
 const updateAutoSendUI = () => {
-    autoSendToggle.classList.toggle('active', !!settings.autoSendEnabled);
-    autoSendControl.style.display = settings.autoSendEnabled ? "flex" : "none";
-    const currentVal = settings.autoSendInterval || 5;
-    autoSendSlider.value = currentVal;
-    autoSendValue.textContent = `${currentVal}分钟`;
+    const enabled = !!settings.autoSendEnabled;
+    if (autoSendToggle) autoSendToggle.classList.toggle('active', enabled);
+    if (autoSendControl) autoSendControl.style.display = enabled ? "flex" : "none";
+    const storedInterval = Number(settings.autoSendInterval);
+    const currentVal = Number.isFinite(storedInterval) && storedInterval >= 1 ? storedInterval : 5;
+    if (autoSendSlider) autoSendSlider.value = String(currentVal);
+    if (autoSendValue) autoSendValue.textContent = `${currentVal}分钟`;
+};
+
+// 设置数据由 loadData() 异步载入；在载入完成后统一回填界面，
+// 避免控件停留在启动时的默认值，或首次点击只是在纠正旧界面状态。
+window.syncChatSettingsUI = function syncChatSettingsUI() {
+    const timeFormat = settings.timeFormat || 'HH:mm';
+    document.querySelectorAll('.time-fmt-opt').forEach(opt => {
+        opt.classList.toggle('active', opt.dataset.fmt === timeFormat);
+    });
+
+    const receiptStyle = settings.readReceiptStyle === 'text' ? 'text' : 'icon';
+    const iconBtn = document.getElementById('rr-style-icon');
+    const textBtn = document.getElementById('rr-style-text');
+    if (iconBtn) {
+        iconBtn.className = receiptStyle === 'icon' ? 'modal-btn modal-btn-primary' : 'modal-btn modal-btn-secondary';
+        iconBtn.style.cssText = 'padding:5px 12px;font-size:12px;';
+    }
+    if (textBtn) {
+        textBtn.className = receiptStyle === 'text' ? 'modal-btn modal-btn-primary' : 'modal-btn modal-btn-secondary';
+        textBtn.style.cssText = 'padding:5px 12px;font-size:12px;';
+    }
+
+    updateDelayUI();
+    updateAutoSendUI();
 };
 
 updateAutoSendUI();
 
-autoSendToggle.addEventListener('click', () => {
+if (autoSendToggle) autoSendToggle.addEventListener('click', () => {
     settings.autoSendEnabled = !settings.autoSendEnabled;
     updateAutoSendUI();
-    manageAutoSendTimer(); 
+    manageAutoSendTimer();
     throttledSaveData();
     showNotification(`主动发送已${settings.autoSendEnabled ? '开启' : '关闭'}`, 'success');
 });
 
-autoSendSlider.value = settings.autoSendInterval || 5;
-autoSendValue.textContent = `${settings.autoSendInterval || 5}分钟`;
+if (autoSendSlider) {
+    autoSendSlider.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (!Number.isFinite(val)) return;
+        settings.autoSendInterval = val;
+        if (autoSendValue) autoSendValue.textContent = `${val}分钟`;
+    });
 
-autoSendSlider.addEventListener('input', (e) => {
-    const val = parseInt(e.target.value);
-    settings.autoSendInterval = val;
-    autoSendValue.textContent = `${val}分钟`;
-});
-
-autoSendSlider.addEventListener('change', () => {
-    manageAutoSendTimer(); 
-    throttledSaveData();
-});
+    autoSendSlider.addEventListener('change', () => {
+        manageAutoSendTimer();
+        throttledSaveData();
+    });
+}
 
             const resetBgBtn = document.getElementById('reset-default-bg');
             if (resetBgBtn) {
@@ -1528,7 +1485,7 @@ if (_cancelEnvEl) _cancelEnvEl.addEventListener('click', () => {
                 toggleBatchFavoriteMode();
             });
 
-            // Advanced entry points are bound at the beginning of this function.
+            initReplyLibraryListeners();
 
 
             
@@ -1537,6 +1494,13 @@ if (_cancelEnvEl) _cancelEnvEl.addEventListener('click', () => {
             });
 
 
+            const _statsFuncEl = document.getElementById('stats-function');
+            if (_statsFuncEl) _statsFuncEl.addEventListener('click', () => {
+                hideModal(DOMElements.advancedModal.modal);
+                renderStatsContent();
+                showModal(DOMElements.statsModal.modal);
+            });
+
             const coinFunctionBtn = document.getElementById('coin-function');
             if (coinFunctionBtn) {
                 coinFunctionBtn.addEventListener('click', () => {
@@ -1544,6 +1508,24 @@ if (_cancelEnvEl) _cancelEnvEl.addEventListener('click', () => {
                     handleCoinToss();
                 });
             }
+            const musicToggle = document.getElementById('music-player-toggle');
+            musicToggle.addEventListener('click', () => {
+                settings.musicPlayerEnabled = !settings.musicPlayerEnabled;
+                throttledSaveData();
+
+                const player = document.getElementById('player');
+                if (settings.musicPlayerEnabled) {
+                    player.classList.add('visible');
+                    showNotification('音乐播放器已开启', 'success');
+                } else {
+                    player.classList.remove('visible');
+                    document.getElementById('playlist').classList.remove('active');
+                    const audio = document.getElementById('audio');
+                    if (audio) audio.pause();
+                    showNotification('音乐播放器已关闭', 'info');
+                }
+                hideModal(DOMElements.advancedModal.modal);
+            });
         }
     const annToggleBtn = document.getElementById('ann-toggle-btn');
     const annFormWrapper = document.getElementById('ann-form-wrapper');
@@ -3451,9 +3433,10 @@ window.exitCollapseMode = function() {
 })();
 
 
-// 正在挑选字卡：样式可随时切换，并保存到当前设置
+
+// 正在挑选字卡：十种样式可切换，并保存到当前设置
 window.setTypingIndicatorStyle = function(style) {
-    const allowed = ['stack', 'floating', 'carousel', 'sparkle', 'letter', 'booklet', 'openbook', 'draw', 'rotate', 'organize', 'heart', 'apple-companion'];
+    const allowed = ["floating","carousel","sparkle","letter","booklet","openbook","draw","rotate","organize","heart","apple-companion"];
     if (!allowed.includes(style)) return;
     settings.typingIndicatorStyle = style;
     const indicator = document.getElementById('typing-indicator');
@@ -3466,6 +3449,7 @@ window.setTypingIndicatorStyle = function(style) {
     throttledSaveData();
     showNotification('字卡指示器样式已切换', 'success');
 };
+
 
 /* 梦角拼字卡设置 */
 (function(){
@@ -3491,4 +3475,55 @@ window.setTypingIndicatorStyle = function(style) {
   save.addEventListener('click',()=>{const min=Number(e['word-card-auto-min'].value),max=Number(e['word-card-auto-max'].value),chance=Number(e['word-card-auto-chance'].value);if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>168||min>max){showNotification('主动间隔应为1～168小时，且最短间隔不能大于最长间隔','error');return;}settings.wordCardAutonomousEnabled=e['word-card-autonomous'].checked;settings.wordCardAutonomousIntervalMin=min;settings.wordCardAutonomousIntervalMax=max;settings.wordCardAutonomousChance=chance;if(typeof window.scheduleWordCardAutonomy==='function')window.scheduleWordCardAutonomy(true);throttledSaveData();});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
+})();
+
+
+/* 设置入口兜底：捕获阶段直接切换面板，避免旧初始化流程中的异常阻断点击。 */
+(function bindReliableSettingsNavigation(){
+    if (window.__reliableSettingsNavigationBound) return;
+    window.__reliableSettingsNavigationBound = true;
+    document.addEventListener('click', function(event) {
+        const chatEntry = event.target && event.target.closest ? event.target.closest('#chat-settings') : null;
+        const appearanceEntry = event.target && event.target.closest ? event.target.closest('#appearance-settings') : null;
+        if (!chatEntry && !appearanceEntry) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+        const settingsModal = document.getElementById('settings-modal');
+        const targetModal = document.getElementById(appearanceEntry ? 'appearance-modal' : 'chat-modal');
+        if (settingsModal) {
+            if (typeof hideModal === 'function') hideModal(settingsModal);
+            else settingsModal.style.display = 'none';
+        }
+        if (!targetModal) {
+            console.error('设置面板不存在:', appearanceEntry ? 'appearance-modal' : 'chat-modal');
+            return;
+        }
+        if (targetModal._hideTimeout) {
+            clearTimeout(targetModal._hideTimeout);
+            targetModal._hideTimeout = null;
+        }
+        targetModal.style.display = 'flex';
+        targetModal.style.zIndex = '10001';
+        const content = targetModal.querySelector('.modal-content');
+        if (content) {
+            content.style.opacity = '1';
+            content.style.transform = 'translateY(0) scale(1)';
+        }
+        if (appearanceEntry) {
+            try { if (typeof window.hideAppearancePanel === 'function') window.hideAppearancePanel(); } catch (error) { console.warn('外观面板初始化跳过:', error); }
+            try { if (typeof renderBackgroundGallery === 'function') renderBackgroundGallery(); } catch (error) { console.warn('背景图库加载失败:', error); }
+            try { if (typeof renderThemeSchemesList === 'function') renderThemeSchemesList(); } catch (error) { console.warn('主题方案加载失败:', error); }
+            try { if (typeof updateAvatarSettingsUI === 'function') updateAvatarSettingsUI(); } catch (error) { console.warn('头像设置初始化跳过:', error); }
+            try { if (typeof setupAppearancePanelFrameSettings === 'function') setupAppearancePanelFrameSettings(); } catch (error) { console.warn('外观边框设置初始化跳过:', error); }
+        } else {
+            try {
+                const map = {'#reply-toggle':'replyEnabled','#sound-toggle':'soundEnabled','#read-receipts-toggle':'readReceiptsEnabled','#typing-indicator-toggle':'typingIndicatorEnabled','#emoji-mix-toggle':'emojiMixEnabled'};
+                Object.entries(map).forEach(([selector, key]) => {
+                    const el = document.querySelector(selector);
+                    if (el && typeof settings !== 'undefined') el.classList.toggle('active', key === 'emojiMixEnabled' ? settings[key] !== false : !!settings[key]);
+                });
+            } catch (error) { console.warn('聊天设置状态同步跳过:', error); }
+        }
+    }, true);
 })();

@@ -221,12 +221,6 @@ function renderReplyLibrary() {
     const activeTabConfig = currentConfig.tabs.find(t => t.id === currentSubTab);
     if (activeTabConfig) list.classList.add(activeTabConfig.mode + '-mode');
 
-    const toolbar = document.getElementById('cr-toolbar');
-    const batchToolbar = document.getElementById('batch-ops-toolbar');
-    const addButton = document.getElementById('add-custom-reply');
-    if (toolbar) toolbar.style.display = '';
-    if (batchToolbar) batchToolbar.style.display = '';
-    if (addButton) addButton.style.display = '';
     _renderModernToolbar();
 
     let itemsToRender = [];

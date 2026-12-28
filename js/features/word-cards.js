@@ -50,7 +50,7 @@
     if(data&&data.lines&&data.lines.length){
      if(typeof showTypingIndicator==='function')showTypingIndicator();
      setTimeout(()=>{
-      const text=data.lines.map(line=>line.join('')).join('\n');
+      const text=data.lines.map(line=>line.join(' ')).join('\n');
       addMessage({id:Date.now()+Math.random(),sender:settings.partnerName||'对方',text,timestamp:new Date(),status:'received',favorited:false,note:null,type:'word_cards',wordCardLines:data.lines,wordCardMode:data.mode});
       if(typeof window._sendPartnerNotification==='function')window._sendPartnerNotification(settings.partnerName||'对方',text);
       if(typeof playSound==='function')playSound('message');

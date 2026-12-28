@@ -36,11 +36,14 @@
   }
   function refresh() { if (typeof renderMessages === 'function') renderMessages(true); save(); }
   function addEnvelope(sender, amount, greeting) {
-    const msg = { id: 'redenv_' + Date.now() + '_' + Math.random().toString(36).slice(2,8), sender, type: 'red_envelope', amount: money(amount), greeting: String(greeting), status: 'unclaimed', timestamp: new Date(), favorited: false, replyTo: null };
+    const msg = { id: 'redenv_' + Date.now() + '_' + Math.random().toString(36).slice(2,8), sender, nameSnapshot: { partner: partnerName(), forMe: String(settings.nicknameForMeCurrent || '你') }, type: 'red_envelope', amount: money(amount), greeting: String(greeting), status: 'unclaimed', timestamp: new Date(), favorited: false, replyTo: null };
     if (typeof addMessage === 'function') addMessage(msg);
     save();
     if (typeof playSound === 'function') playSound('message');
-    if (sender === 'user') maybeReturn(msg.id);
+    if (sender === 'user') {
+      maybeReturn(msg.id);
+      if (typeof window._schedulePartnerResponseForUserMessage === 'function') window._schedulePartnerResponseForUserMessage();
+    }
     return msg;
   }
   function maybeReturn(id) {
@@ -87,7 +90,7 @@
   function ensureDecisionModal() {
     if (document.getElementById('red-envelope-decision')) return;
     const el = document.createElement('div'); el.id = 'red-envelope-decision'; el.className = 'red-envelope-modal';
-    el.innerHTML = '<div class="red-envelope-dialog red-envelope-decision-dialog"><button class="red-envelope-close" type="button" data-close aria-label="关闭">×</button><div class="red-envelope-decor"><span>✦</span><span class="red-envelope-seal"><i class="fas fa-envelope"></i></span><span>✦</span></div><h2 id="re-decision-title">梦角给你发了一个红包</h2><div class="red-envelope-divider"><span>✦</span></div><p id="re-decision-greeting" class="red-envelope-decision-greeting"></p><div class="red-envelope-dialog-actions red-envelope-decision-actions"><button type="button" data-return>退回红包</button><button type="button" id="re-accept">收下红包</button></div></div>';
+    el.innerHTML = '<div class="red-envelope-dialog red-envelope-decision-dialog"><button class="red-envelope-close" type="button" data-close aria-label="关闭">×</button><div class="red-envelope-decor"><span>✦</span><span class="red-envelope-seal"><i class="fas fa-envelope-open"></i></span><span>✦</span></div><h2 id="re-decision-title">梦角给你发了一个红包</h2><div class="red-envelope-divider"><span>✦</span></div><p id="re-decision-greeting" class="red-envelope-decision-greeting"></p><div class="red-envelope-detail-amount"><small>红包金额</small><strong id="re-decision-amount">¥0.00</strong></div><div class="red-envelope-dialog-actions red-envelope-decision-actions"><button type="button" data-return>退回红包</button><button type="button" id="re-accept">接收红包</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.classList.remove('open'); });
     el.querySelector('#re-accept').addEventListener('click', () => settle('claimed'));
@@ -112,6 +115,7 @@
     ensureDecisionModal(); activeId = msg.id;
     document.getElementById('re-decision-title').textContent = partnerName() + '给你发了一个红包';
     document.getElementById('re-decision-greeting').textContent = msg.greeting || '';
+    document.getElementById('re-decision-amount').textContent = '¥' + money(msg.amount).toFixed(2);
     document.getElementById('red-envelope-decision').classList.add('open');
   }
   document.addEventListener('click', e => {
@@ -128,7 +132,7 @@
   function ensureSettingsModal() {
     if (document.getElementById('red-envelope-settings')) return;
     const el = document.createElement('div'); el.id = 'red-envelope-settings'; el.className = 'red-envelope-modal';
-    el.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>红包设置</strong><button type="button" data-close>×</button></div><p class="red-envelope-help">每次发送普通消息后独立判定。祝福语按 70% 红包专属字卡、30% 主字卡库其他字卡混合随机；两边均无可用内容时不会触发。</p><label>最低金额（元）<input id="re-min" type="number" min="0.01" step="0.01"></label><label>最高金额（元）<input id="re-max" type="number" min="0.01" step="0.01"></label><label>对方发红包概率（%）<input id="re-chance" type="number" min="0" max="100"></label><label>对方退回红包概率下限（%）<input id="re-return-min" type="number" min="0" max="100"></label><label>对方退回红包概率上限（%）<input id="re-return-max" type="number" min="0" max="100"></label><label>对方处理红包最短等待时间（秒）<input id="re-delay-min" type="number" min="5" max="43200"></label><label>对方处理红包最长等待时间（秒）<input id="re-delay-max" type="number" min="5" max="43200"></label><p class="red-envelope-help">每次处理都会在这个时间范围内随机等待；设为相同数值则固定等待该时长。</p><label>对方每轮发送消息条数下限<input id="re-count-min" type="number" min="1" max="20"></label><label>对方每轮发送消息条数上限<input id="re-count-max" type="number" min="1" max="20"></label><p class="red-envelope-help">红包也算一条消息；每轮总数会在此范围内随机决定。</p><div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="re-save">保存设置</button></div></div>';
+    el.innerHTML = '<div class="red-envelope-dialog"><div class="red-envelope-dialog-head"><strong>红包设置</strong><button type="button" data-close>×</button></div><p class="red-envelope-help">每次发送普通消息、红包或礼物后独立判定。祝福语按 70% 红包专属字卡、30% 主字卡库其他字卡混合随机；两边均无可用内容时不会触发。</p><label>最低金额（元）<input id="re-min" type="number" min="0.01" step="0.01"></label><label>最高金额（元）<input id="re-max" type="number" min="0.01" step="0.01"></label><label>对方发红包概率（%）<input id="re-chance" type="number" min="0" max="100"></label><label>对方退回红包概率下限（%）<input id="re-return-min" type="number" min="0" max="100"></label><label>对方退回红包概率上限（%）<input id="re-return-max" type="number" min="0" max="100"></label><label>对方处理红包最短等待时间（秒）<input id="re-delay-min" type="number" min="5" max="43200"></label><label>对方处理红包最长等待时间（秒）<input id="re-delay-max" type="number" min="5" max="43200"></label><p class="red-envelope-help">每次处理都会在这个时间范围内随机等待；设为相同数值则固定等待该时长。</p><label>对方每轮发送消息条数下限<input id="re-count-min" type="number" min="1" max="20"></label><label>对方每轮发送消息条数上限<input id="re-count-max" type="number" min="1" max="20"></label><p class="red-envelope-help">红包也算一条消息；每轮总数会在此范围内随机决定。</p><div class="red-envelope-dialog-actions"><button type="button" data-close>取消</button><button type="button" id="re-save">保存设置</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.classList.remove('open'); });
     el.querySelector('#re-save').addEventListener('click', () => {
@@ -171,7 +175,7 @@
     const old = document.getElementById('continue-btn');
     if (old && !document.getElementById('red-envelope-menu-btn')) {
       const btn = old.cloneNode(false); btn.id='red-envelope-menu-btn'; btn.title='更多'; btn.innerHTML='<i class="fas fa-ellipsis-h"></i>';
-      btn.className=old.className; btn.addEventListener('click', e => { e.stopPropagation(); let menu=document.getElementById('red-envelope-mini-menu'); if(!menu){menu=document.createElement('div');menu.id='red-envelope-mini-menu';menu.className='red-envelope-mini-menu';menu.innerHTML='<button type="button" id="red-envelope-menu-open">红包</button><button type="button" id="gift-menu-open">赠送礼物</button>';document.body.appendChild(menu);menu.querySelector('#red-envelope-menu-open').addEventListener('click',()=>{menu.classList.remove('open');openSend();});menu.querySelector('#gift-menu-open').addEventListener('click',()=>{menu.classList.remove('open');if(typeof window.openGiftCenter==='function')window.openGiftCenter('library');});} const r=btn.getBoundingClientRect();menu.style.position='fixed';menu.style.left=Math.max(8,Math.min(window.innerWidth-120,r.left-70))+'px';menu.style.top=(r.top-48)+'px';menu.classList.toggle('open'); });
+      btn.className=old.className; btn.setAttribute('aria-expanded','false'); btn.addEventListener('click', e => { e.stopPropagation(); let menu=document.getElementById('red-envelope-mini-menu'); if(menu && menu.classList.contains('open')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded','false'); return; } if(!menu){menu=document.createElement('div');menu.id='red-envelope-mini-menu';menu.className='red-envelope-mini-menu';menu.innerHTML='<button type="button" id="red-envelope-menu-open">红包</button><button type="button" id="gift-menu-open">赠送礼物</button><button type="button" id="decision-menu-open">抉择</button>';document.body.appendChild(menu);menu.querySelector('#red-envelope-menu-open').addEventListener('click',()=>{menu.classList.remove('open');btn.setAttribute('aria-expanded','false');openSend();});menu.querySelector('#gift-menu-open').addEventListener('click',()=>{menu.classList.remove('open');btn.setAttribute('aria-expanded','false');if(typeof window.openGiftCenter==='function')window.openGiftCenter('library');});menu.querySelector('#decision-menu-open').addEventListener('click',()=>{menu.classList.remove('open');btn.setAttribute('aria-expanded','false');const decisionModal=document.getElementById('decision-menu-modal');if(decisionModal&&typeof showModal==='function')showModal(decisionModal);});} const r=btn.getBoundingClientRect();menu.style.position='fixed';const aboveSpace=Math.max(0,r.top-16);const belowSpace=Math.max(0,window.innerHeight-r.bottom-16);menu.style.maxHeight=Math.max(40,Math.max(aboveSpace,belowSpace)-8)+'px';menu.style.overflowY='auto';menu.classList.add('open');btn.setAttribute('aria-expanded','true');const mw=menu.offsetWidth||120;const mh=menu.offsetHeight||120;const left=Math.max(8,Math.min(window.innerWidth-mw-8,r.left+(r.width-mw)/2));const placeAbove=aboveSpace>=belowSpace;const top=placeAbove?Math.max(8,r.top-mh-8):Math.min(window.innerHeight-mh-8,r.bottom+8);menu.style.left=left+'px';menu.style.top=top+'px'; });
       old.replaceWith(btn);
     }
     const batch = document.getElementById('batch-btn'); if (batch) batch.style.display='none';

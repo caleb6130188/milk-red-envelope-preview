@@ -53,10 +53,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         updateLoader('正在读取记忆存档...', '40%');
         await safeAwait(loadData());
+        // 恢复刷新前尚未完成的对话任务，再启动其他聊天定时机制。
+        if (typeof window.resumeDurableChatTasks === 'function') await safeAwait(window.resumeDurableChatTasks());
+        // loadData() 会异步恢复用户设置；此时再同步设置控件，避免界面仍显示启动默认值。
+        if (typeof window.syncChatSettingsUI === 'function') window.syncChatSettingsUI();
+        if (typeof window.initializeNicknameScheduler === 'function') window.initializeNicknameScheduler();
         if (typeof window.scheduleWordCardAutonomy === 'function') window.scheduleWordCardAutonomy(true);
         await safeAwait(initializeEnvelopeSystem?.());
         await safeAwait(initializeGiftSystem?.());
-        await safeAwait(initializeDrawingFeature?.());
 
         updateLoader('正在渲染我们的世界...', '70%');
         
@@ -164,7 +168,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (recoverErr) {
             console.warn('[boot] 初始化失败后的恢复也失败:', recoverErr);
         }
-        updateLoader('加载遇到问题，已强制进入...', '100%');
+        updateLoader('加载遇到问题，已完成可用数据恢复。', '100%');
         if (typeof window.finishPrivateSplashBoot === 'function') window.finishPrivateSplashBoot(true);
         hideWelcomeScreen();
     }

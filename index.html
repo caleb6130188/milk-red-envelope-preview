@@ -20,7 +20,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261226-orange-blue-theme-03">
+    <link rel="stylesheet" href="css/styles.css?v=20261226-transparent-attachment-combo-v2">
+    <link rel="stylesheet" href="css/nicknames.css?v=20261220-01">
 
     <style id="css-live-preview-style"></style>
 <style id="private-splash-critical">
@@ -50,6 +51,7 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
 @media(max-width:650px){#private-splash .private-splash-copy{bottom:max(7vh,34px)}#private-splash .private-splash-eyebrow{font-size:8px;letter-spacing:.28em}#private-splash h1{font-size:clamp(24px,7vw,34px);letter-spacing:.12em;text-indent:.12em}#private-splash .private-splash-sub{font-size:10px;letter-spacing:.1em}#private-splash-enter{padding:11px 23px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){#private-splash *,#private-splash *:before,#private-splash *:after{animation:none!important;transition:none!important}}
 </style>
+<style id="private-splash-legacy-cleanup">#splash-declaration,#tour-overlay,.welcome-animation{display:none!important}</style>
 </head>
 <body>
 <div id="private-splash" role="dialog" aria-modal="true" aria-label="专属开屏">
@@ -380,6 +382,7 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                 <div id="partner-name" class="username">
                     梦角
                 </div>
+                <div id="partner-chosen-nickname" class="username nickname-secondary" hidden></div>
                 <div id="partner-avatar-container" class="avatar-container">
                     <div class="avatar" id="partner-avatar">
                         <i class="fas fa-user"></i>
@@ -400,6 +403,7 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                 <div class="username" id="my-name">
                     我
                 </div>
+                <div id="my-chosen-nickname" class="username nickname-secondary" hidden></div>
                
                 <div id="my-avatar-container" class="avatar-container">
                     <div class="avatar" id="my-avatar">
@@ -431,13 +435,13 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
             <p style="font-size:12px;margin-top:8px;opacity:0.65;letter-spacing:0.5px;color:var(--text-secondary);">说点什么，让对话开始吧</p>
     </div>
     <div id="typing-indicator-wrapper">
-        <div class="typing-indicator" id="typing-indicator" aria-label="正在挑选字卡">
+        <div class="typing-indicator" id="typing-indicator" aria-label="正在挑选字卡" data-typing-style="floating">
             <div class="card-browsing-stack" aria-hidden="true">
                 <span class="browse-card browse-card-back"></span>
                 <span class="browse-card browse-card-middle"></span>
                 <span class="browse-card browse-card-front"><i></i><i></i><i></i></span>
             </div>
-            <svg class="apple-companion-art" viewBox="0 0 64 44" role="img" aria-label="红苹果轻轻抱着青苹果，橙蓝色纸飞机装饰">
+<svg class="apple-companion-art" viewBox="0 0 64 44" role="img" aria-label="红苹果轻轻抱着青苹果，橙蓝色纸飞机装饰">
   <g class="apple-decor" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <g class="paper-plane paper-plane-orange" stroke="#e99a43" stroke-width="1.15">
       <path d="M2 10L14 5L10 16L7 12Z" fill="#fff1df"/>
@@ -856,11 +860,11 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
             </div>
 
             <div class="settings-grid">
-                <div class="settings-card" id="appearance-settings" onclick="return window.openSettingsPanel('appearance', event)">
+                <div class="settings-card" id="appearance-settings">
                     <i class="fas fa-palette"></i>
                     <span>外观设置</span>
                 </div>
-                <div class="settings-card" id="chat-settings" onclick="return window.openSettingsPanel('chat', event)">
+                <div class="settings-card" id="chat-settings">
                     <i class="fas fa-comments"></i>
                     <span>聊天设置</span>
                 </div>
@@ -913,6 +917,9 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
     <div class="settings-card" onclick="showAppearancePanel('avatar')" style="cursor:pointer;">
         <i class="fas fa-user-circle"></i><span>聊天头像</span>
     </div>
+    <div class="settings-card" onclick="showTextColorPanel()" style="cursor:pointer;">
+        <i class="fas fa-palette"></i><span>文字颜色（逐项自定义）</span>
+    </div>
 </div>
 
 <div id="appearance-panel-container" style="display:none;">
@@ -942,7 +949,6 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                         <button class="theme-color-btn" id="theme-black-white" data-theme="black-white" title="黑白"></button>
                         <button class="theme-color-btn" id="theme-pastel" data-theme="pastel" title="红色"></button>
                         <button class="theme-color-btn" id="theme-sunset" data-theme="sunset" title="橙色"></button>
-                        <button class="theme-color-btn" id="theme-orange-blue" data-theme="orange-blue" title="橙蓝"></button>
                         <button class="theme-color-btn" id="theme-forest" data-theme="forest" title="深绿"></button>
                         <button class="theme-color-btn" id="theme-ocean" data-theme="ocean" title="深蓝"></button>
                     </div>
@@ -1196,6 +1202,18 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
         </div>
     </div>
 
+    <div id="appearance-panel-text-colors" class="appearance-sub-panel" style="display:none;">
+        <div class="settings-section">
+            <div class="settings-section-title"><i class="fas fa-palette"></i>文字颜色 · 独立调整</div>
+            <div style="font-size:12px;line-height:1.65;color:var(--text-secondary);margin-bottom:12px;">每一项默认沿用网站当前主题下原本的文字颜色。选择颜色后会立即应用；浅色与深色主题分别保存。恢复默认即可回到该项原本的颜色。</div>
+            <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                <button type="button" class="modal-btn modal-btn-secondary" onclick="resetAllTextColors()" style="padding:7px 10px;">全部恢复默认</button>
+            </div>
+            <input id="text-color-search" type="search" placeholder="搜索文字名称，例如：已读、昵称、时间、按钮" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--primary-bg);color:var(--text-primary);margin-bottom:12px;">
+            <div id="text-color-mode-label" style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;"></div>
+            <div id="text-color-controls" style="display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+    </div>
     <div id="appearance-panel-css" class="appearance-sub-panel" style="display:none;">
         <div class="settings-section">
             <div class="settings-section-title"><i class="fas fa-comment-alt"></i>气泡 CSS</div>
@@ -1326,26 +1344,41 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                             <button id="rr-style-icon" class="modal-btn modal-btn-primary" style="padding:5px 12px;font-size:12px;" onclick="setReadReceiptStyle('icon')"><i class="fas fa-check-double"></i> 图形</button>
                             <button id="rr-style-text" class="modal-btn modal-btn-secondary" style="padding:5px 12px;font-size:12px;" onclick="setReadReceiptStyle('text')">文字</button>
                         </div>
-                        <div class="setting-pill-row" id="read-no-reply-toggle">
-                            <span class="setting-pill-icon"><i class="fas fa-comment-slash"></i></span>
-                            <span class="setting-pill-label">已读不回</span>
-                            <div class="setting-pill-switch"><div class="setting-pill-knob"></div></div>
+                        <div class="setting-range-row" id="read-receipt-chance-row" style="padding:10px 2px 12px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
+                                <span class="setting-pill-label">消息已读概率</span>
+                                <span id="read-receipt-chance-value" style="font-size:13px;font-weight:600;color:var(--accent-color);">80%</span>
+                            </div>
+                            <input id="read-receipt-chance-slider" type="range" min="0" max="100" step="5" value="80" style="width:100%;accent-color:var(--accent-color);">
+                            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-secondary);opacity:.75;">
+                                <span>0% 从不已读</span><span>100% 必定已读</span>
+                            </div>
+                        </div>
+                        <div class="setting-range-row" id="read-no-reply-chance-row" style="padding:10px 2px 12px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
+                                <span class="setting-pill-label">已读后暂不回复概率</span>
+                                <span id="read-no-reply-chance-value" style="font-size:13px;font-weight:600;color:var(--accent-color);">50%</span>
+                            </div>
+                            <input id="read-no-reply-chance-slider" type="range" min="0" max="100" step="5" value="50" style="width:100%;accent-color:var(--accent-color);">
+                            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-secondary);opacity:.75;">
+                                <span>0% 立即进入回复判断</span><span>100% 暂不回复</span>
+                            </div>
                         </div>
                         <div class="setting-pill-row" id="typing-indicator-toggle">
-                            <span class="setting-pill-icon"><i class="fas fa-keyboard"></i></span>
+                            <span class="setting-pill-icon"><i class="fas fa-clone"></i></span>
                             <span class="setting-pill-label">正在挑选字卡</span>
                             <div class="setting-pill-switch"><div class="setting-pill-knob"></div></div>
                         </div>
                         <div class="typing-style-picker">
                             <div class="typing-style-picker-heading">指示器样式</div>
                             <div class="typing-style-preview-wrap">
-                                <div class="typing-style-demo" id="typing-style-demo" data-typing-style="stack" aria-hidden="true">
+                                <div class="typing-style-demo" id="typing-style-demo" data-typing-style="floating" aria-hidden="true">
                                     <div class="card-browsing-stack">
                                         <span class="browse-card browse-card-back"></span>
                                         <span class="browse-card browse-card-middle"></span>
                                         <span class="browse-card browse-card-front"><i></i><i></i><i></i></span>
                                     </div>
-                                    <svg class="apple-companion-art" viewBox="0 0 52 36" role="img" aria-label="两颗互相依偎的小苹果，橙蓝色纸飞机与千纸鹤">
+<svg class="apple-companion-art" viewBox="0 0 52 36" role="img" aria-label="两颗互相依偎的小苹果，橙蓝色纸飞机与千纸鹤">
   <g class="apple-decor" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <g class="paper-plane" stroke="#e99a43" stroke-width="1.05">
       <path d="M2 7L13 3L9 13L7 9Z" fill="#fff1df"/>
@@ -1385,10 +1418,6 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                                 <div class="typing-style-preview-caption">动画预览 · 点击下方样式即可切换</div>
                             </div>
                             <div class="typing-style-grid">
-                                <button type="button" class="typing-style-option" data-typing-style-option="stack" onclick="setTypingIndicatorStyle('stack')">
-                                    <span class="typing-style-thumb style-thumb-stack"><i></i><i></i><i></i></span>
-                                    <span class="typing-style-name">叠放卡片</span>
-                                </button>
                                 <button type="button" class="typing-style-option" data-typing-style-option="floating" onclick="setTypingIndicatorStyle('floating')">
                                     <span class="typing-style-thumb style-thumb-floating"><i></i></span>
                                     <span class="typing-style-name">字卡浮现</span>
@@ -1429,7 +1458,7 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                                     <span class="typing-style-thumb style-thumb-heart">♥</span>
                                     <span class="typing-style-name">心意传递</span>
                                 </button>
-                                <button type="button" class="typing-style-option" data-typing-style-option="apple-companion" onclick="setTypingIndicatorStyle('apple-companion')">
+<button type="button" class="typing-style-option" data-typing-style-option="apple-companion" onclick="setTypingIndicatorStyle('apple-companion')">
                                     <span class="typing-style-thumb style-thumb-apple-companion"><svg class="apple-companion-art" viewBox="0 0 52 36" role="img" aria-label="两颗互相依偎的小苹果，橙蓝色纸飞机与千纸鹤">
   <g class="apple-decor" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <g class="paper-plane" stroke="#e99a43" stroke-width="1.05">
@@ -1535,7 +1564,7 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                         </div>
                     </div>
 
-                    <p class="cs-group-label" style="margin-top:12px;">梦角拼字卡</p>
+<p class="cs-group-label" style="margin-top:12px;">梦角拼字卡</p>
                     <div class="cs-card" id="word-card-settings">
                         <div class="settings-section-title"><i class="fas fa-layer-group"></i>拼字卡设置</div>
                         <div style="padding:12px 14px;border:1px solid var(--border-color);border-radius:12px;background:var(--primary-bg);">
@@ -1564,7 +1593,7 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                         </div>
                     </div>
 
-            <p class="cs-group-label" style="margin-top:4px;">对方状态</p>
+                        <p class="cs-group-label" style="margin-top:4px;">对方状态</p>
                     <div class="cs-card" id="partner-status-interval-settings">
                 <div class="settings-section-title">
                     <i class="fas fa-clock"></i>对方状态更换间隔
@@ -1645,24 +1674,6 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                                 <input type="range" min="0" max="100" step="5" value="15" class="font-size-slider" id="sound-volume-slider">
                                 <span class="cs-slider-val" id="sound-volume-value">15%</span>
                             </div>
-                            <div id="unified-sound-controls" style="display:none;">
-                                <div>
-                                    <div style="font-size:13px;font-weight:600;margin-bottom:6px;">普通消息提示音</div>
-                                    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;">统一用于正常消息、红包、礼物、拍一拍及其他非通话提示。</div>
-                                    <div style="display:flex;gap:6px;align-items:center;">
-                                        <select id="sound-message-preset" style="flex:1;min-width:0;padding:8px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);">
-                                            <option value="mute">关闭此类音效</option><option value="tone_default">内置轻提示音</option><option value="tone_soft">内置柔和音</option><option value="tone_low">内置低沉音</option><option value="tone_warm">内置温暖音</option><option value="tone_dark">内置深色音</option><option value="tone_haze">内置雾感音</option><option value="kakaotalk">KakaoTalk 音效</option>
-                                        </select>
-                                        <button type="button" id="test-sound-message-btn" class="modal-btn modal-btn-secondary" style="padding:7px 10px;white-space:nowrap;">试听</button>
-                                    </div>
-                                    <div style="display:flex;gap:6px;margin-top:7px;">
-                                        <input id="sound-message-custom-url" type="url" placeholder="普通消息音效 URL" style="flex:1;min-width:0;padding:8px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);">
-                                        <button type="button" id="upload-sound-message-btn" class="modal-btn modal-btn-secondary" title="上传音频"><i class="fas fa-upload"></i></button>
-                                        <input type="file" id="upload-sound-message-file" accept="audio/*" style="display:none;">
-                                    </div>
-                                </div>
-                            </div>
-                            <div id="legacy-sound-controls" style="display:block;">
                             <div style="padding-top:10px;display:flex;flex-direction:column;gap:12px;">
                                 <div>
                                     <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">我发出的消息音效</div>
@@ -1751,20 +1762,26 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                                         <input type="file" id="upload-sound-partner-poke-file" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/*" style="display:none;">
                                     </div>
                                 </div>
-                            </div>
-                                <div style="border-top:1px solid var(--border-color);padding-top:12px;">
+                                <div style="border-top:1px solid var(--border-color);padding-top:12px;margin-top:2px;">
                                     <div style="font-size:13px;font-weight:600;margin-bottom:6px;">对方来电铃声（语音/视频）</div>
                                     <div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;">对方发起语音或视频通话时持续响铃；接听、拒绝或超时后自动停止，与普通消息提示音独立。</div>
                                     <div style="display:flex;gap:6px;align-items:center;">
                                         <select id="sound-call-preset" style="flex:1;min-width:0;padding:8px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);">
-                                            <option value="mute">关闭此类音效</option><option value="tone_default">内置清晰铃声</option><option value="tone_soft">内置柔和铃声</option><option value="tone_low">内置低沉铃声</option><option value="tone_warm">内置温暖铃声</option><option value="tone_dark">内置沉稳铃声</option><option value="tone_haze">内置轻雾铃声</option><option value="kakaotalk">KakaoTalk 音效</option>
+                                            <option value="mute">关闭此类音效</option>
+                                            <option value="tone_default">内置清晰铃声</option>
+                                            <option value="tone_soft">内置柔和铃声</option>
+                                            <option value="tone_low">内置低沉铃声</option>
+                                            <option value="tone_warm">内置温暖铃声</option>
+                                            <option value="tone_dark">内置沉稳铃声</option>
+                                            <option value="tone_haze">内置轻雾铃声</option>
+                                            <option value="kakaotalk">KakaoTalk 音效</option>
                                         </select>
                                         <button type="button" id="test-sound-call-btn" class="modal-btn modal-btn-secondary" style="padding:7px 10px;white-space:nowrap;">试听</button>
                                     </div>
                                     <div style="display:flex;gap:6px;margin-top:7px;">
-                                        <input id="sound-call-custom-url" type="url" placeholder="自定义来电铃声 URL" style="flex:1;min-width:0;padding:8px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);">
-                                        <button type="button" id="upload-sound-call-btn" class="modal-btn modal-btn-secondary" title="上传铃声文件"><i class="fas fa-upload"></i></button>
-                                        <input type="file" id="upload-sound-call-file" accept="audio/*" style="display:none;">
+                                        <input type="text" id="sound-call-custom-url" placeholder="可填自定义音频 URL（留空使用内置铃声）" style="flex:1;min-width:0;padding:8px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);">
+                                        <button type="button" id="upload-sound-call-btn" class="modal-btn modal-btn-secondary" style="padding:7px 10px;white-space:nowrap;" title="上传本地音频文件"><i class="fas fa-upload"></i></button>
+                                        <input type="file" id="upload-sound-call-file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" style="display:none;">
                                     </div>
                                 </div>
                             </div>
@@ -1821,15 +1838,43 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                     <p class="cs-group-label">聊天昵称</p>
                     <div class="cs-name-row">
                         <button class="cs-name-btn" onclick="(function(){var m=document.getElementById('edit-modal'),ti=m.querySelector('#edit-modal-title'),ni=m.querySelector('#name-input'),sb=m.querySelector('#save-name');ti.textContent='修改梦角的昵称';ni.value=(typeof settings!=='undefined'?settings.partnerName:'梦角');sb.disabled=!ni.value.trim();sb.onclick=function(){var n=ni.value.trim();if(n){settings.partnerName=n;var pEls=document.querySelectorAll('.username[data-role=partner],.partner-name,.contact-name');pEls.forEach(function(el){el.textContent=n;});if(typeof throttledSaveData==='function')throttledSaveData();if(typeof updateUI==='function')updateUI();if(typeof showNotification==='function')showNotification('梦角昵称已更新为「'+n+'」✦','success');}if(typeof hideModal==='function')hideModal(m);};if(typeof showModal==='function')showModal(m,ni);})()" >
-                            <i class="fas fa-user"></i>
-                            <span>修改梦角名称</span>
+                            <i class="fas fa-user"></i><span>修改梦角名称</span>
                         </button>
                         <button class="cs-name-btn" onclick="(function(){var m=document.getElementById('edit-modal'),ti=m.querySelector('#edit-modal-title'),ni=m.querySelector('#name-input'),sb=m.querySelector('#save-name');ti.textContent='修改我的昵称';ni.value=(typeof settings!=='undefined'?settings.myName:'我');sb.disabled=!ni.value.trim();sb.onclick=function(){var n=ni.value.trim();if(n){settings.myName=n;if(typeof throttledSaveData==='function')throttledSaveData();if(typeof updateUI==='function')updateUI();if(typeof showNotification==='function')showNotification('我的昵称已更新为「'+n+'」✦','success');}if(typeof hideModal==='function')hideModal(m);};if(typeof showModal==='function')showModal(m,ni);})()" >
-                            <i class="fas fa-user-circle"></i>
-                            <span>修改我方名称</span>
+                            <i class="fas fa-user-circle"></i><span>修改我方名称</span>
                         </button>
                     </div>
                     <p class="cs-hint">专为顶部昵称不可见的机型设置</p>
+                    <div class="nickname-inline-settings">
+                        <p class="cs-group-label">梦角自主选择昵称</p>
+                        <section class="nickname-settings-section">
+                            <h3>梦角给自己的昵称</h3>
+                            <label>昵称列表</label>
+<div class="nickname-pool-add"><input id="nickname-self-new" class="modal-input nickname-pool-entry" type="text" placeholder="输入一个昵称"><button type="button" class="modal-btn modal-btn-primary" id="nickname-self-add">添加</button></div>
+                            <div id="nickname-self-list" class="nickname-pool-list"></div>
+                            <div class="nickname-settings-grid">
+                                <label>判定间隔最短（小时）<input id="nickname-self-min" class="modal-input" type="number" min="1" max="8760"></label>
+                                <label>判定间隔最长（小时）<input id="nickname-self-max" class="modal-input" type="number" min="1" max="8760"></label>
+                                <label>更换概率（%）<input id="nickname-self-chance" class="modal-input" type="number" min="0" max="100"></label>
+                            </div>
+                            <div class="nickname-current" id="nickname-self-current"></div>
+                        </section>
+                        <section class="nickname-settings-section">
+                            <h3>梦角给你的昵称</h3>
+                            <label>昵称列表</label>
+<div class="nickname-pool-add"><input id="nickname-for-me-new" class="modal-input nickname-pool-entry" type="text" placeholder="输入一个称呼"><button type="button" class="modal-btn modal-btn-primary" id="nickname-for-me-add">添加</button></div>
+                            <div id="nickname-for-me-list" class="nickname-pool-list"></div>
+                            <div class="nickname-settings-grid">
+                                <label>判定间隔最短（小时）<input id="nickname-for-me-min" class="modal-input" type="number" min="1" max="8760"></label>
+                                <label>判定间隔最长（小时）<input id="nickname-for-me-max" class="modal-input" type="number" min="1" max="8760"></label>
+                                <label>更换概率（%）<input id="nickname-for-me-chance" class="modal-input" type="number" min="0" max="100"></label>
+                            </div>
+                            <div class="nickname-current" id="nickname-for-me-current"></div>
+                        </section>
+                        <div class="nickname-inline-actions">
+                            <button class="modal-btn modal-btn-primary" id="nickname-settings-save">保存昵称设置</button>
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -1861,10 +1906,6 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
                     </div>
                     <div class="settings-item" id="stats-function">
                         <i class="fas fa-chart-bar"></i><span>消息统计</span>
-                    </div>
-                    <div class="settings-item" id="decision-function">
-                        <i class="fas fa-balance-scale"></i> 
-                        <span>抉择</span> 
                     </div>
                     <div class="settings-item" id="fortune-lenormand-function" style="position:relative;">
                         <i class="fas fa-star-and-crescent"></i><span>运势 · 占卜</span>
@@ -2535,6 +2576,34 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
             </div>
         </div>
     </div>
+    
+    <div class="modal" id="wheel-modal">
+        <div class="modal-content">
+            <div class="modal-title">
+                <i class="fas fa-magic"></i><span>随机抽签</span>
+            </div>
+            
+            <div class="picker-wrapper">
+                <div class="picker-box-stage">
+                    <div class="picker-cards-row" id="picker-cards-row"></div>
+                    <div class="picker-result-text" id="wheel-result"></div>
+                </div>
+                <div class="picker-controls">
+                    <div class="picker-options-label">选项列表（至少 2 项）</div>
+                    <div class="picker-options-list" id="wheel-options-list"></div>
+                    <button class="modal-btn modal-btn-secondary picker-add-btn" id="add-wheel-option">
+                        <i class="fas fa-plus"></i> 添加选项
+                    </button>
+                </div>
+            </div>
+    
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-secondary" id="close-wheel">关闭</button>
+                <button class="modal-btn modal-btn-primary" id="spin-wheel-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 12a10 10 0 0 1 18.8-3.6M22 12a10 10 0 0 1-18.8 3.6"/></svg> 开始抽签</button>
+                <button class="modal-btn modal-btn-primary" id="send-wheel-result" style="display:none;">发送结果</button>
+            </div>
+        </div>
+    </div>
 
     <div class="player-container" id="player">
         <div class="mini-view" id="mini-view" title="点击展开">
@@ -2664,122 +2733,35 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
 </div>
 
 <div id="dg-editor-modal" style="display:none;"></div>
+
+
     <!-- == 核心层 == -->
     <script src="js/config.js?v=20261219-20"></script>
-    <script src="js/utils.js?v=20261227-call-ringtone-v2"></script>
+    <script src="js/utils.js?v=20261228-incoming-call-ringtone-v1"></script>
     <script src="js/backup-engine.js?v=20261219-20"></script>
     <script src="js/state.js?v=20261219-20"></script>
-    <script src="js/core.js?v=20261223-remove-old-splash-tab"></script>
+    <script src="js/core.js?v=20261228-incoming-call-ringtone-v1"></script>
 
     <!-- == 功能模块 == -->
     <script src="js/features/mood.js?v=20261219-20"></script>
     <script src="js/features/envelope.js?v=20261219-20"></script>
-    <script src="js/features/red-envelope.js?v=20261219-23"></script>
-    <script src="js/features/gift.js?v=20261219-06"></script>
-    <script src="js/features/drawing.js?v=20261219-01"></script>
-    <script src="js/features/reply-library.js?v=20261223-random-splash-copy"></script>
-    <script src="js/features/splash-copy-settings.js?v=20261223-02"></script>
-    <script src="js/features/word-cards.js?v=20261220-02"></script>
-    <script src="js/features/theme-editor.js?v=20261226-toolbar-label"></script>
+    <script src="js/features/red-envelope.js?v=20261220-02"></script>
+    <script src="js/features/gift.js?v=20261220-01"></script>
+    <script src="js/features/reply-library.js?v=20261219-20"></script>
+    <script src="js/features/splash-copy-settings.js?v=20261223-01"></script>
+    <script src="js/features/theme-editor.js?v=20261226-independent-text-colors-v8"></script>
     <script src="js/features/group-chat.js?v=20261219-20"></script>
-    <script src="js/features/call.js?v=20261227-incoming-ringtone-v2"></script>
+    <script src="js/features/call.js?v=20261228-incoming-call-ringtone-v1"></script>
 
     <!-- == 合并模块 == -->
-    <script src="js/games.js?v=20261219-21"></script> 
+    <script src="js/games.js?v=20261220-03"></script> 
     <script src="js/features.js?v=20261219-20"></script> 
     <script src="js/data.js?v=20261219-20"></script>
     <script src="js/onboarding.js?v=20261219-20"></script> 
-    <script src="js/listeners.js?v=20261226-orange-blue-theme-01"></script>
-    <script src="js/app.js?v=20261220-01"></script>
-    <script>
-    // 测试站设置入口：独立打开目标面板，避免旧监听器和关闭动画互相干扰。
-    window.openSettingsPanel = function(kind, event) {
-        if (event) {
-            event.preventDefault();
-            event.stopPropagation();
-            if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
-        }
-        const appearance = kind === 'appearance';
-        const settingsModal = document.getElementById('settings-modal');
-        const targetModal = document.getElementById(appearance ? 'appearance-modal' : 'chat-modal');
-        if (!targetModal) {
-            console.error('[preview-settings] target modal missing:', kind);
-            return false;
-        }
-        [settingsModal, targetModal].forEach(modal => {
-            if (modal && modal._hideTimeout) {
-                clearTimeout(modal._hideTimeout);
-                modal._hideTimeout = null;
-            }
-        });
-        if (settingsModal) {
-            settingsModal.style.display = 'none';
-            const settingsContent = settingsModal.querySelector('.modal-content');
-            if (settingsContent) {
-                settingsContent.style.opacity = '1';
-                settingsContent.style.transform = 'translateY(0) scale(1)';
-            }
-        }
-        targetModal.style.display = 'flex';
-        targetModal.style.setProperty('z-index', '2002', 'important');
-        const modalContent = targetModal.querySelector('.modal-content');
-        if (modalContent) {
-            modalContent.style.opacity = '1';
-            modalContent.style.transform = 'translateY(0) scale(1)';
-        }
-
-        if (appearance) {
-            try { if (typeof window.hideAppearancePanel === 'function') window.hideAppearancePanel(); } catch (e) { console.warn(e); }
-            try { if (typeof renderBackgroundGallery === 'function') renderBackgroundGallery(); } catch (e) { console.warn(e); }
-            try { if (typeof renderThemeSchemesList === 'function') renderThemeSchemesList(); } catch (e) { console.warn(e); }
-            try {
-                const fontSizeSlider = document.getElementById('font-size-slider');
-                const fontSizeValue = document.getElementById('font-size-value');
-                if (fontSizeSlider && typeof settings !== 'undefined') {
-                    fontSizeSlider.value = settings.fontSize;
-                    if (fontSizeValue) fontSizeValue.textContent = settings.fontSize + 'px';
-                }
-                const fontUrl = document.getElementById('custom-font-url');
-                if (fontUrl && typeof settings !== 'undefined') fontUrl.value = settings.customFontUrl || '';
-                const bubbleCss = document.getElementById('custom-bubble-css');
-                if (bubbleCss && typeof settings !== 'undefined') bubbleCss.value = settings.customBubbleCss || '';
-                const globalCss = document.getElementById('custom-global-css');
-                if (globalCss && typeof settings !== 'undefined') globalCss.value = settings.customGlobalCss || '';
-                if (typeof settings !== 'undefined') {
-                    document.querySelectorAll('[data-bubble-style]').forEach(item => item.classList.toggle('active', item.dataset.bubbleStyle === settings.bubbleStyle));
-                    document.querySelectorAll('.theme-color-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.theme === settings.colorTheme));
-                }
-            } catch (e) { console.warn('[preview-settings] appearance state sync skipped:', e); }
-            try { if (typeof updateAvatarSettingsUI === 'function') updateAvatarSettingsUI(); } catch (e) { console.warn(e); }
-            try { if (typeof setupAppearancePanelFrameSettings === 'function') setupAppearancePanelFrameSettings(); } catch (e) { console.warn(e); }
-        } else {
-            try {
-                const map = {
-                    '#reply-toggle':'replyEnabled',
-                    '#sound-toggle':'soundEnabled',
-                    '#read-receipts-toggle':'readReceiptsEnabled',
-                    '#typing-indicator-toggle':'typingIndicatorEnabled',
-                    '#read-no-reply-toggle':'allowReadNoReply',
-                    '#emoji-mix-toggle':'emojiMixEnabled'
-                };
-                Object.entries(map).forEach(([selector, key]) => {
-                    const el = document.querySelector(selector);
-                    if (el && typeof settings !== 'undefined') el.classList.toggle('active', key === 'emojiMixEnabled' ? settings[key] !== false : !!settings[key]);
-                });
-                if (typeof settings !== 'undefined') {
-                    const slider = document.getElementById('sound-volume-slider');
-                    const value = document.getElementById('sound-volume-value');
-                    if (slider) {
-                        slider.value = Math.round((settings.soundVolume || 0.15) * 100);
-                        if (value) value.textContent = slider.value + '%';
-                    }
-                }
-                try { if (typeof setupAvatarFrameSettings === 'function') setupAvatarFrameSettings(); } catch (e) { console.warn(e); }
-            } catch (e) { console.warn('[preview-settings] chat state sync skipped:', e); }
-        }
-        return false;
-    };
-    </script>
-
+    <script src="js/listeners.js?v=20261228-incoming-call-ringtone-v1"></script>
+    <script src="js/features/word-cards.js?v=20261220-01"></script>
+    <script src="js/features/chat-task-recovery.js?v=20261226-delivery-timestamp-v1"></script>
+    <script src="js/features/nicknames.js?v=20261220-01"></script>
+    <script src="js/app.js?v=20261222-task-recovery"></script>
 </body>
 </html>
