@@ -914,10 +914,6 @@ window.updateDynamicNames = function() {
             });
         }
 
-        setDgLabel('dg-section-label-partner', pName + ' 今日状态');
-        setDgLabel('dg-weather-label', pName + ' 的天气');
-        setDgLabel('dg-status-label', pName + ' 的状态');
-
         var envInfoSpan = document.getElementById('env-reply-time-info');
         if (envInfoSpan) envInfoSpan.textContent = pName + ' 将在 10-24 小时内回信（8-12 句话）';
 
