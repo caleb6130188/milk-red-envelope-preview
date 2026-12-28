@@ -270,7 +270,7 @@
   }
   function choosePeriod() { return ['凌晨', '上午', '中午', '下午', '晚上'][Math.floor(Math.random() * 5)]; }
   async function runDueSchedule(now) {
-    let schedule = await read(STORAGE_SCHEDULE, {});
+    const schedule = await read(STORAGE_SCHEDULE, {});
     let changed = false;
     for (const type of TYPES) {
       if (!schedule[type.key]) schedule[type.key] = now + nextIntervalMs(type.key);
@@ -278,50 +278,59 @@
       const enabled = (cards[type.key] || []).filter(c => c.enabled && c.text.trim());
       if (enabled.length && Math.random() < currentRecordProbability(type.key)) {
         const selected = enabled[Math.floor(Math.random() * enabled.length)];
-        // If the page was closed when a schedule became due, record now rather than
-        // backdating an event into an already expired 36-hour cycle.
-        const at = now;
-        const date = recordDate(at), bounds = cycleBounds(date);
-        if (at >= bounds.start && at < bounds.end) {
-          events.push({ id: type.key + '-' + at + '-' + Math.random().toString(36).slice(2, 8), kind: 'entry', type: type.key, text: selected.text, at, recordDate: date, period: choosePeriod() });
+        const date = recordDate(now), bounds = cycleBounds(date);
+        if (now >= bounds.start && now < bounds.end) {
+          events.push({ id: type.key + '-' + now + '-' + Math.random().toString(36).slice(2, 8), kind: 'entry', type: type.key, text: selected.text, at: now, recordDate: date, period: choosePeriod() });
           changed = true;
-    const addButton = document.getElementById('add-custom-reply');
-    if (addButton && !addButton.dataset.dailyAddBound) {
-      addButton.dataset.dailyAddBound = '1';
-      addButton.addEventListener('click', event => {
-        const panel = document.getElementById('daily-cards-panel');
-        if (!panel || panel.style.display === 'none') return;
-        event.preventDefault(); event.stopImmediatePropagation(); openDailyCardAddModal();
-      }, true);
-    }t read(STORAGE_EVENTS, events);
+        }
+      }
+      schedule[type.key] = now + nextIntervalMs(type.key);
+    }
+    await write(STORAGE_SCHEDULE, schedule);
+    if (changed) await write(STORAGE_EVENTS, events);
+  }
+  async function tick() {
+    const now = Date.now();
+    addFestivalIfNeeded(now);
+    await runDueSchedule(now);
+  }
+  async function init() {
+    if (initialized) return;
+    initialized = true;
+    cards = await read(STORAGE_CARDS, { mood: [], status: [], weather: [] });
+    events = await read(STORAGE_EVENTS, []);
     const savedSettings = await read(STORAGE_SETTINGS, null);
     if (savedSettings) {
-      if (savedSettings.minHours !== undefined) autoSettings = { mood:{...DEFAULT_AUTO_SETTINGS,...savedSettings}, status:{...DEFAULT_AUTO_SETTINGS,...savedSettings}, weather:{...DEFAULT_AUTO_SETTINGS,...savedSettings} };
-      else autoSettings = { mood:{...DEFAULT_AUTO_SETTINGS,...(savedSettings.mood||{})}, status:{...DEFAULT_AUTO_SETTINGS,...(savedSettings.status||{})}, weather:{...DEFAULT_AUTO_SETTINGS,...(savedSettings.weather||{})} };
+      if (savedSettings.minHours !== undefined) {
+        autoSettings = { mood: { ...DEFAULT_AUTO_SETTINGS, ...savedSettings }, status: { ...DEFAULT_AUTO_SETTINGS, ...savedSettings }, weather: { ...DEFAULT_AUTO_SETTINGS, ...savedSettings } };
+      } else {
+        autoSettings = { mood: { ...DEFAULT_AUTO_SETTINGS, ...(savedSettings.mood || {}) }, status: { ...DEFAULT_AUTO_SETTINGS, ...(savedSettings.status || {}) }, weather: { ...DEFAULT_AUTO_SETTINGS, ...(savedSettings.weather || {}) } };
+      }
     }
+    renderCardList();
     renderAutoSettings();
     await tick();
     timer = setInterval(tick, 60000);
     document.querySelectorAll('[data-daily-card-type]').forEach(btn => btn.addEventListener('click', () => {
       activeType = btn.dataset.dailyCardType;
       document.querySelectorAll('[data-daily-card-type]').forEach(x => x.classList.toggle('active', x === btn));
-      renderCardList(); renderAutoSettings();
+      renderCardList();
+      renderAutoSettings();
     }));
     const settingsSave = document.getElementById('daily-settings-save');
     if (settingsSave) settingsSave.addEventListener('click', async () => {
       const val = id => Number(document.getElementById(id)?.value);
       const next = { minHours: val('daily-min-hours'), maxHours: val('daily-max-hours'), minProbability: val('daily-min-probability'), maxProbability: val('daily-max-probability') };
-      if (![next.minHours, next.maxHours, next.minProbability, next.maxProbability].every(Number.isFinite) ||
-          next.minHours < 1 || next.maxHours > 168 || next.minHours > next.maxHours ||
-          next.minProbability < 0 || next.maxProbability > 100 || next.minProbability > next.maxProbability) {
-        notify('请检查设置范围：间隔为 1–168 小时，概率为 0–100%，且最小值不能大于最大值。', 'warning'); return;
+      if (![next.minHours, next.maxHours, next.minProbability, next.maxProbability].every(Number.isFinite) || next.minHours < 1 || next.maxHours > 168 || next.minHours > next.maxHours || next.minProbability < 0 || next.maxProbability > 100 || next.minProbability > next.maxProbability) {
+        notify('请检查设置范围：间隔为 1–168 小时，概率为 0–100%，且最小值不能大于最大值。', 'warning');
+        return;
       }
       autoSettings[activeType] = next;
       await write(STORAGE_SETTINGS, autoSettings);
       const schedule = await read(STORAGE_SCHEDULE, {});
       schedule[activeType] = Date.now() + nextIntervalMs(activeType);
       await write(STORAGE_SCHEDULE, schedule);
-      notify(TYPES.find(t=>t.key===activeType).label+'自动记录设置已保存');
+      notify(TYPES.find(t => t.key === activeType).label + '自动记录设置已保存');
     });
     const addButton = document.getElementById('add-custom-reply');
     if (addButton && !addButton.dataset.dailyAddBound) {
