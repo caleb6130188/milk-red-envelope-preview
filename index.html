@@ -2299,15 +2299,15 @@ body:not(.private-splash-entered)>:not(#private-splash){visibility:hidden!import
   </div>
   <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:10px;">每行一条字卡。空白行不会保存；停用的字卡不会参与随机选择。</div>
   <details style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--border-color);border-radius:12px;background:var(--secondary-bg);">
-    <summary style="cursor:pointer;font-size:13px;font-weight:600;">自动记录设置</summary>
+    <summary id="daily-auto-settings-title" style="cursor:pointer;font-size:13px;font-weight:600;">心情自动记录设置</summary>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
       <label style="font-size:12px;color:var(--text-secondary);">最短间隔（小时）<input id="daily-min-hours" type="number" min="1" max="168" step="1" value="2" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);"></label>
       <label style="font-size:12px;color:var(--text-secondary);">最长间隔（小时）<input id="daily-max-hours" type="number" min="1" max="168" step="1" value="8" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);"></label>
       <label style="font-size:12px;color:var(--text-secondary);">最低记录概率（%）<input id="daily-min-probability" type="number" min="0" max="100" step="1" value="65" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);"></label>
       <label style="font-size:12px;color:var(--text-secondary);">最高记录概率（%）<input id="daily-max-probability" type="number" min="0" max="100" step="1" value="65" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid var(--border-color);border-radius:8px;background:var(--primary-bg);color:var(--text-primary);"></label>
     </div>
-    <button id="daily-settings-save" class="modal-btn modal-btn-primary" style="width:100%;margin-top:10px;">保存自动记录设置</button>
-    <div style="font-size:11px;color:var(--text-secondary);margin-top:7px;">心情、状态和天气分别独立调度。每次触发时会在设定的概率范围内随机抽取记录概率。</div>
+    <button id="daily-settings-save" class="modal-btn modal-btn-primary" style="width:100%;margin-top:10px;">保存当前类别设置</button>
+    <div style="font-size:11px;color:var(--text-secondary);margin-top:7px;">每种字卡分别设置自己的触发间隔和记录概率，互不影响。</div>
   </details>
   <textarea id="daily-card-bulk-input" rows="7" placeholder="每行输入一条字卡" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--border-color);border-radius:12px;background:var(--primary-bg);color:var(--text-primary);font:inherit;resize:vertical;"></textarea>
   <button id="daily-card-bulk-save" class="modal-btn modal-btn-primary" style="width:100%;margin:10px 0;">批量添加</button>
