@@ -186,7 +186,7 @@ function renderReplyLibraryRaf() {
 }
 
 function renderReplyLibrary() {
-    if (currentMajorTab === 'announcement') return;
+    if (currentMajorTab === 'announcement' || currentMajorTab === 'dailyCards') return;
     const list = document.getElementById('custom-replies-list');
     const titleEl = document.getElementById('cr-modal-title');
     if (!list) return;
@@ -2223,11 +2223,13 @@ function initReplyLibraryListeners() {
             _activeGroupFilter = null;
             // 确保公告面板隐藏、列表区域显示
             const annPanel = document.getElementById('announcement-panel');
+            const dailyCardsPanel = document.getElementById('daily-cards-panel');
             const listArea = document.getElementById('custom-replies-list');
             const subTabs  = document.getElementById('cr-sub-tabs');
             const addBtn2  = document.getElementById('add-custom-reply');
             const batchTb  = document.getElementById('batch-ops-toolbar');
             if (annPanel)  annPanel.style.display = 'none';
+            if (dailyCardsPanel) dailyCardsPanel.style.display = 'none';
             if (listArea)  listArea.style.display = '';
             if (subTabs)   subTabs.style.display = '';
             if (addBtn2)   addBtn2.style.display = '';
@@ -2247,19 +2249,34 @@ function initReplyLibraryListeners() {
             currentMajorTab = btn.dataset.major;
 
             if (currentMajorTab === 'announcement') {
-                // switchToAnnouncementPanel 内部已处理所有清理，这里不重复操作
                 if (typeof window.switchToAnnouncementPanel === 'function') window.switchToAnnouncementPanel();
+                return;
+            }
+            if (currentMajorTab === 'dailyCards') {
+                const listArea = document.getElementById('custom-replies-list');
+                const dailyCardsPanel = document.getElementById('daily-cards-panel');
+                const subTabs = document.getElementById('cr-sub-tabs');
+                const addBtn = document.getElementById('add-custom-reply');
+                const toolbar = document.getElementById('cr-toolbar');
+                if (listArea) listArea.style.display = 'none';
+                if (dailyCardsPanel) dailyCardsPanel.style.display = 'block';
+                if (subTabs) subTabs.style.display = 'none';
+                if (addBtn) addBtn.style.display = 'none';
+                if (toolbar) toolbar.style.display = 'none';
+                if (typeof window.openDailyCardsPanel === 'function') window.openDailyCardsPanel();
                 return;
             }
 
             const listArea = document.getElementById('custom-replies-list');
             const annPanel = document.getElementById('announcement-panel');
+            const dailyCardsPanel = document.getElementById('daily-cards-panel');
             const crToolbar = document.getElementById('cr-toolbar');
             const subTabs = document.getElementById('cr-sub-tabs');
             const addBtn = document.getElementById('add-custom-reply');
             const titleEl = document.getElementById('cr-modal-title');
             if (listArea) listArea.style.display = '';
             if (annPanel) annPanel.style.display = 'none';
+            if (dailyCardsPanel) dailyCardsPanel.style.display = 'none';
             if (crToolbar) crToolbar.style.display = '';
             if (subTabs) subTabs.style.display = '';
             if (addBtn) addBtn.style.display = '';
