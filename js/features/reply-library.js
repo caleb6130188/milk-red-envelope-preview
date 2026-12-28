@@ -949,30 +949,30 @@ function _batchToggleDisableStickers() {
 
 async function _runDedup() {
     let totalRemoved = 0;
-    // 全局去重：内置回复优先保留，其余分类依次检查，重复内容只保留第一份。
-    const seenTexts = [...(CONSTANTS.REPLY_MESSAGES || [])];
-    const dedupLibrary = (items, baseTexts = seenTexts) => {
+    // 各字卡库独立查重：只与本库内容比较，不跨库删除。
+    const dedupLibrary = (items, baseTexts = []) => {
         const result = deduplicateContentArray(items, baseTexts);
         totalRemoved += result.removedCount;
-        seenTexts.push(...result.result);
         return result.result;
     };
 
-    customReplies = dedupLibrary(customReplies);
+    // 内置回复与自定义回复属于同一个回复库；其他分类各自独立。
+    customReplies = dedupLibrary(customReplies, CONSTANTS.REPLY_MESSAGES || []);
     customPokes = dedupLibrary(customPokes);
     customStatuses = dedupLibrary(customStatuses);
     customMottos = dedupLibrary(customMottos);
     customIntros = dedupLibrary(customIntros);
 
-    // Emoji 库继续按原规则独立去重，不与文字字卡互相比较。
+    // Emoji 库继续独立去重，不与文字字卡互相比较。
     const preEmoji = customEmojis.length;
     customEmojis = [...new Set(customEmojis)];
-    totalRemoved += (preEmoji - customEmojis.length);
+    totalRemoved += preEmoji - customEmojis.length;
 
     let dailyDedupError = null;
     if (typeof window.deduplicateDailyLifeCardsAgainst === 'function') {
         try {
-            const dailyResult = await window.deduplicateDailyLifeCardsAgainst(seenTexts);
+            // 心情与状态、天气分别在各自库内查重，不与普通回复库或彼此比较。
+            const dailyResult = await window.deduplicateDailyLifeCardsAgainst();
             totalRemoved += dailyResult.removedCount || 0;
         } catch (error) {
             dailyDedupError = error;
@@ -991,9 +991,9 @@ async function _runDedup() {
             ? `普通字卡已查重，但日常字卡处理失败：${dailyDedupError.message}`
             : `日常字卡查重失败：${dailyDedupError.message}`, 'error');
     } else if (totalRemoved > 0) {
-        showNotification(`🧹 共清理了 ${totalRemoved} 条重复内容（每组保留一条，含日常字卡）`, 'success');
+        showNotification(`🧹 共清理了 ${totalRemoved} 条重复内容（各字卡库独立查重，每库保留一条）`, 'success');
     } else {
-        showNotification('✨ 没有重复内容（已包含日常字卡）', 'info');
+        showNotification('✨ 没有重复内容（各字卡库已独立查重）', 'info');
     }
 }
 
