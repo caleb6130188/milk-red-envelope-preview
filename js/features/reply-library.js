@@ -967,6 +967,7 @@ async function _runDedup() {
     if (typeof window.deduplicateDailyLifeCardsAgainst === 'function') {
         try {
             const existingTexts = [
+                ...(CONSTANTS.REPLY_MESSAGES || []),
                 ...customReplies, ...customPokes, ...customStatuses,
                 ...customMottos, ...customIntros
             ];
