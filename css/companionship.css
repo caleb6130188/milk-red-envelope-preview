@@ -122,3 +122,47 @@
 #companionship-overlay .cp-field select,
 #companionship-overlay .cp-field input[type=number]{color:var(--cp-custom-body-text,var(--text-primary))}
 #companionship-overlay .cp-tabs .cp-tab{color:var(--cp-custom-button-text,var(--text-primary))}
+
+/* 完整覆盖陪伴页各状态与子组件，避免原有状态样式覆盖自定义值 */
+#companionship-overlay .cp-tab,
+#companionship-overlay .cp-tab.active,
+#companionship-overlay .cp-icon-btn,
+#companionship-overlay .cp-btn,
+#companionship-overlay .cp-btn.primary,
+#companionship-overlay .cp-btn.danger,
+#companionship-overlay .cp-mini{
+  background-color:var(--cp-custom-button-bg, color-mix(in srgb,var(--secondary-bg) var(--cp-button-alpha,65%),transparent));
+  color:var(--cp-custom-button-text,var(--text-primary));
+  border-color:var(--cp-custom-button-bg,color-mix(in srgb,var(--text-primary) 17%,transparent));
+}
+#companionship-overlay .cp-tab.active{
+  background-color:var(--cp-custom-button-bg,color-mix(in srgb,var(--accent-color) 22%,var(--secondary-bg)));
+}
+#companionship-overlay .cp-tab i,
+#companionship-overlay .cp-icon-btn i,
+#companionship-overlay .cp-btn i,
+#companionship-overlay .cp-mini i{color:var(--cp-custom-button-icon,currentColor)}
+#companionship-overlay .cp-brand{color:var(--cp-custom-page-title,var(--text-primary));opacity:var(--cp-page-title-alpha,100%)}
+#companionship-overlay .cp-section-title,
+#companionship-overlay .cp-person-activity,
+#companionship-overlay .cp-appearance-heading{color:var(--cp-custom-section-title,var(--text-primary));opacity:var(--cp-section-title-alpha,100%)}
+#companionship-overlay .cp-person-head,
+#companionship-overlay .cp-person-state,
+#companionship-overlay .cp-invite-title{color:var(--cp-custom-status-text,var(--text-primary));opacity:var(--cp-status-text-alpha,100%)}
+#companionship-overlay .cp-person-task,
+#companionship-overlay .cp-topic-card strong,
+#companionship-overlay .cp-task,
+#companionship-overlay .cp-field label,
+#companionship-overlay .cp-row label,
+#companionship-overlay .cp-history-item strong,
+#companionship-overlay .cp-empty{color:var(--cp-custom-body-text,var(--text-primary));opacity:var(--cp-body-text-alpha,100%)}
+#companionship-overlay .cp-muted,
+#companionship-overlay .cp-footnote,
+#companionship-overlay .cp-subline,
+#companionship-overlay .cp-eyebrow{color:var(--cp-custom-muted-text,var(--text-secondary));opacity:var(--cp-muted-text-alpha,100%)}
+#companionship-overlay .cp-clock{color:var(--cp-custom-timer,var(--text-primary));opacity:var(--cp-timer-alpha,100%)}
+#companionship-overlay .cp-history-time,
+#companionship-overlay .cp-value{color:var(--cp-custom-time-text,var(--text-secondary));opacity:var(--cp-time-text-alpha,100%)}
+#companionship-overlay .cp-field select,
+#companionship-overlay .cp-field input,
+#companionship-overlay .cp-row input{color:var(--cp-custom-body-text,var(--text-primary))}
