@@ -441,6 +441,8 @@
         const opacity=v.opacity==null?58:Math.max(0,Math.min(100,Number(v.opacity)));
         root.setProperty('--cp-card-alpha',opacity+'%');
         root.setProperty('--cp-card-blur',opacity===0?'0px':'13px');
+        root.setProperty('--cp-control-alpha',opacity+'%');
+        root.setProperty('--cp-control-blur',opacity===0?'0px':'8px');
       }
       if (item[2]==='button' && key==='button-bg') root.setProperty('--cp-button-alpha',(v.opacity==null?65:v.opacity)+'%');
       if (item[2]==='text') root.setProperty('--cp-'+key+'-alpha',(v.opacity==null?100:v.opacity)+'%');
