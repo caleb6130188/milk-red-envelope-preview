@@ -385,6 +385,7 @@
       html += '<section class="cp-hero"><div class="cp-eyebrow">'+(s.endedAt?'陪伴已结束':'正在陪伴')+'</div><div class="cp-clock" id="cp-main-clock">'+fmt(Date.now()-s.startedAt)+'</div><div class="cp-subline" id="cp-clock-sub">开始于 '+fmtDate(s.startedAt)+'</div></section>';
       html += '<div class="cp-people">'+renderPerson('me',me)+renderPerson('partner',partner)+'</div>';
       html += renderInvite(s);
+      if (me && me.status==='active' && (!partner || partner.status==='ended') && (!s.invite || !['pending','deferred','waiting'].includes(s.invite.status))) html += '<div class="cp-actions"><button class="cp-btn" data-action="send-invite">邀请对方加入</button></div>';
       if (me && me.status==='paused') html += '<div class="cp-actions"><button class="cp-btn primary" data-action="resume-me">回来继续</button><button class="cp-btn danger" data-action="end-me">结束我的陪伴</button></div>';
       else if (me && me.status==='active') {
         html += '<section class="cp-glass cp-section"><div class="cp-section-title">更换自己的活动</div><div class="cp-field"><label>主题</label><select id="cp-topic-select">'+activityOptions(me.topicId,me.topicId)+'</select></div><div class="cp-field"><label>具体任务</label><select id="cp-task-select">'+taskOptions(me.topicId,me.taskId)+'</select></div><div class="cp-actions"><button class="cp-btn" data-action="change-activity">更新我的活动</button></div></section>';
@@ -571,7 +572,7 @@
     if(list&&!$('#companionship-function')){
       const entry=document.createElement('div');
       entry.className='settings-item';entry.id='companionship-function';
-      entry.innerHTML='<i class="fas fa-people-arrows-left-right"></i><span>陪伴</span>';
+      entry.innerHTML='<i class="fas fa-heart"></i><span>陪伴</span>';
       entry.addEventListener('click',()=>{const m=$('#advanced-modal');if(typeof hideModal==='function'&&m)hideModal(m);openPage();});
       list.appendChild(entry);
     }
@@ -585,4 +586,5 @@
     window.openCompanionship=openPage;
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&opened)tick();});
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&page&&page.classList.contains('is-immersive'))page.classList.remove('is-immersive');});
 })();
