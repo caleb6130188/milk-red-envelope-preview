@@ -219,3 +219,59 @@
 #companionship-overlay .cp-clock{color:var(--cp-custom-timer,var(--text-primary)) !important}
 #companionship-overlay .cp-history-time,
 #companionship-overlay .cp-value{color:var(--cp-custom-time-text,var(--text-secondary)) !important}
+
+/* 最终统一文字颜色继承：先覆盖内容区所有文字，再按语义类别精确分配 */
+#companionship-overlay .cp-content,
+#companionship-overlay .cp-content *{
+  color:var(--cp-custom-body-text,var(--text-primary)) !important;
+}
+#companionship-overlay .cp-content .cp-section-title,
+#companionship-overlay .cp-content .cp-person-activity,
+#companionship-overlay .cp-content .cp-appearance-heading{
+  color:var(--cp-custom-section-title,var(--text-primary)) !important;
+}
+#companionship-overlay .cp-content .cp-person-head,
+#companionship-overlay .cp-content .cp-person-state,
+#companionship-overlay .cp-content .cp-invite-title{
+  color:var(--cp-custom-status-text,var(--text-primary)) !important;
+}
+#companionship-overlay .cp-content .cp-muted,
+#companionship-overlay .cp-content .cp-footnote,
+#companionship-overlay .cp-content .cp-subline,
+#companionship-overlay .cp-content .cp-eyebrow,
+#companionship-overlay .cp-content .cp-history-time{
+  color:var(--cp-custom-muted-text,var(--text-secondary)) !important;
+}
+#companionship-overlay .cp-content .cp-clock{
+  color:var(--cp-custom-timer,var(--text-primary)) !important;
+}
+#companionship-overlay .cp-content .cp-value{
+  color:var(--cp-custom-time-text,var(--text-secondary)) !important;
+}
+#companionship-overlay .cp-content .cp-btn,
+#companionship-overlay .cp-content .cp-tab,
+#companionship-overlay .cp-content .cp-icon-btn,
+#companionship-overlay .cp-content .cp-mini{
+  color:var(--cp-custom-button-text,var(--text-primary)) !important;
+}
+#companionship-overlay .cp-content .cp-btn i,
+#companionship-overlay .cp-content .cp-tab i,
+#companionship-overlay .cp-content .cp-icon-btn i,
+#companionship-overlay .cp-content .cp-mini i{
+  color:var(--cp-custom-button-icon,currentColor) !important;
+}
+#companionship-overlay .cp-content input,
+#companionship-overlay .cp-content select,
+#companionship-overlay .cp-content textarea,
+#companionship-overlay .cp-content option{
+  color:var(--cp-custom-body-text,var(--text-primary)) !important;
+}
+/* 顶部导航不属于滚动内容区，也应用同一套按钮文字设置 */
+#companionship-overlay .cp-tabs .cp-tab,
+#companionship-overlay .cp-top .cp-icon-btn{
+  color:var(--cp-custom-button-text,var(--text-primary)) !important;
+}
+#companionship-overlay .cp-top .cp-icon-btn i,
+#companionship-overlay .cp-tabs .cp-tab i{
+  color:var(--cp-custom-button-icon,currentColor) !important;
+}
