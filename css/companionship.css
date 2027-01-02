@@ -74,3 +74,41 @@
 #companionship-overlay.is-immersive .cp-actions:hover{opacity:1}
 @media(max-width:520px){#companionship-overlay .cp-top{padding-left:14px;padding-right:14px}#companionship-overlay .cp-content{padding-left:13px;padding-right:13px}#companionship-overlay .cp-person{padding:12px 10px}#companionship-overlay .cp-btn{padding:10px 13px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#companionship-overlay *{transition:none!important;animation:none!important}}
+
+/* 陪伴页面颜色与透明度自定义 */
+#companionship-overlay .cp-tab,
+#companionship-overlay .cp-icon-btn,
+#companionship-overlay .cp-btn{
+  background:var(--cp-custom-button-bg, color-mix(in srgb,var(--secondary-bg) var(--cp-button-alpha,65%),transparent));
+  color:var(--cp-custom-button-text,var(--text-primary));
+  border-color:color-mix(in srgb,var(--text-primary) 17%,transparent);
+}
+#companionship-overlay .cp-btn.primary{background:var(--cp-custom-button-bg,var(--accent-color));color:var(--cp-custom-button-text,#fff);border-color:var(--cp-custom-button-bg,var(--accent-color))}
+#companionship-overlay .cp-tab i,
+#companionship-overlay .cp-icon-btn i,
+#companionship-overlay .cp-btn i{color:var(--cp-custom-button-icon,currentColor)}
+#companionship-overlay .cp-glass{background:var(--cp-custom-card-bg,color-mix(in srgb,var(--secondary-bg) var(--cp-card-alpha,58%),transparent));border-color:var(--cp-custom-card-border,color-mix(in srgb,var(--text-primary) 12%,transparent))}
+#companionship-overlay .cp-brand{color:var(--cp-custom-page-title,var(--text-primary));opacity:var(--cp-page-title-alpha,100%)}
+#companionship-overlay .cp-section-title,
+#companionship-overlay .cp-person-activity{color:var(--cp-custom-section-title,var(--text-primary));opacity:var(--cp-section-title-alpha,100%)}
+#companionship-overlay .cp-person-head,
+#companionship-overlay .cp-person-state{color:var(--cp-custom-status-text,var(--text-primary));opacity:var(--cp-status-text-alpha,100%)}
+#companionship-overlay .cp-person-task{color:var(--cp-custom-body-text,var(--text-primary));opacity:var(--cp-body-text-alpha,100%)}
+#companionship-overlay .cp-muted,
+#companionship-overlay .cp-footnote,
+#companionship-overlay .cp-subline,
+#companionship-overlay .cp-eyebrow{color:var(--cp-custom-muted-text,var(--text-secondary));opacity:var(--cp-muted-text-alpha,100%)}
+#companionship-overlay .cp-clock{color:var(--cp-custom-timer,var(--text-primary));opacity:var(--cp-timer-alpha,100%)}
+#companionship-overlay .cp-history-time,
+#companionship-overlay .cp-value{color:var(--cp-custom-time-text,var(--text-secondary));opacity:var(--cp-time-text-alpha,100%)}
+#companionship-overlay .cp-appearance-group{margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--text-primary) 12%,transparent)}
+#companionship-overlay .cp-appearance-heading{font-size:13px;font-weight:700;margin-bottom:8px}
+#companionship-overlay .cp-appearance-item{padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--text-primary) 9%,transparent)}
+#companionship-overlay .cp-appearance-label{font-size:13px;font-weight:600;margin-bottom:9px}
+#companionship-overlay .cp-appearance-controls{display:flex;align-items:center;gap:12px}
+#companionship-overlay .cp-color-control{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary)}
+#companionship-overlay .cp-color-control input[type=color]{width:42px;height:34px;padding:3px;border-radius:9px;cursor:pointer}
+#companionship-overlay .cp-opacity-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+#companionship-overlay .cp-opacity-row label{font-size:11px;color:var(--text-secondary);white-space:nowrap}
+#companionship-overlay .cp-opacity-row input{flex:1;min-width:0}
+#companionship-overlay .cp-opacity-row .cp-value{width:40px;text-align:right}
