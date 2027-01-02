@@ -61,7 +61,8 @@
     if (typeof showNotification === 'function') showNotification(msg, type || 'info');
   }
   function partnerIsPresent() {
-    const s = String((window.settings && settings.partnerStatus) || ($('#partner-status span') || {}).textContent || '在线');
+    const currentStatus = typeof settings !== 'undefined' && settings.partnerStatus;
+    const s = String(currentStatus || ($('#partner-status span') || {}).textContent || '在线');
     return !/(离线|隐身|不在|离开)/.test(s);
   }
   function randomBetween(min, max) {
@@ -366,7 +367,8 @@
     return '<section class="cp-glass cp-invite"><div class="cp-invite-title">'+labels[inv.status]+'</div><div class="cp-muted">邀请有效期至 '+fmtDate(inv.expiresAt)+'</div></section>';
   }
   function renderPerson(who,p) {
-    const label=who==='me'?'我':(window.settings&&settings.partnerName)||'对方';
+    const partnerName = typeof settings !== 'undefined' && settings.partnerName;
+    const label=who==='me'?'我':(partnerName||'对方');
     if (!p) return '<div class="cp-glass cp-person"><div class="cp-person-head"><span class="cp-dot"></span>'+esc(label)+'</div><div class="cp-person-activity">尚未加入</div><div class="cp-person-task">等待加入这段陪伴</div></div>';
     const state={active:'正在陪伴',paused:'暂时离开',ended:'已结束'}[p.status]||'';
     return '<div class="cp-glass cp-person"><div class="cp-person-head"><span class="cp-dot '+(p.status==='active'?'active':'')+'"></span>'+esc(label)+'</div><div class="cp-person-activity">'+esc(p.topicName)+'</div><div class="cp-person-task">'+esc(p.taskName||'')+'</div><div class="cp-person-state">'+state+' · <span id="cp-time-'+who+'">'+fmt(participantElapsed(p,Date.now()))+'</span></div></div>';
