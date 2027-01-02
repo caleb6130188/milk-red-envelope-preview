@@ -9,7 +9,7 @@
   const uid = () => 'cp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const defaults = () => ({
     version: 1,
-    settings: { inviteChance: 30, deferChance: 30, minInterval: 30, maxInterval: 120, nextCheckAt: 0 },
+    settings: { inviteChance: 30, deferChance: 30, minInterval: 30, maxInterval: 120, nextCheckAt: 0, appearance: {} },
     topics: [],
     backgrounds: [],
     activeBackgroundId: null,
@@ -38,6 +38,7 @@
       if (saved && typeof saved === 'object') {
         data = Object.assign(defaults(), saved);
         data.settings = Object.assign(defaults().settings, saved.settings || {});
+        data.settings.appearance = Object.assign({}, (saved.settings && saved.settings.appearance) || {});
         if (!Array.isArray(data.topics)) data.topics = [];
         if (!Array.isArray(data.backgrounds)) data.backgrounds = [];
         if (!Array.isArray(data.history)) data.history = [];
@@ -408,6 +409,54 @@
     });
     return html;
   }
+  const appearanceItems = [
+    ['button-bg','按钮背景','button','背景色'],
+    ['button-text','按钮文字','button','文字色'],
+    ['button-icon','按钮图标','button','图标色'],
+    ['card-bg','卡片背景','card','背景色'],
+    ['card-border','卡片边框','card','边框色'],
+    ['page-title','页面标题','text','文字色'],
+    ['section-title','卡片标题','text','文字色'],
+    ['body-text','卡片正文','text','文字色'],
+    ['muted-text','辅助说明文字','text','文字色'],
+    ['status-text','状态文字','text','文字色'],
+    ['timer','计时器数字','text','数字颜色'],
+    ['time-text','时间及日期数字','text','数字颜色']
+  ];
+  function hexToRgba(hex, opacity) {
+    const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+    if (!m) return '';
+    const n=parseInt(m[1],16), a=Math.max(0,Math.min(100,Number(opacity)))/100;
+    return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a.toFixed(2)+')';
+  }
+  function applyAppearance() {
+    if (!page) return;
+    const root=page.style, a=data.settings.appearance||{};
+    appearanceItems.forEach(item=>{
+      const key=item[0], v=a[key]||{};
+      const cssKey='--cp-custom-'+key;
+      if (v.color) root.setProperty(cssKey,hexToRgba(v.color,v.opacity==null?100:v.opacity));
+      else root.removeProperty(cssKey);
+      if (item[2]==='card' && key==='card-bg') root.setProperty('--cp-card-alpha',(v.opacity==null?58:v.opacity)+'%');
+      if (item[2]==='button' && key==='button-bg') root.setProperty('--cp-button-alpha',(v.opacity==null?65:v.opacity)+'%');
+      if (item[2]==='text') root.setProperty('--cp-'+key+'-alpha',(v.opacity==null?100:v.opacity)+'%');
+    });
+  }
+  function renderAppearance() {
+    const a=data.settings.appearance||{};
+    let html='<section class="cp-glass cp-section cp-appearance"><div class="cp-section-title">颜色与透明度</div><div class="cp-muted">每项独立调整，修改会即时预览并自动保存。留空颜色时跟随当前网站主题。</div>';
+    const groups=[['button','按钮'],['card','卡片'],['text','文字与数字']];
+    groups.forEach(g=>{
+      html+='<div class="cp-appearance-group"><div class="cp-appearance-heading">'+g[1]+'</div>';
+      appearanceItems.filter(x=>x[2]===g[0]).forEach(item=>{
+        const key=item[0], v=a[key]||{}, opacity=v.opacity==null?(key==='card-bg'?58:key==='button-bg'?65:100):v.opacity;
+        html+='<div class="cp-appearance-item"><div class="cp-appearance-label">'+item[1]+'</div><div class="cp-appearance-controls"><label class="cp-color-control">颜色<input type="color" data-appearance-color="'+key+'" value="'+(v.color||'#ffffff')+'"></label><button type="button" class="cp-mini" data-action="reset-appearance" data-id="'+key+'">跟随主题</button></div><div class="cp-opacity-row"><label>透明度</label><input type="range" min="0" max="100" value="'+opacity+'" data-appearance-opacity="'+key+'"><span class="cp-value" data-opacity-value="'+key+'">'+opacity+'%</span></div></div>';
+      });
+      html+='</div>';
+    });
+    html+='<div class="cp-actions"><button class="cp-btn" data-action="reset-appearance-all">全部恢复主题默认</button></div></section>';
+    return html;
+  }
   function renderSettings() {
     const s=data.settings;
     return '<section class="cp-glass cp-section"><div class="cp-section-title">对方的陪伴行为</div>'+
@@ -415,7 +464,7 @@
       '<div class="cp-row"><label for="cp-defer-chance">对方待会儿再决定的概率</label><span class="cp-value" id="cp-defer-val">'+s.deferChance+'%</span></div><div class="cp-field"><input id="cp-defer-chance" type="range" min="0" max="100" value="'+s.deferChance+'"></div>'+
       '<div class="cp-muted">对方不暂缓时，会在接受和拒绝之间等概率决定。对方不在场时不会立即回应。</div></section>'+
       '<section class="cp-glass cp-section"><div class="cp-section-title">主动邀请判断间隔</div><div class="cp-muted">每次判断后，都会在下列范围内独立随机安排下一次判断时间。</div><div class="cp-row"><label>最短间隔（分钟）</label><input id="cp-min-interval" type="number" min="1" max="10080" value="'+s.minInterval+'" style="max-width:110px"></div><div class="cp-row"><label>最长间隔（分钟）</label><input id="cp-max-interval" type="number" min="1" max="10080" value="'+s.maxInterval+'" style="max-width:110px"></div><div class="cp-actions"><button class="cp-btn primary" data-action="save-settings">保存设置</button></div></section>'+
-      '<section class="cp-glass cp-section"><div class="cp-section-title">固定规则</div><div class="cp-row"><span>邀请有效期</span><strong>24小时</strong></div><div class="cp-row"><span>暂时离开宽限期</span><strong>30分钟</strong></div><div class="cp-footnote">以上两项按已经确认的规则执行。</div></section>';
+      '<section class="cp-glass cp-section"><div class="cp-section-title">固定规则</div><div class="cp-row"><span>邀请有效期</span><strong>24小时</strong></div><div class="cp-row"><span>暂时离开宽限期</span><strong>30分钟</strong></div><div class="cp-footnote">以上两项按已经确认的规则执行。</div></section>'+renderAppearance();
   }
   function renderBackgrounds() {
     const current=data.activeBackgroundId;
@@ -451,6 +500,7 @@
       backdrop.style.backgroundPosition=data.backgroundPosition||'center';
       backdrop.style.backgroundSize=data.backgroundSize||'cover';
     }
+    applyAppearance();
   }
   function createPage() {
     if (page) return;
@@ -519,7 +569,11 @@
     } else if (action==='upload-background') $('#cp-bg-input',page).click();
     else if (action==='select-background') { if(e.target.closest('button[data-action="delete-background"]'))return;data.activeBackgroundId=id;save();render(); }
     else if (action==='delete-background') { e.stopPropagation(); if(confirm('删除这张背景图片？')){data.backgrounds=data.backgrounds.filter(x=>x.id!==id);if(data.activeBackgroundId===id)data.activeBackgroundId=data.backgrounds[0]?data.backgrounds[0].id:null;save();render();} }
-    else if (action==='save-settings') {
+    else if (action==='reset-appearance') {
+      data.settings.appearance=data.settings.appearance||{}; delete data.settings.appearance[id]; applyAppearance(); save(); render();
+    } else if (action==='reset-appearance-all') {
+      data.settings.appearance={}; applyAppearance(); save(); render(); notify('颜色与透明度已恢复主题默认','success');
+    } else if (action==='save-settings') {
       const min=Math.max(1,Number($('#cp-min-interval',page).value)||1), max=Math.max(1,Number($('#cp-max-interval',page).value)||1);
       if(max<min){notify('最长间隔不能小于最短间隔','warning');return;}
       data.settings.minInterval=min;data.settings.maxInterval=max;scheduleNextCheck();save();notify('陪伴设置已保存','success');render();
@@ -534,6 +588,16 @@
   function handleInput(e) {
     if (e.target.id==='cp-invite-chance') {data.settings.inviteChance=Number(e.target.value);$('#cp-invite-val',page).textContent=e.target.value+'%';save();}
     if (e.target.id==='cp-defer-chance') {data.settings.deferChance=Number(e.target.value);$('#cp-defer-val',page).textContent=e.target.value+'%';save();}
+    const colorKey=e.target.dataset.appearanceColor, opacityKey=e.target.dataset.appearanceOpacity;
+    if (colorKey || opacityKey) {
+      const key=colorKey||opacityKey; data.settings.appearance=data.settings.appearance||{};
+      const value=Object.assign({},data.settings.appearance[key]||{});
+      if(colorKey) value.color=e.target.value;
+      if(opacityKey) value.opacity=Number(e.target.value);
+      data.settings.appearance[key]=value; applyAppearance();
+      const label=$('[data-opacity-value="'+key+'"]',page); if(label && opacityKey) label.textContent=e.target.value+'%';
+      save();
+    }
   }
   async function optimizeBackground(file) {
     return new Promise((resolve,reject)=>{
