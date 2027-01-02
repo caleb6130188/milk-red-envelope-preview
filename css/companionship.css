@@ -9,6 +9,8 @@
 #companionship-overlay .cp-brand{font-size:17px;font-weight:650;letter-spacing:.08em;text-shadow:0 1px 12px rgba(0,0,0,.12)}
 #companionship-overlay .cp-top-actions{display:flex;gap:8px}
 #companionship-overlay .cp-icon-btn{width:38px;height:38px;border:1px solid color-mix(in srgb,var(--text-primary) 18%,transparent);border-radius:50%;background:color-mix(in srgb,var(--secondary-bg) 38%,transparent);color:var(--text-primary);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;cursor:pointer}
+#companionship-overlay #cp-content{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+#companionship-overlay .cp-content{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain}
 #companionship-overlay .cp-tabs{display:flex;gap:5px;padding:4px 16px 10px;overflow-x:auto;scrollbar-width:none}
 #companionship-overlay .cp-tabs::-webkit-scrollbar{display:none}
 #companionship-overlay .cp-tab{flex:0 0 auto;border:1px solid transparent;background:color-mix(in srgb,var(--secondary-bg) 28%,transparent);color:var(--text-primary);border-radius:999px;padding:8px 13px;font-size:12px;backdrop-filter:blur(12px);cursor:pointer}
