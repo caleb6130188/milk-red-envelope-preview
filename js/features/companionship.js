@@ -9,7 +9,7 @@
   const uid = () => 'cp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const defaults = () => ({
     version: 1,
-    settings: { inviteChance: 30, deferChance: 30, minInterval: 30, maxInterval: 120, nextCheckAt: 0, appearance: {} },
+    settings: { inviteChance: 30, deferChance: 30, minInterval: 30, maxInterval: 120, nextCheckAt: 0, appearance: {}, miniWindow: { left: null, top: null } },
     topics: [],
     backgrounds: [],
     activeBackgroundId: null,
@@ -26,6 +26,9 @@
   let partnerDecisionTimer = null;
   let page = null;
   let content = null;
+  let miniWindow = null;
+  let miniDrag = null;
+  let miniMoved = false;
 
   async function load() {
     try {
@@ -334,6 +337,7 @@
       scheduleNextCheck();
     }
     if (opened) renderClockOnly();
+    updateMiniWindow();
   }
   function renderClockOnly() {
     const s = data.activeSession;
@@ -540,6 +544,82 @@
     }
     applyAppearance();
   }
+  function ensureMiniWindow() {
+    if (miniWindow) return;
+    miniWindow=document.createElement('button');
+    miniWindow.type='button';
+    miniWindow.id='cp-mini-window';
+    miniWindow.className='cp-mini-window';
+    miniWindow.setAttribute('aria-label','返回陪伴页面');
+    miniWindow.innerHTML='<span class="cp-mini-task"></span><strong class="cp-mini-time">00:00:00</strong>';
+    document.body.appendChild(miniWindow);
+    miniWindow.addEventListener('pointerdown',startMiniDrag);
+    miniWindow.addEventListener('pointermove',moveMiniDrag);
+    miniWindow.addEventListener('pointerup',endMiniDrag);
+    miniWindow.addEventListener('pointercancel',endMiniDrag);
+    miniWindow.addEventListener('click',()=>{
+      if (miniMoved) { miniMoved=false; return; }
+      openPage();
+    });
+  }
+  function miniAppearance() {
+    const a=data.settings.appearance||{}, bg=a['card-bg']||{}, textColor=a['body-text']||{}, timer=a.timer||{};
+    const color=bg.color||'#ffffff', opacity=bg.opacity==null?58:bg.opacity;
+    miniWindow.style.background=hexToRgba(color,opacity);
+    miniWindow.style.borderColor=hexToRgba((data.settings.appearance['card-border']||{}).color||'#ffffff',(data.settings.appearance['card-border']||{}).opacity==null?30:(data.settings.appearance['card-border']||{}).opacity);
+    miniWindow.style.color=textColor.color||'var(--text-primary)';
+    const task=miniWindow.querySelector('.cp-mini-task'), time=miniWindow.querySelector('.cp-mini-time');
+    task.style.color=textColor.color||'var(--text-primary)';
+    time.style.color=(timer.color||textColor.color||'var(--text-primary)');
+    task.style.opacity=(textColor.opacity==null?100:textColor.opacity)/100;
+    time.style.opacity=(timer.opacity==null?100:timer.opacity)/100;
+  }
+  function updateMiniWindow() {
+    if (!data.activeSession) { if(miniWindow) miniWindow.classList.remove('visible'); return; }
+    const p=data.activeSession.participants.me;
+    if (!p || !['active','paused'].includes(p.status) || opened) {
+      if(miniWindow) miniWindow.classList.remove('visible');
+      return;
+    }
+    ensureMiniWindow();
+    miniWindow.querySelector('.cp-mini-task').textContent=[p.topicName,p.taskName].filter(Boolean).join(' · ')||'陪伴';
+    miniWindow.querySelector('.cp-mini-time').textContent=fmt(participantElapsed(p,Date.now()));
+    miniAppearance();
+    miniWindow.classList.add('visible');
+    const pos=data.settings.miniWindow||{};
+    if (pos.left!=null && pos.top!=null && !miniDrag) {
+      miniWindow.style.left=Math.max(0,Math.min(window.innerWidth-miniWindow.offsetWidth,Number(pos.left)))+'px';
+      miniWindow.style.top=Math.max(0,Math.min(window.innerHeight-miniWindow.offsetHeight,Number(pos.top)))+'px';
+      miniWindow.style.right='auto'; miniWindow.style.bottom='auto';
+    } else if (!miniWindow.dataset.positioned) {
+      miniWindow.style.left=Math.max(8,window.innerWidth-miniWindow.offsetWidth-16)+'px';
+      miniWindow.style.top=Math.max(8,window.innerHeight-miniWindow.offsetHeight-100)+'px';
+      miniWindow.style.right='auto'; miniWindow.style.bottom='auto';
+      miniWindow.dataset.positioned='1';
+    }
+  }
+  function startMiniDrag(e) {
+    if (!miniWindow) return;
+    miniMoved=false;
+    const rect=miniWindow.getBoundingClientRect();
+    miniDrag={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top};
+    miniWindow.setPointerCapture(e.pointerId);
+  }
+  function moveMiniDrag(e) {
+    if (!miniDrag || e.pointerId!==miniDrag.pointerId) return;
+    const dx=e.clientX-miniDrag.startX, dy=e.clientY-miniDrag.startY;
+    if (Math.abs(dx)+Math.abs(dy)>4) miniMoved=true;
+    const left=Math.max(0,Math.min(window.innerWidth-miniWindow.offsetWidth,miniDrag.left+dx));
+    const top=Math.max(0,Math.min(window.innerHeight-miniWindow.offsetHeight,miniDrag.top+dy));
+    miniWindow.style.left=left+'px'; miniWindow.style.top=top+'px';
+    miniWindow.style.right='auto'; miniWindow.style.bottom='auto';
+  }
+  function endMiniDrag(e) {
+    if (!miniDrag || e.pointerId!==miniDrag.pointerId) return;
+    const rect=miniWindow.getBoundingClientRect();
+    data.settings.miniWindow={left:rect.left,top:rect.top};
+    miniDrag=null; save();
+  }
   function createPage() {
     if (page) return;
     page=document.createElement('div');
@@ -557,6 +637,7 @@
     createPage();
     opened=true;
     page.classList.add('open');
+    if(miniWindow) miniWindow.classList.remove('visible');
     document.body.style.overflow='hidden';
     tab='home';
     render();
@@ -565,6 +646,7 @@
   function closePage() {
     opened=false;
     if (page) page.classList.remove('open','is-immersive');
+    updateMiniWindow();
     document.body.style.overflow='';
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
   }
