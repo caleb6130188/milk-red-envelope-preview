@@ -435,7 +435,7 @@
     appearanceItems.forEach(item=>{
       const key=item[0], v=a[key]||{};
       const cssKey='--cp-custom-'+key;
-      if (v.color) root.setProperty(cssKey,hexToRgba(v.color,v.opacity==null?100:v.opacity));
+      if (v.color) root.setProperty(cssKey,hexToRgba(v.color,item[2]==='text'?100:(v.opacity==null?100:v.opacity)));
       else root.removeProperty(cssKey);
       if (item[2]==='card' && key==='card-bg') root.setProperty('--cp-card-alpha',(v.opacity==null?58:v.opacity)+'%');
       if (item[2]==='button' && key==='button-bg') root.setProperty('--cp-button-alpha',(v.opacity==null?65:v.opacity)+'%');
