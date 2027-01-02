@@ -447,6 +447,24 @@
       if (item[2]==='button' && key==='button-bg') root.setProperty('--cp-button-alpha',(v.opacity==null?65:v.opacity)+'%');
       if (item[2]==='text') root.setProperty('--cp-'+key+'-alpha',(v.opacity==null?100:v.opacity)+'%');
     });
+    // 直接给实际渲染的文字节点写入颜色，避免旧主题 CSS 或高优先级规则覆盖。
+    const setInlineColor=(selector,key)=>{
+      const v=a[key]||{}, color=v.color?hexToRgba(v.color,100):'';
+      page.querySelectorAll(selector).forEach(el=>{
+        if(color) el.style.setProperty('color',color,'important');
+        else el.style.removeProperty('color');
+      });
+    };
+    setInlineColor('.cp-content, .cp-content *','body-text');
+    setInlineColor('.cp-brand','page-title');
+    setInlineColor('.cp-section-title, .cp-person-activity, .cp-appearance-heading','section-title');
+    setInlineColor('.cp-person-head, .cp-person-state, .cp-invite-title','status-text');
+    setInlineColor('.cp-person-task, .cp-topic-card strong, .cp-task, .cp-field label, .cp-row label, .cp-history-item strong, .cp-empty','body-text');
+    setInlineColor('.cp-muted, .cp-footnote, .cp-subline, .cp-eyebrow','muted-text');
+    setInlineColor('.cp-clock','timer');
+    setInlineColor('.cp-history-time, .cp-value','time-text');
+    setInlineColor('.cp-btn, .cp-tab, .cp-icon-btn, .cp-mini','button-text');
+    setInlineColor('.cp-btn i, .cp-tab i, .cp-icon-btn i, .cp-mini i','button-icon');
   }
   function renderAppearance() {
     const a=data.settings.appearance||{};
@@ -586,6 +604,11 @@
     }
   }
   function handleChange(e) {
+    if (e.target.dataset.appearanceColor) {
+      const key=e.target.dataset.appearanceColor; data.settings.appearance=data.settings.appearance||{};
+      const value=Object.assign({},data.settings.appearance[key]||{}); value.color=e.target.value;
+      data.settings.appearance[key]=value; applyAppearance(); save(); return;
+    }
     if (e.target.id==='cp-topic-select') {
       const task=$('#cp-task-select',page); if(task) task.innerHTML=taskOptions(e.target.value,null);
     } else if (e.target.id==='cp-bg-size') {data.backgroundSize=e.target.value;save();render();}
