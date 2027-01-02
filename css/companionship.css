@@ -87,7 +87,7 @@
 #companionship-overlay .cp-tab i,
 #companionship-overlay .cp-icon-btn i,
 #companionship-overlay .cp-btn i{color:var(--cp-custom-button-icon,currentColor)}
-#companionship-overlay .cp-glass{background:var(--cp-custom-card-bg,color-mix(in srgb,var(--secondary-bg) var(--cp-card-alpha,58%),transparent));border-color:var(--cp-custom-card-border,color-mix(in srgb,var(--text-primary) 12%,transparent))}
+#companionship-overlay .cp-glass{background:var(--cp-custom-card-bg,color-mix(in srgb,var(--secondary-bg) var(--cp-card-alpha,58%),transparent));border-color:var(--cp-custom-card-border,color-mix(in srgb,var(--text-primary) 12%,transparent));backdrop-filter:blur(var(--cp-card-blur,13px));-webkit-backdrop-filter:blur(var(--cp-card-blur,13px));transition:background-color .18s ease,backdrop-filter .18s ease,-webkit-backdrop-filter .18s ease}
 #companionship-overlay .cp-brand{color:var(--cp-custom-page-title,var(--text-primary));opacity:var(--cp-page-title-alpha,100%)}
 #companionship-overlay .cp-section-title,
 #companionship-overlay .cp-person-activity{color:var(--cp-custom-section-title,var(--text-primary));opacity:var(--cp-section-title-alpha,100%)}
