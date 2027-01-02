@@ -466,6 +466,20 @@
     setInlineColor('.cp-btn, .cp-tab, .cp-icon-btn, .cp-mini','button-text');
     setInlineColor('.cp-btn i, .cp-tab i, .cp-icon-btn i, .cp-mini i','button-icon');
   }
+  function themeColorHex(variable, fallback) {
+    if (!page) return fallback;
+    const raw=getComputedStyle(page).getPropertyValue(variable).trim();
+    const match=raw.match(/^rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
+    if (!match) return fallback;
+    return '#'+[match[1],match[2],match[3]].map(n=>Number(n).toString(16).padStart(2,'0')).join('');
+  }
+  function appearanceFallbackColor(key) {
+    const secondary=['muted-text','time-text'];
+    const bg=['button-bg','card-bg'];
+    const border=['card-border'];
+    const variable=secondary.includes(key)?'--text-secondary':bg.includes(key)?'--secondary-bg':border.includes(key)?'--text-primary':'--text-primary';
+    return themeColorHex(variable, secondary.includes(key)?'#666666':bg.includes(key)?'#ffffff':'#222222');
+  }
   function renderAppearance() {
     const a=data.settings.appearance||{};
     let html='<section class="cp-glass cp-section cp-appearance"><div class="cp-section-title">颜色与透明度</div><div class="cp-muted">每项独立调整，修改会即时预览并自动保存。留空颜色时跟随当前网站主题。</div>';
@@ -474,7 +488,7 @@
       html+='<div class="cp-appearance-group"><div class="cp-appearance-heading">'+g[1]+'</div>';
       appearanceItems.filter(x=>x[2]===g[0]).forEach(item=>{
         const key=item[0], v=a[key]||{}, opacity=v.opacity==null?(key==='card-bg'?58:key==='button-bg'?65:100):v.opacity;
-        html+='<div class="cp-appearance-item"><div class="cp-appearance-label">'+item[1]+'</div><div class="cp-appearance-controls"><label class="cp-color-control">颜色<input type="color" data-appearance-color="'+key+'" value="'+(v.color||'#ffffff')+'"></label><button type="button" class="cp-mini" data-action="reset-appearance" data-id="'+key+'">跟随主题</button></div><div class="cp-opacity-row"><label>透明度</label><input type="range" min="0" max="100" value="'+opacity+'" data-appearance-opacity="'+key+'"><span class="cp-value" data-opacity-value="'+key+'">'+opacity+'%</span></div></div>';
+        html+='<div class="cp-appearance-item"><div class="cp-appearance-label">'+item[1]+'</div><div class="cp-appearance-controls"><label class="cp-color-control">颜色<input type="color" data-appearance-color="'+key+'" value="'+(v.color||appearanceFallbackColor(key))+'"></label><button type="button" class="cp-mini" data-action="reset-appearance" data-id="'+key+'">跟随主题</button></div><div class="cp-opacity-row"><label>透明度</label><input type="range" min="0" max="100" value="'+opacity+'" data-appearance-opacity="'+key+'"><span class="cp-value" data-opacity-value="'+key+'">'+opacity+'%</span></div></div>';
       });
       html+='</div>';
     });
