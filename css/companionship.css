@@ -166,3 +166,56 @@
 #companionship-overlay .cp-field select,
 #companionship-overlay .cp-field input,
 #companionship-overlay .cp-row input{color:var(--cp-custom-body-text,var(--text-primary))}
+
+/* 将表单选择框纳入卡片背景透明度控制 */
+#companionship-overlay .cp-field select,
+#companionship-overlay .cp-field input:not([type=range]):not([type=color]),
+#companionship-overlay .cp-row input:not([type=range]){
+  background:var(--cp-custom-card-bg,color-mix(in srgb,var(--secondary-bg) var(--cp-control-alpha,var(--cp-card-alpha,58%)),transparent)) !important;
+  border-color:var(--cp-custom-card-border,color-mix(in srgb,var(--text-primary) 12%,transparent));
+  backdrop-filter:blur(var(--cp-control-blur,8px));
+  -webkit-backdrop-filter:blur(var(--cp-control-blur,8px));
+  color:var(--cp-custom-body-text,var(--text-primary)) !important;
+}
+#companionship-overlay .cp-field select option{
+  color:var(--text-primary);
+  background:var(--secondary-bg);
+}
+/* 所有未单独分类的陪伴页面文字继承正文颜色，分类文字再由各自变量覆盖 */
+#companionship-overlay .cp-content{color:var(--cp-custom-body-text,var(--text-primary))}
+#companionship-overlay .cp-content p,
+#companionship-overlay .cp-content span,
+#companionship-overlay .cp-content strong,
+#companionship-overlay .cp-content label,
+#companionship-overlay .cp-content small,
+#companionship-overlay .cp-content div:not(.cp-muted):not(.cp-eyebrow):not(.cp-subline):not(.cp-footnote):not(.cp-clock):not(.cp-history-time):not(.cp-value):not(.cp-section-title):not(.cp-person-activity):not(.cp-person-head):not(.cp-person-state):not(.cp-invite-title):not(.cp-appearance-heading):not(.cp-appearance-label):not(.cp-opacity-row):not(.cp-appearance-controls){
+  color:inherit;
+}
+#companionship-overlay .cp-field label,
+#companionship-overlay .cp-row label,
+#companionship-overlay .cp-person-task,
+#companionship-overlay .cp-topic-card strong,
+#companionship-overlay .cp-task,
+#companionship-overlay .cp-history-item strong,
+#companionship-overlay .cp-empty{
+  color:var(--cp-custom-body-text,var(--text-primary)) !important;
+}
+#companionship-overlay .cp-section-title,
+#companionship-overlay .cp-person-activity,
+#companionship-overlay .cp-appearance-heading{
+  color:var(--cp-custom-section-title,var(--text-primary)) !important;
+}
+#companionship-overlay .cp-person-head,
+#companionship-overlay .cp-person-state,
+#companionship-overlay .cp-invite-title{
+  color:var(--cp-custom-status-text,var(--text-primary)) !important;
+}
+#companionship-overlay .cp-muted,
+#companionship-overlay .cp-footnote,
+#companionship-overlay .cp-subline,
+#companionship-overlay .cp-eyebrow{
+  color:var(--cp-custom-muted-text,var(--text-secondary)) !important;
+}
+#companionship-overlay .cp-clock{color:var(--cp-custom-timer,var(--text-primary)) !important}
+#companionship-overlay .cp-history-time,
+#companionship-overlay .cp-value{color:var(--cp-custom-time-text,var(--text-secondary)) !important}
