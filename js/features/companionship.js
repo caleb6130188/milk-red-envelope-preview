@@ -470,14 +470,10 @@
     document.body.style.overflow='hidden';
     tab='home';
     render();
-    if (tickTimer) clearInterval(tickTimer);
-    tickTimer=setInterval(tick,1000);
     tick();
   }
   function closePage() {
     opened=false;
-    if (tickTimer) clearInterval(tickTimer);
-    tickTimer=null;
     if (page) page.classList.remove('open','is-immersive');
     document.body.style.overflow='';
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
@@ -580,6 +576,9 @@
   document.addEventListener('DOMContentLoaded', async function(){
     await load();
     initEntry();
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer=setInterval(tick,1000);
+    tick();
     const observer=new MutationObserver(()=>{if(!$('#companionship-function'))initEntry();});
     const list=$('#advanced-modal .settings-item-list');
     if(list)observer.observe(list,{childList:true});
