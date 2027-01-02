@@ -1,0 +1,74 @@
+
+#companionship-overlay{position:fixed;inset:0;z-index:12000;display:none;flex-direction:column;background:var(--primary-bg);color:var(--text-primary);overflow:hidden}
+#companionship-overlay.open{display:flex}
+#companionship-overlay *{box-sizing:border-box}
+#companionship-overlay .cp-backdrop{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0;transition:background-image .25s ease}
+#companionship-overlay .cp-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.02) 36%,rgba(0,0,0,.12))}
+#companionship-overlay .cp-shell{position:relative;z-index:2;display:flex;flex-direction:column;width:100%;height:100%;min-height:0}
+#companionship-overlay .cp-top{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 10px;gap:12px}
+#companionship-overlay .cp-brand{font-size:17px;font-weight:650;letter-spacing:.08em;text-shadow:0 1px 12px rgba(0,0,0,.12)}
+#companionship-overlay .cp-top-actions{display:flex;gap:8px}
+#companionship-overlay .cp-icon-btn{width:38px;height:38px;border:1px solid color-mix(in srgb,var(--text-primary) 18%,transparent);border-radius:50%;background:color-mix(in srgb,var(--secondary-bg) 38%,transparent);color:var(--text-primary);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;cursor:pointer}
+#companionship-overlay .cp-tabs{display:flex;gap:5px;padding:4px 16px 10px;overflow-x:auto;scrollbar-width:none}
+#companionship-overlay .cp-tabs::-webkit-scrollbar{display:none}
+#companionship-overlay .cp-tab{flex:0 0 auto;border:1px solid transparent;background:color-mix(in srgb,var(--secondary-bg) 28%,transparent);color:var(--text-primary);border-radius:999px;padding:8px 13px;font-size:12px;backdrop-filter:blur(12px);cursor:pointer}
+#companionship-overlay .cp-tab.active{background:color-mix(in srgb,var(--accent-color) 22%,var(--secondary-bg));border-color:color-mix(in srgb,var(--accent-color) 45%,transparent);font-weight:650}
+#companionship-overlay .cp-content{overflow:auto;min-height:0;flex:1;padding:8px 18px calc(22px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+#companionship-overlay .cp-content-inner{width:min(100%,760px);margin:0 auto}
+#companionship-overlay .cp-glass{background:color-mix(in srgb,var(--secondary-bg) 58%,transparent);border:1px solid color-mix(in srgb,var(--text-primary) 12%,transparent);border-radius:20px;backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);box-shadow:0 10px 34px rgba(0,0,0,.07)}
+#companionship-overlay .cp-hero{text-align:center;padding:clamp(22px,6vh,54px) 14px 24px}
+#companionship-overlay .cp-eyebrow{font-size:11px;letter-spacing:.2em;opacity:.72;margin-bottom:10px}
+#companionship-overlay .cp-clock{font-size:clamp(40px,10vw,68px);font-weight:300;letter-spacing:.035em;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 2px 20px rgba(0,0,0,.12)}
+#companionship-overlay .cp-subline{font-size:12px;opacity:.78;margin-top:9px}
+#companionship-overlay .cp-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+#companionship-overlay .cp-person{padding:15px 14px;min-width:0}
+#companionship-overlay .cp-person-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
+#companionship-overlay .cp-dot{width:7px;height:7px;border-radius:50%;background:var(--text-secondary);opacity:.5}
+#companionship-overlay .cp-dot.active{background:#39b980;opacity:1;box-shadow:0 0 0 4px rgba(57,185,128,.13)}
+#companionship-overlay .cp-person-activity{font-size:16px;font-weight:600;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#companionship-overlay .cp-person-task{font-size:12px;opacity:.72;margin-top:4px;min-height:17px;overflow-wrap:anywhere}
+#companionship-overlay .cp-person-state{font-size:11px;opacity:.72;margin-top:10px}
+#companionship-overlay .cp-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:16px 0}
+#companionship-overlay .cp-btn{border:1px solid color-mix(in srgb,var(--text-primary) 17%,transparent);border-radius:999px;padding:11px 17px;background:color-mix(in srgb,var(--secondary-bg) 65%,transparent);color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(10px)}
+#companionship-overlay .cp-btn.primary{background:var(--accent-color);border-color:var(--accent-color);color:#fff}
+#companionship-overlay .cp-btn.danger{color:#d45d5d;border-color:rgba(212,93,93,.35)}
+#companionship-overlay .cp-btn:disabled{opacity:.4;cursor:not-allowed}
+#companionship-overlay .cp-section{padding:17px;margin:12px 0}
+#companionship-overlay .cp-section-title{font-size:14px;font-weight:700;margin-bottom:12px}
+#companionship-overlay .cp-muted{font-size:12px;line-height:1.65;color:var(--text-secondary)}
+#companionship-overlay .cp-field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+#companionship-overlay .cp-field label{font-size:12px;color:var(--text-secondary)}
+#companionship-overlay input,#companionship-overlay select{width:100%;min-width:0;border:1px solid var(--border-color);border-radius:11px;background:color-mix(in srgb,var(--primary-bg) 78%,transparent);color:var(--text-primary);padding:11px 12px;font:inherit;font-size:13px}
+#companionship-overlay input[type=range]{padding:0;accent-color:var(--accent-color)}
+#companionship-overlay .cp-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#companionship-overlay .cp-row + .cp-row{margin-top:10px}
+#companionship-overlay .cp-value{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+#companionship-overlay .cp-topic-card{padding:14px;margin:10px 0}
+#companionship-overlay .cp-task{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--text-primary) 10%,transparent);font-size:13px}
+#companionship-overlay .cp-mini-actions{display:flex;gap:5px}
+#companionship-overlay .cp-mini{border:0;background:transparent;color:var(--text-secondary);padding:6px;cursor:pointer}
+#companionship-overlay .cp-empty{text-align:center;padding:34px 18px}
+#companionship-overlay .cp-empty i{font-size:27px;opacity:.55;margin-bottom:12px}
+#companionship-overlay .cp-invite{padding:16px;margin:12px 0;border-color:color-mix(in srgb,var(--accent-color) 35%,transparent)}
+#companionship-overlay .cp-invite-title{font-size:14px;font-weight:700}
+#companionship-overlay .cp-invite-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+#companionship-overlay .cp-history-item{padding:14px;margin:9px 0}
+#companionship-overlay .cp-history-time{font-size:11px;color:var(--text-secondary);margin-top:4px}
+#companionship-overlay .cp-bg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#companionship-overlay .cp-bg-item{position:relative;overflow:hidden;border-radius:14px;aspect-ratio:4/3;border:2px solid transparent;cursor:pointer;background:var(--secondary-bg)}
+#companionship-overlay .cp-bg-item.selected{border-color:var(--accent-color)}
+#companionship-overlay .cp-bg-item img{width:100%;height:100%;object-fit:cover;display:block}
+#companionship-overlay .cp-bg-item span{position:absolute;left:8px;right:8px;bottom:7px;color:white;font-size:11px;text-shadow:0 1px 8px #000}
+#companionship-overlay .cp-bg-item button{position:absolute;right:6px;top:6px;border:0;border-radius:50%;width:28px;height:28px;background:rgba(0,0,0,.48);color:white}
+#companionship-overlay .cp-footnote{font-size:11px;color:var(--text-secondary);line-height:1.6;margin-top:10px}
+#companionship-overlay.is-immersive .cp-top{opacity:.25;transition:opacity .2s}
+#companionship-overlay.is-immersive .cp-top:hover{opacity:1}
+#companionship-overlay.is-immersive .cp-tabs{display:none}
+#companionship-overlay.is-immersive .cp-content{padding-top:2vh}
+#companionship-overlay.is-immersive .cp-hero{padding-top:12vh}
+#companionship-overlay.is-immersive .cp-shell{justify-content:center}
+#companionship-overlay.is-immersive .cp-people{max-width:600px;margin:22px auto}
+#companionship-overlay.is-immersive .cp-actions{opacity:.25;transition:opacity .2s}
+#companionship-overlay.is-immersive .cp-actions:hover{opacity:1}
+@media(max-width:520px){#companionship-overlay .cp-top{padding-left:14px;padding-right:14px}#companionship-overlay .cp-content{padding-left:13px;padding-right:13px}#companionship-overlay .cp-person{padding:12px 10px}#companionship-overlay .cp-btn{padding:10px 13px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){#companionship-overlay *{transition:none!important;animation:none!important}}
