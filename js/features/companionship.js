@@ -469,7 +469,7 @@
   function themeColorHex(variable, fallback) {
     if (!page) return fallback;
     const raw=getComputedStyle(page).getPropertyValue(variable).trim();
-    const match=raw.match(/^rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
+    const match=raw.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
     if (!match) return fallback;
     return '#'+[match[1],match[2],match[3]].map(n=>Number(n).toString(16).padStart(2,'0')).join('');
   }
