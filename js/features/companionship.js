@@ -437,7 +437,11 @@
       const cssKey='--cp-custom-'+key;
       if (v.color) root.setProperty(cssKey,hexToRgba(v.color,item[2]==='text'?100:(v.opacity==null?100:v.opacity)));
       else root.removeProperty(cssKey);
-      if (item[2]==='card' && key==='card-bg') root.setProperty('--cp-card-alpha',(v.opacity==null?58:v.opacity)+'%');
+      if (item[2]==='card' && key==='card-bg') {
+        const opacity=v.opacity==null?58:Math.max(0,Math.min(100,Number(v.opacity)));
+        root.setProperty('--cp-card-alpha',opacity+'%');
+        root.setProperty('--cp-card-blur',opacity===0?'0px':'13px');
+      }
       if (item[2]==='button' && key==='button-bg') root.setProperty('--cp-button-alpha',(v.opacity==null?65:v.opacity)+'%');
       if (item[2]==='text') root.setProperty('--cp-'+key+'-alpha',(v.opacity==null?100:v.opacity)+'%');
     });
