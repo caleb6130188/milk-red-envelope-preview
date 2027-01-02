@@ -112,3 +112,13 @@
 #companionship-overlay .cp-opacity-row label{font-size:11px;color:var(--text-secondary);white-space:nowrap}
 #companionship-overlay .cp-opacity-row input{flex:1;min-width:0}
 #companionship-overlay .cp-opacity-row .cp-value{width:40px;text-align:right}
+
+#companionship-overlay .cp-topic-card strong,
+#companionship-overlay .cp-task,
+#companionship-overlay .cp-field label,
+#companionship-overlay .cp-row label,
+#companionship-overlay .cp-invite-title,
+#companionship-overlay .cp-history-item strong{color:var(--cp-custom-body-text,var(--text-primary))}
+#companionship-overlay .cp-field select,
+#companionship-overlay .cp-field input[type=number]{color:var(--cp-custom-body-text,var(--text-primary))}
+#companionship-overlay .cp-tabs .cp-tab{color:var(--cp-custom-button-text,var(--text-primary))}
