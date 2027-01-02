@@ -299,6 +299,9 @@
     if (!inv || inv.from !== 'partner' || !['pending','deferred'].includes(inv.status)) return;
     inv.status = 'rejected';
     addEvent(s, 'me', 'declined', '', '');
+    const partner = s.participants.partner;
+    if (partner && partner.status === 'active') { partner.accumulatedMs += Math.max(0, Date.now() - partner.activeSince); partner.status='ended'; partner.activeSince=null; partner.endedAt=Date.now(); addEvent(s,'partner','ended',partner.topicName,partner.taskName); }
+    finalizeIfDone();
     save(); render(); notify('已婉拒本次邀请', 'info');
   }
   function deferInvite() {
@@ -321,7 +324,7 @@
         }
       });
       if (s.invite && ['pending','deferred','waiting'].includes(s.invite.status) && now >= s.invite.expiresAt) s.invite.status='expired';
-      if (s.invite && s.invite.from === 'me' && s.invite.status === 'waiting' && partnerIsPresent()) schedulePartnerResponse(s.invite.id);
+      if (s.invite && s.invite.from === 'me' && s.invite.status === 'waiting' && partnerIsPresent()) { s.invite.status='pending'; schedulePartnerResponse(s.invite.id); save(); }
       finalizeIfDone();
     }
     if (!data.settings.nextCheckAt || now >= data.settings.nextCheckAt) {
@@ -356,7 +359,8 @@
     if (!inv || !['pending','deferred','waiting'].includes(inv.status)) return '';
     if (inv.from==='partner') {
       const title=inv.status==='deferred'?'你暂缓了这次邀请': '对方邀请你一起陪伴';
-      return '<section class="cp-glass cp-invite"><div class="cp-invite-title">'+title+'</div><div class="cp-muted">'+esc(inv.activity.topicName||'陪伴')+(inv.activity.taskName?' · '+esc(inv.activity.taskName):'')+'</div><div class="cp-muted">有效期至 '+fmtDate(inv.expiresAt)+'</div><div class="cp-invite-actions"><button class="cp-btn primary" data-action="accept-invite">接受</button><button class="cp-btn" data-action="defer-invite">待会儿再决定</button><button class="cp-btn danger" data-action="reject-invite">拒绝</button></div></section>';
+      const ownChooser = data.topics.length ? '<div class="cp-field"><label>选择我自己的主题</label><select id="cp-topic-select">'+activityOptions(data.topics[0].id,null)+'</select></div><div class="cp-field"><label>具体任务（可选）</label><select id="cp-task-select">'+taskOptions(data.topics[0].id,null)+'</select></div>' : '<div class="cp-muted">你也可以先接受邀请，之后再管理自己的主题。</div>';
+      return '<section class="cp-glass cp-invite"><div class="cp-invite-title">'+title+'</div><div class="cp-muted">'+esc(inv.activity.topicName||'陪伴')+(inv.activity.taskName?' · '+esc(inv.activity.taskName):'')+'</div><div class="cp-muted">有效期至 '+fmtDate(inv.expiresAt)+'</div>'+ownChooser+'<div class="cp-invite-actions"><button class="cp-btn primary" data-action="accept-invite">接受</button><button class="cp-btn" data-action="defer-invite">待会儿再决定</button><button class="cp-btn danger" data-action="reject-invite">拒绝</button></div></section>';
     }
     const labels={pending:'等待对方回应',waiting:'对方暂时不在，邀请等待中',deferred:'对方想待会儿再决定'};
     return '<section class="cp-glass cp-invite"><div class="cp-invite-title">'+labels[inv.status]+'</div><div class="cp-muted">邀请有效期至 '+fmtDate(inv.expiresAt)+'</div></section>';
