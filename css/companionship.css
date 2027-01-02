@@ -275,3 +275,62 @@
 #companionship-overlay .cp-tabs .cp-tab i{
   color:var(--cp-custom-button-icon,currentColor) !important;
 }
+
+/* 陪伴迷你悬浮窗：退出完整页面后显示，可在屏幕内自由拖动 */
+#cp-mini-window.cp-mini-window{
+  position:fixed;
+  z-index:100000;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:3px;
+  min-width:132px;
+  max-width:min(230px,calc(100vw - 24px));
+  padding:11px 15px;
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:17px;
+  box-shadow:0 5px 22px rgba(0,0,0,.2);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  font:inherit;
+  text-align:left;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:scale(.94);
+  transition:opacity .18s ease,transform .18s ease,visibility .18s;
+}
+#cp-mini-window.cp-mini-window.visible{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transform:scale(1);
+}
+#cp-mini-window .cp-mini-task{
+  display:block;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:12px;
+  font-weight:600;
+  line-height:1.35;
+}
+#cp-mini-window .cp-mini-time{
+  display:block;
+  font-size:20px;
+  line-height:1.2;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.04em;
+}
+#cp-mini-window:active{cursor:grabbing}
+@media (max-width:480px){
+  #cp-mini-window.cp-mini-window{min-width:120px;padding:10px 13px;border-radius:15px}
+  #cp-mini-window .cp-mini-time{font-size:18px}
+}
